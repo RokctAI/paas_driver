@@ -1,3 +1,19 @@
+## 1.33.0
+
+- feat: the approved Juvo Driver login (Ray, APPROVED.md 27-28 Nov 2026) through auth_sdk 1.26.0's StatementEntry, light and dark. Needs auth_sdk >= 1.26.0 (Users#181).
+
+## 1.32.9
+
+- Tablets: parcels, order history and parcel history show their cards in two or three columns; load, sell, return and deposits keep a readable width; home and route maps marked single plane.
+
+## 1.32.8
+
+- Driver Orders on big tablets: three planes (list | order details | order items). OrderDetail gains optional showInfoButton; Foods title readable in dark mode.
+
+## 1.32.7
+
+- Driver Orders: on tablet the list and the selected order's detail show side by side (OrdersItem gains optional onOpen/selected).
+
 ## 1.32.6
 
 - Driver app reads its own web address, DRIVER_WEB_URL (Ray 2026-11-27: each paas app has its own key; the old marketplace keys are removed).

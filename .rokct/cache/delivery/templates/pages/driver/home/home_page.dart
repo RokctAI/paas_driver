@@ -71,6 +71,7 @@ import 'package:delivery_sdk/src/driver/infrastructure/services/courier_helpers.
 import 'package:delivery_sdk/src/driver/infrastructure/services/courier_location_fix.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/services/courier_storage.dart';
 
+// planes: single the live map fills the screen; jobs open in the orders planes
 @RoutePage()
 class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});

@@ -34,17 +34,30 @@ class OrdersItem extends StatelessWidget {
   final bool isOrder;
   final bool isActiveButton;
 
+  /// Tablet plane widths: when set, a tap opens the order in the page's
+  /// detail plane instead of the phone sheet.
+  final ValueChanged<OrderDetailData>? onOpen;
+
+  /// Lit while this order shows in the detail plane.
+  final bool selected;
+
   const OrdersItem({
     super.key,
     required this.order,
     required this.isOrder,
     this.isActiveButton = false,
+    this.onOpen,
+    this.selected = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
+        if (onOpen != null) {
+          onOpen!(order);
+          return;
+        }
         DriverSheet.show(
           context,
           paddingTop: MediaQuery.paddingOf(context).top,
@@ -63,6 +76,9 @@ class OrdersItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppStyle.cardDark,
           borderRadius: BorderRadius.circular(10.r),
+          border: selected
+              ? Border.all(color: AppStyle.primary, width: 1.5)
+              : null,
         ),
         child: Column(
           children: [

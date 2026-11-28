@@ -41,11 +41,16 @@ class OrderDetail extends StatelessWidget {
   final bool isOrder;
   final bool isActiveButton;
 
+  /// False when the order's items already show in a neighbouring plane
+  /// (three-plane tablets), so the "Order information" button is hidden.
+  final bool showInfoButton;
+
   const OrderDetail({
     super.key,
     this.isOrder = false,
     required this.order,
     this.isActiveButton = false,
+    this.showInfoButton = true,
   });
 
   @override
@@ -59,6 +64,7 @@ class OrderDetail extends StatelessWidget {
         isOrder
             ? Column(
                 children: [
+                  if (showInfoButton) ...[
                   16.verticalSpace,
                   CustomButton(
                     title: AppHelpers.getTranslation(TrKeys.orderInformation),
@@ -77,6 +83,7 @@ class OrderDetail extends StatelessWidget {
                     borderColor: AppStyle.textPrimary,
                     textColor: AppStyle.textPrimary,
                   ),
+                  ],
                   16.verticalSpace,
                   Consumer(
                     builder: (context, ref, child) {

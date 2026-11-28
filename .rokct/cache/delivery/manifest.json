@@ -1,6 +1,6 @@
 {
   "name": "delivery_sdk",
-  "version": "1.32.6",
+  "version": "1.33.0",
   "_comment_version_1_32_0": "1.31.2 -> 1.32.0: feat(i18n). Hardcoded UI copy goes through trkeys (Ray, 2026-11-20): new delivery_* tr_keys with bundled English and Afrikaans copy. Existing keys unchanged.",
   "_comment_version_1_30_2": "1.30.1 -> 1.30.2: templates/assets/images/marker.png is now the blue driver pin (same file as paas_driver main), so the composer re-extracts it and the shell stays clean at HEAD. No Dart change.",
   "_comment_version_1_30_1": "1.30.0 -> 1.30.1 (tour coverage, Ray 2026-10-23): the delivery tour fragment gains /driver-deposits, /load, /load/sell and /load/return, and the demo get_my_load fixture now holds one stocked open load so those screens render with data. No Dart change.",
@@ -334,6 +334,17 @@
             "import 'package:delivery_sdk/src/driver/infrastructure/services/courier_location_service.dart';"
           ],
           "_comment": "Guarded like comms' firebase-fcm boot hook (platform allowlist + fail-open try/catch): workmanager only has Android/iOS implementations, so on a composed Windows exe the old unguarded 'await Workmanager().initialize(...)' threw 'No implementation found for workmanager on this platform' inside main() BEFORE runApp - the driver desktop build died before its first frame (window never shown). The allowlist mirrors the hms hook's capability-narrowed platform set; desktop/web now skip the courier background tracker entirely, which they never supported anyway."
+        },
+        {
+          "id": "delivery-login-page",
+          "order": 61,
+          "body": "AuthEntryConfig.pageBuilder = (context, actions) => StatementEntry(spec: const StatementEntrySpec(appName: 'Juvo Driver', kickerKey: 'delivery_login_kicker', titleLeadKey: 'delivery_login_lead', titleAccentKey: 'delivery_login_accent', subtitleKey: 'delivery_login_sub', facts: [('delivery_login_f1l', 'delivery_login_f1v'), ('delivery_login_f2l', 'delivery_login_f2v')], primaryLabelKey: 'delivery_login_btn', dark: StatementEntryTone(background: Color(0xFF0D0B0A), glow: Color(0xFF3A1600), accent: Color(0xFFFF6600), onAccent: Color(0xFF0B0B0B), accentText: Color(0xFFFF6600)), light: StatementEntryTone(background: Color(0xFFFAF6F2), glow: Color(0xFFFFD9BD), accent: Color(0xFFFF6600), onAccent: Color(0xFF0B0B0B), accentText: Color(0xFFE05A00))), actions: actions);",
+          "imports": [
+            "import 'dart:ui';",
+            "import 'package:auth_sdk/src/common/services/entry_config.dart';",
+            "import 'package:auth_sdk/src/common/presentation/pages/auth/login/statement_entry.dart';"
+          ],
+          "_comment": "Ray approved the driver login render (login-per-app/approved/APPROVED.md, 27-28 Nov 2026). Draws auth_sdk 1.26.0's StatementEntry with this app's words and colours."
         }
       ],
       "_comment_boot_hooks": "Driver migration M4 - the last two host-owned startup lines from paas_driver's retired hand-written main.dart. Splash preserve: the home SDK holds the native splash until the router decides where to go (mirrors merchants-manager-splash-preserve, order 1). Workmanager: callbackDispatcher (the periodic courier-location report) is delivery_sdk package code (src/driver/infrastructure/services/courier_location_service.dart, vm:entry-point) because Workmanager invokes it by entry-point reference in a separate isolate - a host-private function could never be referenced from an injected hook body; the installed home page registers/cancels the task by its fetchBackground id from the same file.",
@@ -464,7 +475,16 @@
         "thatYouHaveIndeed": "that_you_have_indeed",
         "thereAreOrders": "there_are",
         "youStatus": "your.status",
-        "yourFeedbackService": "your_feedback_will_help_us_improve_our_delivery_service"
+        "yourFeedbackService": "your_feedback_will_help_us_improve_our_delivery_service",
+        "deliveryLoginKicker": "delivery_login_kicker",
+        "deliveryLoginLead": "delivery_login_lead",
+        "deliveryLoginAccent": "delivery_login_accent",
+        "deliveryLoginSub": "delivery_login_sub",
+        "deliveryLoginF1L": "delivery_login_f1l",
+        "deliveryLoginF1V": "delivery_login_f1v",
+        "deliveryLoginF2L": "delivery_login_f2l",
+        "deliveryLoginF2V": "delivery_login_f2v",
+        "deliveryLoginBtn": "delivery_login_btn"
       }
     }
   },

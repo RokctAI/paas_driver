@@ -24,12 +24,10 @@ import 'package:delivery_sdk/src/driver/presentation/deposit/deposit_status_page
 /// `?choose=1` — how corporate's wallet plane (49f) arrives from its Top
 /// up pill — opens the method chooser (49g) over the plane on the first
 /// frame; the plane alone is what a plain push shows.
+// planes: single one deposit status; content keeps a readable width
 @RoutePage()
 class DriverDepositsPage extends StatelessWidget {
-  const DriverDepositsPage({
-    super.key,
-    @QueryParam('choose') this.choose,
-  });
+  const DriverDepositsPage({super.key, @QueryParam('choose') this.choose});
 
   final String? choose;
 
@@ -40,6 +38,14 @@ class DriverDepositsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DriverDepositStatusPlane(openChooserOnStart: _openChooser);
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: DriverDepositStatusPlane(openChooserOnStart: _openChooser),
+        ),
+      ),
+    );
   }
 }

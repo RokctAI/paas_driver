@@ -19,17 +19,23 @@ import 'package:delivery_sdk/src/driver/presentation/load/load_return_plane.dart
 
 /// `/load/return` — unsold stock back to the shop. `?load=<load order>`
 /// as on the sell route.
+// planes: single one return stepper; content keeps a readable width
 @RoutePage()
 class DriverLoadReturnPage extends StatelessWidget {
-  const DriverLoadReturnPage({
-    super.key,
-    @QueryParam('load') this.load,
-  });
+  const DriverLoadReturnPage({super.key, @QueryParam('load') this.load});
 
   final String? load;
 
   @override
   Widget build(BuildContext context) {
-    return LoadReturnPlane(loadOrder: load);
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: LoadReturnPlane(loadOrder: load),
+        ),
+      ),
+    );
   }
 }

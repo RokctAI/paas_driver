@@ -20,12 +20,21 @@ import 'package:delivery_sdk/src/driver/presentation/load/driver_load_plane.dart
 /// `/load` — "My load". Installed as a template because SDK lib/ pages
 /// never get a generated route class; everything on screen lives in
 /// delivery_sdk's [DriverLoadPlane].
+// planes: single one load summary; content keeps a readable width
 @RoutePage()
 class DriverLoadPage extends StatelessWidget {
   const DriverLoadPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const DriverLoadPlane();
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: const DriverLoadPlane(),
+        ),
+      ),
+    );
   }
 }

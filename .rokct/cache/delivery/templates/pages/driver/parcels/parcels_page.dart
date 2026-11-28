@@ -16,6 +16,7 @@ import 'package:delivery_sdk/src/driver/presentation/copy/count_line.dart';
 import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:delivery_sdk/src/driver/presentation/adaptive/driver_plane_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
@@ -169,7 +170,7 @@ class _ParcelsPageState extends ConsumerState<ParcelsPage>
                                   },
                                   controller: activeController,
                                   child: state.activeOrders.isNotEmpty
-                                      ? ListView.builder(
+                                      ? DriverPlaneList(
                                           padding: EdgeInsets.only(
                                               top: 30.h,
                                               bottom: MediaQuery.of(context)
@@ -206,7 +207,7 @@ class _ParcelsPageState extends ConsumerState<ParcelsPage>
                                   },
                                   controller: availableController,
                                   child: state.availableOrders.isNotEmpty
-                                      ? ListView.builder(
+                                      ? DriverPlaneList(
                                           padding: EdgeInsets.only(
                                               top: 30.h,
                                               bottom: MediaQuery.of(context)

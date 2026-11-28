@@ -22,8 +22,13 @@ import 'package:lottie/lottie.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:delivery_sdk/src/driver/application/order/order_notifier.dart';
 import 'package:delivery_sdk/src/driver/application/order/order_provider.dart';
+import 'package:delivery_sdk/src/driver/application/order/order_state.dart';
+import 'package:delivery_sdk/src/driver/infrastructure/models/data/order_detail.dart';
 import 'package:delivery_sdk/src/driver/presentation/home/driver_root_nav.dart';
 import 'package:base_sdk/src/presentation/components/loading.dart';
+import 'package:base_sdk/src/presentation/adaptive/planes.dart';
+import 'package:${package}/presentation/component/order_detail.dart';
+import 'package:${package}/presentation/pages/home/widgets/foods_page.dart';
 
 
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
@@ -48,6 +53,10 @@ class _OrdersPageState extends ConsumerState<OrdersPage>
   late RefreshController activeController;
   late RefreshController availableController;
   late OrderNotifier event;
+
+  /// Order shown in the detail plane at tablet widths (null = first in list).
+  OrderDetailData? _selected;
+  bool _selectedActive = true;
 
   final _tabs = [
     Tab(
@@ -110,6 +119,66 @@ class _OrdersPageState extends ConsumerState<OrdersPage>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(orderProvider);
+    final planes = PlaneHost.planeCountFor(MediaQuery.sizeOf(context).width);
+    final twoPlanes = planes >= 2;
+    void open(OrderDetailData o, bool active) =>
+        setState(() {
+          _selected = o;
+          _selectedActive = active;
+        });
+    final shown = _selected ??
+        (state.activeOrders.isNotEmpty ? state.activeOrders.first : null);
+    final list =
+        _buildList(context, state, twoPlanes ? open : null, shown?.id);
+    if (!twoPlanes) return list;
+    return Scaffold(
+      backgroundColor: AppStyle.surfaceDark,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: list),
+          Expanded(
+            child: _plane(
+              shown == null
+                  ? _resultEmpty()
+                  : OrderDetail(
+                      key: ValueKey(shown.id),
+                      order: shown,
+                      isOrder: true,
+                      isActiveButton: _selected == null || _selectedActive,
+                      showInfoButton: planes < 3,
+                    ),
+            ),
+          ),
+          // Big tablets: the order's items, which a phone opens behind the
+          // "Order information" button, fill the third plane.
+          if (planes >= 3 && shown != null)
+            Expanded(
+              child: _plane(
+                Padding(
+                  padding: EdgeInsets.only(top: 16.h),
+                  child: FoodsPage(
+                      key: ValueKey('items-${shown.id}'), order: shown),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// A side plane. Some driver cards size rows from the screen width, so
+  /// the plane's own width is handed down as the screen size.
+  Widget _plane(Widget child) => LayoutBuilder(
+        builder: (context, c) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(size: Size(c.maxWidth, c.maxHeight)),
+          child: SafeArea(child: child),
+        ),
+      );
+
+  Widget _buildList(BuildContext context, OrderState state,
+      void Function(OrderDetailData, bool)? open, Object? shownId) {
     return Scaffold(
       backgroundColor: AppStyle.surfaceDark,
       body: Stack(
@@ -183,6 +252,12 @@ class _OrdersPageState extends ConsumerState<OrdersPage>
                                               isActiveButton: true,
                                               isOrder: true,
                                               order: state.activeOrders[index],
+                                              onOpen: open == null
+                                                  ? null
+                                                  : (o) => open(o, true),
+                                              selected: open != null &&
+                                                  shownId ==
+                                                      state.activeOrders[index].id,
                                             );
                                           })
                                       : _resultEmpty(),
@@ -218,6 +293,12 @@ class _OrdersPageState extends ConsumerState<OrdersPage>
                                             return OrdersItem(
                                               isOrder: true,
                                               order: state.availableOrders[index],
+                                              onOpen: open == null
+                                                  ? null
+                                                  : (o) => open(o, false),
+                                              selected: open != null &&
+                                                  shownId ==
+                                                      state.availableOrders[index].id,
                                             );
                                           })
                                       : _resultEmpty(),

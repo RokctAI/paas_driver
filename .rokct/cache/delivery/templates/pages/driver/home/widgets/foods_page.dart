@@ -62,7 +62,10 @@ class _FoodsPageState extends ConsumerState<FoodsPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TitleAndIcon(title: AppHelpers.getTranslation(TrKeys.foods)),
+                TitleAndIcon(
+                  title: AppHelpers.getTranslation(TrKeys.foods),
+                  titleColor: AppStyle.textPrimary,
+                ),
                 16.verticalSpace,
                 Container(
                   decoration: BoxDecoration(

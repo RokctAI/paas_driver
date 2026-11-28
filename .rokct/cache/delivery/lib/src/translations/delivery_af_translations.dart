@@ -217,4 +217,13 @@ const Map<String, String> kDeliveryAfTranslations = {
   'your_deposits': 'Jou deposito\'s',
   'your_feedback_will_help_us_improve_our_delivery_service': 'Jou terugvoer help ons om ons afleweringsdiens te verbeter',
   'your_reference': 'Jou verwysing',
+  'delivery_login_kicker': "Vir bestuurders",
+  'delivery_login_lead': "Jou skofte.",
+  'delivery_login_accent': "Jou verdienste.",
+  'delivery_login_sub': "Sien die volgende bestelling, die roete en wat jy vandag verdien het.",
+  'delivery_login_f1l': "Uitbetalings",
+  'delivery_login_f1v': "Weekliks na jou bank",
+  'delivery_login_f2l': "Ritte",
+  'delivery_login_f2v': "Bestellings naby jou",
+  'delivery_login_btn': "Meld aan met foon",
 };

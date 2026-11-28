@@ -216,4 +216,13 @@ const Map<String, String> kDeliveryEnTranslations = {
   'your_deposits': 'Your deposits',
   'your_feedback_will_help_us_improve_our_delivery_service': 'Your feedback helps us improve our delivery service',
   'your_reference': 'Your reference',
+  'delivery_login_kicker': "For drivers",
+  'delivery_login_lead': "Your shifts.",
+  'delivery_login_accent': "Your earnings.",
+  'delivery_login_sub': "See the next order, the route and what you earned today.",
+  'delivery_login_f1l': "Payouts",
+  'delivery_login_f1v': "Weekly to your bank",
+  'delivery_login_f2l': "Trips",
+  'delivery_login_f2v': "Orders near you",
+  'delivery_login_btn': "Log in with phone",
 };

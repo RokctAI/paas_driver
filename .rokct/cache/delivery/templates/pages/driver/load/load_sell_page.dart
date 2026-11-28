@@ -23,17 +23,23 @@ import 'package:delivery_sdk/src/driver/presentation/load/load_sale_plane.dart';
 /// falls back to the driver's only open load when it is absent, which is
 /// the shape of almost every van day. A load the slice does not hold shows
 /// the "open this from your load" notice rather than an empty stepper list.
+// planes: single one sell stepper; content keeps a readable width
 @RoutePage()
 class DriverLoadSellPage extends StatelessWidget {
-  const DriverLoadSellPage({
-    super.key,
-    @QueryParam('load') this.load,
-  });
+  const DriverLoadSellPage({super.key, @QueryParam('load') this.load});
 
   final String? load;
 
   @override
   Widget build(BuildContext context) {
-    return LoadSalePlane(loadOrder: load);
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: LoadSalePlane(loadOrder: load),
+        ),
+      ),
+    );
   }
 }

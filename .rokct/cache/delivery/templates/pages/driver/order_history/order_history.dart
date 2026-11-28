@@ -16,6 +16,7 @@ import 'package:delivery_sdk/src/driver/presentation/copy/count_line.dart';
 import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:delivery_sdk/src/driver/presentation/adaptive/driver_plane_list.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -235,7 +236,7 @@ class _OrderHistoryPaneState extends ConsumerState<OrderHistoryPane> {
                   .fetchHistoryOrdersPage(context, historyController);
             },
             controller: historyController,
-            child: ListView.builder(
+            child: DriverPlaneList(
               padding: EdgeInsets.only(
                 top: 30.h,
                 bottom: MediaQuery.paddingOf(context).bottom + 42.h,

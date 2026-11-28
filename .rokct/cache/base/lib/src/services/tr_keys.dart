@@ -37,6 +37,15 @@ class TrKeys {
   static const String codConfirmed = 'cod.confirmed';
   static const String confirmPasswordDoesntMatchWithNewPassword = 'confirm_password_doesnt_matches_with_new_password';
   static const String youStatus = 'your.status';
+  static const String deliveryLoginKicker = 'delivery_login_kicker';
+  static const String deliveryLoginLead = 'delivery_login_lead';
+  static const String deliveryLoginAccent = 'delivery_login_accent';
+  static const String deliveryLoginSub = 'delivery_login_sub';
+  static const String deliveryLoginF1L = 'delivery_login_f1l';
+  static const String deliveryLoginF1V = 'delivery_login_f1v';
+  static const String deliveryLoginF2L = 'delivery_login_f2l';
+  static const String deliveryLoginF2V = 'delivery_login_f2v';
+  static const String deliveryLoginBtn = 'delivery_login_btn';
   static const String deliverymanbottomslide1 = 'deliveryman_bottom_slide1';
   static const String deliverymanbottomslide2 = 'deliveryman_bottom_slide2';
   static const String deliverymanbottomslide3 = 'deliveryman_bottom_slide3';
