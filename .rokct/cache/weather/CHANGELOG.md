@@ -1,3 +1,7 @@
+## 1.10.1
+
+- Launcher hourly sheet: only the hour before the tap, this hour and the next five, on any day (Ray, 29 Nov 2026). A day with no hour in that window shows all it has.
+
 ## 1.10.0
 
 - feat: rain feedback confirm uses the shared app sheet (no AlertDialog). Needs base_sdk 1.118.2.

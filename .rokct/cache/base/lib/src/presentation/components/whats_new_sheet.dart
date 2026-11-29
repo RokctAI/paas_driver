@@ -17,22 +17,19 @@ import 'package:flutter/material.dart';
 import '../../services/app_helpers.dart';
 import '../../services/tr_keys.dart';
 import '../../services/whats_new.dart';
-import '../theme/app_style.dart';
+import 'app_sheet.dart';
 
 /// "What's new in <version>": shown once after an update, from the note the
 /// release packed into this build ([WhatsNew]). Opened by the splash page
-/// when it hands over to the main screen.
+/// when it hands over to the main screen. Drawn on the shared sheet (Ray,
+/// 2026-11-29), with the note's markdown bullets and **bold** shown as
+/// formatting instead of raw stars.
 class WhatsNewSheet extends StatelessWidget {
   final WhatsNewNote note;
   const WhatsNewSheet({super.key, required this.note});
 
   static Future<void> show(BuildContext context, WhatsNewNote note) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => WhatsNewSheet(note: note),
-      );
+      showAppSheet<void>(context, (_) => WhatsNewSheet(note: note), scroll: false);
 
   /// Shows the note when this version has one the person has not seen.
   static Future<void> maybeShow(BuildContext context) async {
@@ -45,41 +42,96 @@ class WhatsNewSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppHelpers.getTranslation;
     return SafeArea(
+      top: false,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.7),
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(
             key: const ValueKey('whats_new_sheet'),
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('${t(TrKeys.whatsNewIn)} ${note.version}',
-                  style: AppStyle.interBold(size: 20)),
-              const SizedBox(height: 12),
+              AppSheetHead(icon: Icons.auto_awesome_outlined, title: '${t(TrKeys.whatsNewIn)} ${note.version}'),
               // Long notes scroll, but no scrollbar shows (Ray, 2026-11-27).
               Flexible(
                 child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context)
-                      .copyWith(scrollbars: false),
+                  behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
                   child: SingleChildScrollView(
                     key: const ValueKey('whats_new_scroll'),
-                    child: Text(note.notes,
-                        style: AppStyle.interRegular(size: 15)),
+                    child: NoteText(note.notes),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              FilledButton(
+              AppSheetButton(
+                t(TrKeys.gotIt),
                 key: const ValueKey('whats_new_ok'),
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(t(TrKeys.gotIt)),
+                onTap: () => Navigator.of(context).pop(),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+/// A release note as written: lines starting "- " or "* " become bullets,
+/// "#" lines become small headings, and **text** is bold. Anything else is
+/// a plain paragraph. Empty bullets ("- **Heading**:" with nothing after)
+/// keep their bold words.
+class NoteText extends StatelessWidget {
+  final String text;
+  const NoteText(this.text, {super.key});
+
+  /// Splits [line] on ** pairs into plain and bold spans.
+  static List<TextSpan> spans(String line, TextStyle plain, TextStyle bold) {
+    final out = <TextSpan>[];
+    final parts = line.split('**');
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].isEmpty) continue;
+      // An unpaired trailing ** leaves an odd part out: show it plain.
+      final isBold = i.isOdd && i < parts.length - 1;
+      out.add(TextSpan(text: parts[i], style: isBold ? bold : plain));
+    }
+    return out;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppSheetLook.of(context);
+    final plain = l.body(15, l.ink2).copyWith(height: 1.45);
+    final bold = l.label(15, l.ink).copyWith(height: 1.45);
+    final rows = <Widget>[];
+    for (final raw in text.split('\n')) {
+      final line = raw.trim();
+      if (line.isEmpty) continue;
+      final bullet = RegExp(r'^[-*\u2022]\s+').firstMatch(line);
+      final heading = RegExp(r'^#{1,6}\s+').firstMatch(line);
+      if (heading != null) {
+        rows.add(Padding(
+          padding: EdgeInsets.only(top: rows.isEmpty ? 0 : 8, bottom: 6),
+          child: Text(line.substring(heading.end).replaceAll('**', ''), style: l.head(16, l.ink)),
+        ));
+      } else if (bullet != null) {
+        rows.add(Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 8, right: 10),
+              child: Container(width: 6, height: 6, decoration: BoxDecoration(color: l.ink, shape: BoxShape.circle)),
+            ),
+            Expanded(child: Text.rich(TextSpan(children: spans(line.substring(bullet.end), plain, bold)))),
+          ]),
+        ));
+      } else {
+        rows.add(Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text.rich(TextSpan(children: spans(line, plain, bold))),
+        ));
+      }
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: rows);
   }
 }

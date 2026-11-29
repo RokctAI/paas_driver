@@ -750,7 +750,7 @@ abstract class AppHelpers {
     required BuildContext context,
     required Widget modal,
     bool? isDarkMode,
-    double radius = 16,
+    double radius = 24,
     bool isDrag = true,
     bool isDismissible = true,
     double paddingTop = 200,
@@ -799,7 +799,7 @@ abstract class AppHelpers {
     required BuildContext context,
     required Function(ScrollController controller) modal,
     bool isDarkMode = false,
-    double radius = 16,
+    double radius = 24,
     bool isDrag = true,
     bool isDismissible = true,
     double paddingTop = 100,
@@ -870,7 +870,7 @@ abstract class AppHelpers {
   static void showAlertDialog({
     required BuildContext context,
     required Widget child,
-    double radius = 16,
+    double radius = 24,
     bool isDismissible = true,
   }) {
     showAppSheet<void>(

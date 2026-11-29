@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:weather_sdk/src/common/presentation/widgets/launcher_weather_views.dart';
 import 'package:weather_sdk/weather_sdk.dart';
 
 void main() {
@@ -53,5 +54,24 @@ void main() {
     expect(LauncherWeatherService.conditionKey(1243), 'weather_showers');
     expect(LauncherWeatherService.conditionKey(1276), 'weather_thunder');
     expect(LauncherWeatherService.conditionKey(1219), 'weather_snow');
+  });
+
+  test('hourly window: the hour before, this hour and five more', () {
+    final List<Map<String, dynamic>> hours = <Map<String, dynamic>>[
+      for (int h = 0; h < 24; h++)
+        <String, dynamic>{'time': '2026-11-29T${h.toString().padLeft(2, '0')}:00:00'},
+    ];
+    final List<Map<String, dynamic>> w =
+        LauncherWeatherViews.window(hours, DateTime(2026, 11, 29, 13, 20));
+    expect(w.map((Map<String, dynamic> h) => h['time']).first,
+        '2026-11-29T12:00:00');
+    expect(w.length, 7);
+    // Nothing in the window (6-hourly steps): everything stays.
+    final List<Map<String, dynamic>> sparse = <Map<String, dynamic>>[
+      <String, dynamic>{'time': '2026-11-30T00:00:00'},
+      <String, dynamic>{'time': '2026-11-30T06:00:00'},
+    ];
+    expect(LauncherWeatherViews.window(sparse, DateTime(2026, 11, 29, 13)),
+        sparse);
   });
 }

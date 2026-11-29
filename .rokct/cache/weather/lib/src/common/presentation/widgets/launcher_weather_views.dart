@@ -147,11 +147,12 @@ abstract final class LauncherWeatherViews {
         if (h is Map) h.cast<String, dynamic>(),
     ];
     if (hours.isEmpty) return null;
+    final List<Map<String, dynamic>> shown = window(hours, DateTime.now());
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        for (final Map<String, dynamic> h in hours) _hourRow(context, h),
+        for (final Map<String, dynamic> h in shown) _hourRow(context, h),
         if (data['source'] == LauncherWeatherService.sourceMetNorway)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -162,6 +163,24 @@ abstract final class LauncherWeatherViews {
           ),
       ],
     );
+  }
+
+  /// The hours around the time of the tap, on any day: the hour before,
+  /// this hour and the next five (Ray, 2026-11-29: "if im checking at 1pm
+  /// you show from 12 then the 5 hours", for today and the coming days
+  /// alike). A day whose feed has no hour in that window (the 6-hourly
+  /// steps further out) shows all it has. Exposed for tests.
+  static List<Map<String, dynamic>> window(
+      List<Map<String, dynamic>> hours, DateTime now) {
+    final int from = now.hour - 1;
+    final int to = now.hour + 5;
+    final List<Map<String, dynamic>> inside = <Map<String, dynamic>>[
+      for (final Map<String, dynamic> h in hours)
+        if (DateTime.tryParse('${h['time']}') case final DateTime t
+            when t.hour >= from && t.hour <= to)
+          h,
+    ];
+    return inside.isEmpty ? hours : inside;
   }
 
   static Widget _hourRow(BuildContext context, Map<String, dynamic> h) {

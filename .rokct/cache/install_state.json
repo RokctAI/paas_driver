@@ -1,7 +1,7 @@
 {
   "packages": {
     "base_sdk": {
-      "version": "1.118.3",
+      "version": "1.119.0",
       "files": {
         "flutter_native_splash.yaml": "d469a133b5e1631d6ba811b048d290449224075edad2153189cfb2edc3f4d100",
         "android/app/proguard-rules.pro": "c3ead7bbe0480f0db1615f5c020720cb2d356bba37638434bfbc5bfddd736a7c",
@@ -1345,7 +1345,7 @@
       }
     },
     "auth_sdk": {
-      "version": "1.25.0",
+      "version": "1.26.1",
       "files": {
         "lib/presentation/routes/auth_route_pages.dart": "8eaff3abe2dd38d8a6c2f15ed4b9e4ec779c5b99f3f71a18445ee4a13d12056f",
         "lib/presentation/routes/registration_step_pages.dart": "68aed195fc07db746a0919c7ba6d47ffa445ca86e7d9cf6ee50fbcb00e82d3c2",
@@ -1494,7 +1494,7 @@
       ]
     },
     "weather_sdk": {
-      "version": "1.10.0",
+      "version": "1.10.1",
       "files": {
         "lib/presentation/components/weather/weather_widget.dart": "13e7964746cd367f4e019c2d192e2a0ef8bf3445060c562a611f2caa14c2c53c"
       },
@@ -1625,16 +1625,16 @@
   },
   "sdk_cache": {
     "base": {
-      "version": "1.118.3",
-      "source_hash": "a7fdbc5726b60300"
+      "version": "1.119.0",
+      "source_hash": "85ae27bac42082ca"
     },
     "comms": {
       "version": "1.23.7",
       "source_hash": "67fd322dd7efbd71"
     },
     "auth": {
-      "version": "1.25.0",
-      "source_hash": "24dfffedcb11eb47"
+      "version": "1.26.1",
+      "source_hash": "3ad04e3be632deca"
     },
     "users": {
       "version": "1.5.4",
@@ -1681,8 +1681,8 @@
       "source_hash": "7118c309991a13a3"
     },
     "weather": {
-      "version": "1.10.0",
-      "source_hash": "9c5e467136ac8031"
+      "version": "1.10.1",
+      "source_hash": "44f7e72f093544e9"
     },
     "hms": {
       "version": "1.1.1",

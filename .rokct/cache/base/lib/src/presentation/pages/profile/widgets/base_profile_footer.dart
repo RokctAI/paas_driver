@@ -23,6 +23,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:base_sdk/src/presentation/pages/profile/profile_host_scope.dart';
 import 'package:base_sdk/src/presentation/pages/profile/widgets/app_usage_badge.dart';
 import 'package:base_sdk/src/presentation/pages/profile/widgets/data_usage_badge.dart';
+import 'package:base_sdk/src/presentation/components/app_licences_sheet.dart';
 import 'package:base_sdk/src/presentation/components/app_rating_sheet.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_connectivity.dart';
@@ -145,7 +146,7 @@ class ProfileMetaRow extends StatelessWidget {
           ),
         ),
         // Licence notices for the open-source packages the app ships
-        // (Ray, 2026-11-27): Flutter's own licence page, which lists every
+        // (Ray, 2026-11-27), on the shared sheet since 2026-11-29: every
         // package that registers a LICENSE file. A dot separates it from
         // "Rate this app" (Ray, 2026-11-27), the same dot as after the name.
         SizedBox(width: 6.w),
@@ -157,10 +158,7 @@ class ProfileMetaRow extends StatelessWidget {
         SizedBox(width: 6.w),
         InkWell(
           key: const ValueKey('profile_licences'),
-          onTap: () => showLicensePage(
-            context: context,
-            applicationName: AppHelpers.getAppName(),
-          ),
+          onTap: () => AppLicencesSheet.show(context),
           child: Text(
             AppHelpers.getTranslation(TrKeys.licences),
             style: AppStyle.interBold(color: AppStyle.primary),

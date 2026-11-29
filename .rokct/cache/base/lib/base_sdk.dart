@@ -125,6 +125,7 @@ export 'src/services/app_ui_keys.dart';
 export 'src/services/route_memory.dart';
 export 'src/services/app_rating.dart';
 export 'src/presentation/components/app_rating_sheet.dart';
+export 'src/presentation/components/app_licences_sheet.dart';
 export 'src/services/customer_cart_store.dart';
 export 'src/services/error_presenter.dart';
 export 'src/services/telemetry.dart';

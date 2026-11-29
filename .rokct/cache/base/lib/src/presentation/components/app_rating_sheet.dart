@@ -17,19 +17,16 @@ import 'package:flutter/material.dart';
 import '../../services/app_helpers.dart';
 import '../../services/app_rating.dart';
 import '../../services/tr_keys.dart';
-import '../theme/app_style.dart';
+import 'app_sheet.dart';
 
 /// The app's own rating screen: five stars, then either the store step (4 or
 /// 5 stars in a listed app) or a private note. See [AppRating].
 class AppRatingSheet extends StatefulWidget {
   const AppRatingSheet({super.key});
 
-  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => const AppRatingSheet(),
-      );
+  /// On the shared sheet (Ray, 2026-11-29: the old plain sheet was missed).
+  static Future<void> show(BuildContext context) =>
+      showAppSheet<void>(context, (_) => const AppRatingSheet());
 
   @override
   State<AppRatingSheet> createState() => _AppRatingSheetState();
@@ -56,41 +53,53 @@ class _AppRatingSheetState extends State<AppRatingSheet> {
   @override
   Widget build(BuildContext context) {
     final t = AppHelpers.getTranslation;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24, 8, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(t(_done ? TrKeys.thanksForRating : TrKeys.howIsTheApp), style: AppStyle.interBold(size: 18)),
-          const SizedBox(height: 12),
-          if (!_done) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 1; i <= 5; i++)
-                  IconButton(
-                    key: ValueKey('app_rating_star_$i'),
-                    icon: Icon(i <= _stars ? Icons.star : Icons.star_border, color: AppStyle.primary, size: 36),
-                    onPressed: () => setState(() => _stars = i),
-                  ),
-              ],
-            ),
-            if (_stars > 0 && AppRating.asksNote(_stars))
-              TextField(
-                key: const ValueKey('app_rating_note'),
-                controller: _note,
-                maxLines: 3,
-                decoration: InputDecoration(hintText: t(TrKeys.tellUsWhatToFix)),
+    final l = AppSheetLook.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSheetHead(
+          icon: _done ? Icons.favorite_border : Icons.star_border,
+          title: t(_done ? TrKeys.thanksForRating : TrKeys.howIsTheApp),
+        ),
+        if (!_done) ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 1; i <= 5; i++)
+                IconButton(
+                  key: ValueKey('app_rating_star_$i'),
+                  icon: Icon(i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded, color: i <= _stars ? l.ink : l.soft, size: 40),
+                  onPressed: () => setState(() => _stars = i),
+                ),
+            ],
+          ),
+          if (_stars > 0 && AppRating.asksNote(_stars)) ...[
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('app_rating_note'),
+              controller: _note,
+              maxLines: 3,
+              style: l.body(14, l.ink),
+              decoration: InputDecoration(
+                hintText: t(TrKeys.tellUsWhatToFix),
+                hintStyle: l.body(14, l.soft),
+                filled: true,
+                fillColor: l.card,
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: l.rule)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: l.ink, width: 1.5)),
               ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const ValueKey('app_rating_send'),
-              onPressed: _stars == 0 ? null : _send,
-              child: Text(t(AppRating.offersStore() ? TrKeys.rateInStore : TrKeys.sendFeedback)),
             ),
           ],
-        ],
-      ),
+          const SizedBox(height: 16),
+          AppSheetButton(
+            t(AppRating.offersStore() ? TrKeys.rateInStore : TrKeys.sendFeedback),
+            key: const ValueKey('app_rating_send'),
+            onTap: _stars == 0 ? null : _send,
+          ),
+        ] else
+          AppSheetButton(t(TrKeys.close), kind: AppSheetButtonKind.outline, onTap: () => Navigator.of(context).pop()),
+      ],
     );
   }
 }
