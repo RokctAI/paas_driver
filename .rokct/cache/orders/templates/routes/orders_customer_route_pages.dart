@@ -42,23 +42,13 @@ import 'package:orders_sdk/src/common/presentation/pages/parcel/parcel_page.dart
 import 'package:orders_sdk/src/common/presentation/pages/parcel/widgets/info_screen.dart';
 
 /// `/order` - the customer's active / history / refund order tabs.
-// planes: single one customer page; content keeps a readable width on tablets
+// planes: single one customer page; its lists use 2-3 columns on tablets
 @RoutePage(name: 'OrdersListRoute')
 class OrdersListRouteView extends StatelessWidget {
   const OrdersListRouteView({super.key});
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Builder(builder: _buildPlane),
-          ),
-        ),
-      );
-
-  Widget _buildPlane(BuildContext context) => const OrdersListPage();
+  Widget build(BuildContext context) => const OrdersListPage();
 }
 
 /// `/orderScreen` - the checkout (order type, address, payment, confirm).
@@ -154,23 +144,13 @@ class InfoRouteView extends StatelessWidget {
 }
 
 /// `/parcel_list_page` - the customer's active / history parcel tabs.
-// planes: single one customer page; content keeps a readable width on tablets
+// planes: single one customer page; its lists use 2-3 columns on tablets
 @RoutePage(name: 'ParcelListRoute')
 class ParcelListRouteView extends StatelessWidget {
   const ParcelListRouteView({super.key});
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Builder(builder: _buildPlane),
-          ),
-        ),
-      );
-
-  Widget _buildPlane(BuildContext context) => const ParcelListPage();
+  Widget build(BuildContext context) => const ParcelListPage();
 }
 
 /// `/parcel_progress_page` - one parcel's live status.

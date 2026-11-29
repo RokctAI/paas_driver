@@ -33,6 +33,7 @@ import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
 import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 import 'package:${package}/presentation/pages/main/widgets/buttons_bouncing_effect.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class ExtrasGroupDetailsModal extends ConsumerStatefulWidget {
   final SellerExtrasGroup group;
@@ -106,10 +107,9 @@ class _ExtrasGroupDetailsModalState
                   widget.group.shopId ==
                       LocalStorage.getShopJson()?['id']?.toString()
                   ? GestureDetector(
-                      onTap: () => AppHelpers.showCustomModalBottomSheet(
-                        context: context,
-                        themedSurface: true,
-                        modal: DeleteExtrasGroupModal(group: widget.group),
+                      onTap: () => showAppSheet<void>(
+                        context,
+                        (_) => DeleteExtrasGroupModal(group: widget.group),
                       ),
                       child: Icon(
                         Remix.delete_bin_fill,
@@ -152,12 +152,11 @@ class _ExtrasGroupDetailsModalState
                                       themedSurface: true,
                                     ),
                                 onDeleteTap: () =>
-                                    AppHelpers.showCustomModalBottomSheet(
-                                      context: context,
-                                      modal: DeleteExtrasItemModal(
+                                    showAppSheet<void>(
+                                      context,
+                                      (_) => DeleteExtrasItemModal(
                                         extras: state.extras[index],
                                       ),
-                                      themedSurface: true,
                                     ),
                               ),
                         );

@@ -1,6 +1,6 @@
 name: delivery_sdk
 description: "delivery_sdk - extracted from paas_customer (refork 2026-07-11); driver role slice ported from paas_driver (2026-08)."
-version: 1.33.0
+version: 1.35.1
 publish_to: 'none'
 environment:
   sdk: '>=3.10.0 <4.0.0'
@@ -30,6 +30,8 @@ dependencies:
   flutter_remix: ^0.0.3
   flutter_riverpod: ^2.5.1
   flutter_screenutil: ^5.9.0
+  # Declared now that the map chooser draws each map app's logo (maps_list.dart).
+  flutter_svg: ^2.0.9
   freezed_annotation: ^3.1.0
   geolocator: ^13.0.1
   get_it: ^8.0.0

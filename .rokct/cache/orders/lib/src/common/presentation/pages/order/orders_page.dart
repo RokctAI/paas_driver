@@ -14,6 +14,7 @@
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:orders_sdk/src/common/presentation/components/plane_columns_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
@@ -149,7 +150,7 @@ class _OrderPageState extends ConsumerState<OrdersListPage>
                                     );
                                   },
                                   child: state.activeOrders.isNotEmpty
-                                      ? ListView.builder(
+                                      ? PlaneColumnsList(
                                           shrinkWrap: true,
                                           padding: EdgeInsets.only(top: 24.h),
                                           itemCount: state.activeOrders.length,
@@ -182,7 +183,7 @@ class _OrderPageState extends ConsumerState<OrdersListPage>
                                       historyRefreshController,
                                     );
                                   },
-                                  child: ListView.builder(
+                                  child: PlaneColumnsList(
                                     padding: EdgeInsets.only(top: 24.h),
                                     itemCount: state.historyOrders.length,
                                     itemBuilder: (context, index) {
@@ -213,7 +214,7 @@ class _OrderPageState extends ConsumerState<OrdersListPage>
                                       refundRefreshController,
                                     );
                                   },
-                                  child: ListView.builder(
+                                  child: PlaneColumnsList(
                                     padding: EdgeInsets.only(top: 24.h),
                                     itemCount: state.refundOrders.length,
                                     itemBuilder: (context, index) {

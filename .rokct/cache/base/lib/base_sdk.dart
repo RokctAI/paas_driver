@@ -40,6 +40,7 @@ export 'src/presentation/app_assets.dart';
 export 'src/presentation/theme/app_theme.dart';
 
 // Shared presentation components (generic, no feature-SDK logic — ADR-005)
+export 'src/presentation/components/app_sheet.dart';
 export 'src/presentation/components/glance_card.dart';
 export 'src/presentation/components/expandable_content.dart';
 export 'src/presentation/components/blur_wrap.dart';

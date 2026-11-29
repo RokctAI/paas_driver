@@ -53,6 +53,7 @@ import 'package:merchants_sdk/src/common/presentation/pages/shop/widgets/shop_pa
 import 'package:base_sdk/src/guide/guide_anchor.dart';
 import 'package:base_sdk/src/guide/guide_definition.dart';
 import 'package:base_sdk/src/guide/guide_host.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 const GuideDefinition merchantsShopGuide = GuideDefinition(id: 'merchants.shop', steps: [GuideStep(id: 'merchants.shop.cart', anchor: 'merchants.shop.cart', title: 'Your cart', body: 'Tap the bar to open your cart.')]);
 // [refork] removed host router import
@@ -462,52 +463,30 @@ class _ShopPageState extends ConsumerState<ShopPage>
 
                       // Categories button
                       GestureDetector(
-                        onTap: () {
+                        onTap: () async {
                           // Open shop categories
                           if (_tabController.length > 0) {
-                            showModalBottomSheet(
-                              context: context,
-                              backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(12.r),
-                                ),
-                              ),
-                              builder: (context) => Container(
-                                padding: EdgeInsets.all(16.r),
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  itemCount: state.allData.length,
-                                  itemBuilder: (context, index) {
-                                    return ListTile(
-                                      title: Text(
-                                        state.allData[index].translation
-                                                ?.title ??
-                                            "",
-                                        style: AppStyle.interNoSemi(
-                                          size: 14,
-                                          color: AppStyle.inkFor(Theme.of(context).brightness),
-                                        ),
-                                      ),
-                                      onTap: () {
-                                        _tabController.animateTo(index);
-                                        Navigator.pop(context);
-                                        // Scroll to the category
-                                        if (state.allData[index].key != null) {
-                                          Scrollable.ensureVisible(
-                                            state.allData[index].key!
-                                                .currentContext!,
-                                            duration: const Duration(
-                                              milliseconds: 300,
-                                            ),
-                                          );
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
-                              ),
+                            final int? index = await askAppMenu<int>(
+                              context,
+                              [
+                                for (int i = 0; i < state.allData.length; i++)
+                                  AppSheetChoice<int>(
+                                    i,
+                                    Remix.menu_line,
+                                    state.allData[i].translation?.title ?? '',
+                                  ),
+                              ],
                             );
+                            if (index != null) {
+                              _tabController.animateTo(index);
+                              // Scroll to the category
+                              if (state.allData[index].key != null) {
+                                Scrollable.ensureVisible(
+                                  state.allData[index].key!.currentContext!,
+                                  duration: const Duration(milliseconds: 300),
+                                );
+                              }
+                            }
                           }
                         },
                         child: Padding(

@@ -1,3 +1,11 @@
+## 1.41.0
+
+- feat: shop categories menu, POS quantity, delivery address, customer picker, quick-flow preset picker, logout modal and logout button use the shared app sheet (no AlertDialog or old modal). Needs base_sdk 1.118.2.
+
+## 1.40.0
+
+- feat: Manager restaurant hub: Delete account opens the shared sheet like Sticks (what goes, hold to delete, Keep my account). Needs base_sdk 1.117.0.
+
 ## 1.39.1
 
 - Tablets: manager and customer pages keep a readable width or are marked single plane.

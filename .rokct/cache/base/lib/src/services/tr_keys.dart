@@ -55,6 +55,7 @@ class TrKeys {
   static const String manager = 'manager';
   static const String paymentCancelled = 'payment_cancelled';
   static const String ordersInsufficientWalletBalance = 'orders_insufficient_wallet_balance';
+  static const String ordersAutoOrderTopUpBody = 'orders_auto_order_top_up_body';
   static const String ordersTopUpCreate = 'orders_top_up_create';
   static const String ordersTrackOrder = 'orders_track_order';
   static const String ordersCallDriver = 'orders_call_driver';
@@ -1371,4 +1372,18 @@ class TrKeys {
   static const String removeFromThisDevice = 'remove_from_this_device';
   static const String welcomeBack = 'welcome_back';
   static const String useAnotherAccount = 'use_another_account';
+  // Delete account sheet.
+  static const String deleteYourAccount = 'delete_your_account';
+  static const String deleteAccountCannotBeUndone = 'delete_account_cannot_be_undone';
+  static const String holdToDeleteAccount = 'hold_to_delete_account';
+  static const String deletingYourAccount = 'deleting_your_account';
+  static const String keepMyAccount = 'keep_my_account';
+  static const String deleteGoneSignIn = 'delete_gone_sign_in';
+  static const String deleteGoneSignInSub = 'delete_gone_sign_in_sub';
+  static const String deleteGoneDriverWork = 'delete_gone_driver_work';
+  static const String deleteGoneDriverWorkSub = 'delete_gone_driver_work_sub';
+  static const String deleteGoneManagerWork = 'delete_gone_manager_work';
+  static const String deleteGoneManagerWorkSub = 'delete_gone_manager_work_sub';
+  static const String deleteGoneLearnerWork = 'delete_gone_learner_work';
+  static const String deleteGoneLearnerWorkSub = 'delete_gone_learner_work_sub';
 }

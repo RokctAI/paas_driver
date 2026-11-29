@@ -29,6 +29,7 @@ import 'package:base_sdk/src/models/models.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
 // [refork] removed host router import
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/bundled_translations.dart';
@@ -864,27 +865,18 @@ abstract class AppHelpers {
     );
   }
 
+  /// Shows [child] in the shared app sheet (base_sdk app_sheet.dart). No
+  /// AlertDialog anywhere (Ray, 2026-11-29); [radius] is kept for callers.
   static void showAlertDialog({
     required BuildContext context,
     required Widget child,
     double radius = 16,
     bool isDismissible = true,
   }) {
-    AlertDialog alert = AlertDialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(radius.r)),
-      ),
-      contentPadding: EdgeInsets.all(20.r),
-      iconPadding: EdgeInsets.zero,
-      content: child,
-    );
-
-    showDialog(
-      context: context,
-      barrierDismissible: isDismissible,
-      builder: (BuildContext context) {
-        return alert;
-      },
+    showAppSheet<void>(
+      context,
+      (_) => child,
+      dismissible: isDismissible,
     );
   }
 

@@ -22,7 +22,6 @@ import 'package:map_launcher/map_launcher.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:delivery_sdk/src/driver/application/order/order_provider.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/order_detail.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
 
 import 'package:${package}/presentation/component/maps_list.dart';
 
@@ -436,11 +435,7 @@ class OrderItem extends StatelessWidget {
                       IconButton(
                         padding: EdgeInsets.symmetric(horizontal: 6.w),
                         onPressed: () async {
-                          DriverSheet.show(
-                            context,
-                            surface: true,
-                            modal: MapsList(
-                              location: Coords(
+                          showMapsChooser(context, location: Coords(
                                 double.tryParse(
                                       order.shop?.location?.latitude ?? "0",
                                     ) ??
@@ -450,9 +445,7 @@ class OrderItem extends StatelessWidget {
                                     ) ??
                                     0,
                               ),
-                              title: AppHelpers.getTranslation(TrKeys.shop),
-                            ),
-                          );
+                              title: AppHelpers.getTranslation(TrKeys.shop));
                         },
                         icon: Icon(Remix.map_2_fill, size: 18.r),
                       ),
@@ -659,11 +652,7 @@ class OrderItem extends StatelessWidget {
                         IconButton(
                           padding: EdgeInsets.symmetric(horizontal: 6.w),
                           onPressed: () {
-                            DriverSheet.show(
-                              context,
-                              surface: true,
-                              modal: MapsList(
-                                location: Coords(
+                            showMapsChooser(context, location: Coords(
                                   double.tryParse(
                                         order.location?.latitude ?? "0",
                                       ) ??
@@ -673,9 +662,7 @@ class OrderItem extends StatelessWidget {
                                       ) ??
                                       0,
                                 ),
-                                title: AppHelpers.getTranslation(TrKeys.deliveryUser),
-                              ),
-                            );
+                                title: AppHelpers.getTranslation(TrKeys.deliveryUser));
                           },
                           icon: Icon(Remix.map_2_fill, size: 18.r),
                         ),

@@ -24,6 +24,7 @@ class OrdersTrKeys {
   static const String ordersCallDriver = 'orders_call_driver';
   static const String ordersGetHelp = 'orders_get_help';
   static const String ordersInsufficientWalletBalance = 'orders_insufficient_wallet_balance';
+  static const String ordersAutoOrderTopUpBody = 'orders_auto_order_top_up_body';
   static const String ordersOnTheWay = 'orders_on_the_way';
   static const String ordersOrderCancelled = 'orders_order_cancelled';
   static const String ordersOrderPlaced = 'orders_order_placed';

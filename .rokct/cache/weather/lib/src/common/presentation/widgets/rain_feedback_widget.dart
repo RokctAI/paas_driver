@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'package:weather_sdk/src/common/application/weather/weather_state.dart';
@@ -144,25 +145,17 @@ class _RainFeedbackWidgetState extends State<RainFeedbackWidget> {
     }
 
     // Show a dialog to confirm changing feedback (large screens only)
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppHelpers.getTranslation(WeatherTrKeys.weatherUpdateRainFeedback)),
-        content: Text(AppHelpers.getTranslation(WeatherTrKeys.weatherDidItRainAfterYourPreviousNo)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(AppHelpers.getTranslation(WeatherTrKeys.weatherNo)),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(AppHelpers.getTranslation(TrKeys.yes)),
-          ),
-        ],
-      ),
+    final confirmed = await askAppConfirm(
+      context,
+      icon: Remix.drizzle_line,
+      tag: AppHelpers.getTranslation(TrKeys.confirm),
+      title: AppHelpers.getTranslation(WeatherTrKeys.weatherUpdateRainFeedback),
+      sub: AppHelpers.getTranslation(WeatherTrKeys.weatherDidItRainAfterYourPreviousNo),
+      yes: AppHelpers.getTranslation(TrKeys.yes),
+      no: AppHelpers.getTranslation(WeatherTrKeys.weatherNo),
     );
 
-    if (confirmed == true) {
+    if (confirmed) {
       await _applyCorrection(true);
     }
   }

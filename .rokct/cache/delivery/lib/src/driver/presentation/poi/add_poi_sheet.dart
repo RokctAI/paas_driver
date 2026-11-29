@@ -72,6 +72,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:delivery_sdk/src/driver/application/poi/poi_provider.dart';
 import 'package:delivery_sdk/src/driver/application/poi/poi_state.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_poi.dart';
+import 'package:delivery_sdk/src/driver/presentation/widgets/driver_question_sheet.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
 
 class AddPoiSheet extends ConsumerStatefulWidget {
@@ -361,50 +362,21 @@ class _AddPoiSheetState extends ConsumerState<AddPoiSheet> {
   /// place.
   Future<bool> _askIfSamePerson(DriverPoiOwnerClash clash) async {
     final onFile = (clash.firstName ?? '').trim();
-    final answer = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const Key('addPoiOwnerClashDialog'),
-        backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-        title: Text(
-          AppHelpers.getTranslation('is_this_the_same_person'),
-          style: AppStyle.interSemi(size: 16, color: AppStyle.inkFor(Theme.of(context).brightness)),
-        ),
-        content: Text(
-          onFile.isEmpty
-              ? AppHelpers.getTranslation(
-                  'that_number_is_already_on_file_under_another_name')
-              : '${AppHelpers.getTranslation('that_number_is_already_on_file_under')} '
-                  '$onFile.',
-          style: AppStyle.interRegular(
-            size: 13,
-            color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
-          ),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('addPoiOwnerClashCancel'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(
-              AppHelpers.getTranslation('no_let_me_check_the_number'),
-              style: AppStyle.interSemi(
-                size: 14,
-                color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
-              ),
-            ),
-          ),
-          TextButton(
-            key: const Key('addPoiOwnerClashConfirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              AppHelpers.getTranslation('yes_same_person'),
-              style: AppStyle.interSemi(size: 14, color: AppStyle.primary),
-            ),
-          ),
-        ],
-      ),
+    return askDriverQuestion(
+      context,
+      icon: Remix.user_3_line,
+      title: AppHelpers.getTranslation('is_this_the_same_person'),
+      sub: onFile.isEmpty
+          ? AppHelpers.getTranslation(
+              'that_number_is_already_on_file_under_another_name')
+          : '${AppHelpers.getTranslation('that_number_is_already_on_file_under')} '
+              '$onFile.',
+      yes: AppHelpers.getTranslation('yes_same_person'),
+      no: AppHelpers.getTranslation('no_let_me_check_the_number'),
+      rootKey: const Key('addPoiOwnerClashDialog'),
+      yesKey: const Key('addPoiOwnerClashConfirm'),
+      noKey: const Key('addPoiOwnerClashCancel'),
     );
-    return answer == true;
   }
 
   Future<void> _file({bool ownerConfirmed = false}) async {

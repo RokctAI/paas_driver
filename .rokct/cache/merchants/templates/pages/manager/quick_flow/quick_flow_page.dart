@@ -30,6 +30,7 @@ import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:merchants_sdk/src/manager/application/quick_flow/quick_flow_provider.dart';
 import 'package:merchants_sdk/src/manager/domain/interface/pos_catalog.dart';
 import 'package:merchants_sdk/src/manager/domain/interface/quick_flow.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 // QUICK FLOW — the merchant's order-automation surface (approved design
 // strip section 42, frames 42a tablet / 42b phone).
@@ -673,14 +674,10 @@ class _QuickFlowPageState extends ConsumerState<QuickFlowPage> {
   /// products_sdk (ADR-005). With no facade registered the sheet says so
   /// rather than pretending to search.
   Future<void> _pickPresetProduct(int digit) async {
-    final product = await showModalBottomSheet<ProductData>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
-      ),
-      builder: (context) => _PresetPickerSheet(digit: digit),
+    final product = await showAppSheet<ProductData>(
+      context,
+      (sheetContext) => _PresetPickerSheet(digit: digit),
+      scroll: false,
     );
     if (product == null || !mounted) return;
     await ref

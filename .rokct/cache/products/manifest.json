@@ -1,6 +1,7 @@
 {
   "name": "products_sdk",
-  "version": "1.13.5",
+  "version": "1.14.0",
+  "_comment_version_1_14_0": "1.13.5 -> 1.14.0: extras group and item delete confirms and their entry points use base_sdk app_sheet.dart. Needs base_sdk 1.118.2.",
   "boot_hooks": [
     {
       "id": "products-en-bundled-translations",

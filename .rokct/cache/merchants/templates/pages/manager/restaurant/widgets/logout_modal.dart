@@ -15,19 +15,16 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:remixicon/remixicon.dart';
 
 import 'package:${package}/presentation/routes/app_router.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 // Profile (delete account) is users_sdk's vertical (fork plan S-2). Until
 // its facade lands, this stays the HOST's own application slice via
 // ${package} — the same survive-until-consume convention as the host
 // component imports above; the host consume swaps it for users_sdk's
 // provider.
 import 'package:${package}/application/profile/profile_provider.dart';
-import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
-import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
@@ -42,67 +39,45 @@ class LogoutModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      themed: true,
-      body: Padding(
-        padding: REdgeInsets.symmetric(horizontal: 15),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ModalDrag(),
-            12.verticalSpace,
-            Text(
-              AppHelpers.getTranslation(isDeleteAccount
-                  ? TrKeys.areYouSure
-                  : TrKeys.doYouReallyWantToLogout),
-              style: AppStyle.interSemi(size: 16.sp),
-              textAlign: TextAlign.center,
-            ),
-            40.verticalSpace,
-            Row(
-              children: [
-                Expanded(
-                  child: CustomButton(
-                      borderColor:
-                          AppStyle.inkFor(Theme.of(context).brightness),
-                      textColor: AppStyle.inkFor(Theme.of(context).brightness),
-                      background: AppStyle.transparent,
-                      title: AppHelpers.getTranslation(TrKeys.cancel),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      }),
-                ),
-                16.horizontalSpace,
-                Expanded(
-                  child: Consumer(builder: (context, ref, child) {
-                    if (isDeleteAccount) {
-                      return CustomButton(
-                          background: AppStyle.red,
-                          textColor: AppStyle.white,
-                          title:
-                              AppHelpers.getTranslation(TrKeys.deleteAccount),
-                          onPressed: () {
-                            ref
-                                .read(profileProvider.notifier)
-                                .deleteAccount(context);
-                          });
-                    } else {
-                      return CustomButton(
-                          title: AppHelpers.getTranslation(TrKeys.logout),
-                          onPressed: () {
-                            LocalStorage.logout();
-                            context.router.popUntilRoot();
-                            context.replaceRoute(const LoginRoute());
-                          });
-                    }
-                  }),
-                ),
-              ],
-            ),
-            32.verticalSpace,
-          ],
-        ),
-      ),
-    );
+    return Consumer(builder: (context, ref, child) {
+      final AppSheetLook look = AppSheetLook.of(context);
+      final String yesLabel = AppHelpers.getTranslation(
+          isDeleteAccount ? TrKeys.deleteAccount : TrKeys.logout);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHead(
+            icon: isDeleteAccount ? Remix.delete_bin_line : Remix.logout_box_r_line,
+            tag: yesLabel,
+            title: AppHelpers.getTranslation(isDeleteAccount
+                ? TrKeys.areYouSure
+                : TrKeys.doYouReallyWantToLogout),
+            color: isDeleteAccount ? look.alert : null,
+          ),
+          AppSheetButton(
+            yesLabel,
+            kind: isDeleteAccount
+                ? AppSheetButtonKind.danger
+                : AppSheetButtonKind.filled,
+            onTap: () {
+              if (isDeleteAccount) {
+                ref.read(profileProvider.notifier).deleteAccount(context);
+              } else {
+                LocalStorage.logout();
+                context.router.popUntilRoot();
+                context.replaceRoute(const LoginRoute());
+              }
+            },
+          ),
+          const SizedBox(height: 10),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.cancel),
+            kind: AppSheetButtonKind.outline,
+            onTap: () => Navigator.of(context).pop(),
+          ),
+        ],
+      );
+    });
   }
 }

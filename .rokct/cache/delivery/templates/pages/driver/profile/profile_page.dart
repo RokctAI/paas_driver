@@ -55,12 +55,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:${package}/presentation/pages/order_history/order_history.dart';
 import 'package:${package}/presentation/pages/profile/courier_statistics_provider.dart';
 import 'package:${package}/presentation/pages/profile/widgets/edit_profile_modal.dart';
-import 'package:${package}/presentation/pages/profile/widgets/logout_modal.dart';
 import 'package:${package}/presentation/routes/app_router.dart';
 
 import 'package:base_sdk/src/application/app_widget/app_provider.dart';
@@ -68,6 +68,7 @@ import 'package:base_sdk/src/application/profile/profile_provider.dart';
 import 'package:base_sdk/src/services/demo_session.dart';
 import 'package:base_sdk/src/navigation/embedded_widgets.dart';
 import 'package:base_sdk/src/presentation/adaptive/planes.dart';
+import 'package:base_sdk/src/presentation/components/delete_account_sheet.dart';
 import 'package:base_sdk/src/presentation/pages/profile/generic_profile_page.dart';
 import 'package:base_sdk/src/presentation/pages/profile/generic_profile_route_page.dart';
 import 'package:base_sdk/src/presentation/pages/profile/profile_section.dart';
@@ -75,6 +76,8 @@ import 'package:base_sdk/src/presentation/pages/profile/profile_section_navigato
 import 'package:base_sdk/src/presentation/pages/profile/profile_section_registry.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
+import 'package:base_sdk/src/services/tr_keys.dart';
+import 'package:delivery_sdk/src/driver/application/profile/provider/profile_settings_provider.dart';
 import 'package:delivery_sdk/src/driver/application/home/home_provider.dart';
 import 'package:delivery_sdk/src/driver/presentation/home/driver_root_nav.dart';
 import 'package:delivery_sdk/src/driver/presentation/profile/driver_profile_sections.dart';
@@ -219,10 +222,20 @@ void _openLanguage(BuildContext context) {
   );
 }
 
+/// The shared Delete account sheet (base_sdk): what goes with the account,
+/// hold to delete, Keep my account. The delete itself is the same
+/// profileSettingsProvider call the old confirm popup made.
 void _openDeleteAccount(BuildContext context) {
-  DriverSheet.show(
+  showDeleteAccountSheet(
     context,
-    modal: const LogoutModal(isDeleteAccount: true),
+    items: const [
+      deleteAccountSignInItem,
+      DeleteAccountItem(Remix.e_bike_2_line, TrKeys.deleteGoneDriverWork,
+          TrKeys.deleteGoneDriverWorkSub),
+    ],
+    onDelete: () => ProviderScope.containerOf(context, listen: false)
+        .read(profileSettingsProvider.notifier)
+        .deleteAccount(context),
   );
 }
 

@@ -14,48 +14,34 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:remixicon/remixicon.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/theme/theme.dart'; // Import your theme file
 
+/// The "coming soon" notice, in the shared app sheet look (no AlertDialog).
 class ComingSoonDialog extends StatelessWidget {
   const ComingSoonDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // The mode comes from the inherited theme, not from the app-wide
-    // AppStyle.isDark static (Ray, 2026-09-19: "glance doesnt change test
-    // immediately untill you come back if you switched theme mode" - the
-    // same defect, found here by the fleet audit that followed). A static
-    // is not an inherited widget, so a mode flip scheduled no rebuild of
-    // this widget and it kept the previous mode's colours until something
-    // else happened to rebuild it.
-    final Brightness brightness = Theme.of(context).brightness;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20), // Adjust the radius as needed
-      child: AlertDialog(
-        backgroundColor: AppStyle.cardFor(brightness),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20), // Match this with ClipRRect
-        ),
-        title: Text(
-          AppHelpers.getTranslation(TrKeys.comingSoon),
-          style: AppStyle.interBold(size: 18, color: AppStyle.inkFor(brightness)),
-        ),
-        content: Text(
-          AppHelpers.getTranslation(TrKeys.featureNotAvailable),
-          style: AppStyle.interRegular(size: 16, color: AppStyle.inkFor(brightness)),
-        ),
-        actions: <Widget>[
-          TextButton(
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.ok),
-              style: AppStyle.interBold(size: 16, color: AppStyle.primary),
-            ),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
+    // The look comes from the inherited theme, so a mode flip restyles it
+    // (Ray, 2026-09-19: the sheet must not keep the previous mode's colours).
+    final AppSheetLook look = AppSheetLook.of(context);
+    return ColoredBox(
+      color: look.paper,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHead(
+            icon: Remix.time_line,
+            title: AppHelpers.getTranslation(TrKeys.comingSoon),
+            sub: AppHelpers.getTranslation(TrKeys.featureNotAvailable),
+          ),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.ok),
+            onTap: () => Navigator.of(context).pop(),
           ),
         ],
       ),

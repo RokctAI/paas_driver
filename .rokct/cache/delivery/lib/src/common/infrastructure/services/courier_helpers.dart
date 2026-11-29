@@ -17,12 +17,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_remix/flutter_remix.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:base_sdk/src/models/response/global_settings_response.dart';
-import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
-import 'package:base_sdk/src/presentation/theme/app_style.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/img_service.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
@@ -84,154 +82,49 @@ abstract class CourierHelpers {
   }
 
   /// Camera / gallery / skip chooser used by the vehicle (car photo) flows.
-  static openDialogImagePicker({
+  /// Drawn with base_sdk's shared sheet (Ray: no dialogs for choices). Camera
+  /// and gallery hand the picked path to [onSuccess]; skip hands it ''.
+  static Future<void> openDialogImagePicker({
     required BuildContext context,
     required ValueChanged<String> onSuccess,
-  }) {
-    return showDialog(
-      context: context,
-      builder: (_) {
-        return Builder(
-          builder: (colors) {
-            return Dialog(
-              backgroundColor: AppStyle.transparent,
-              insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Container(
-                margin: EdgeInsets.all(24.w),
-                width: double.infinity,
-                padding: EdgeInsets.all(24.w),
-                decoration: BoxDecoration(
-                  color: AppStyle.cardFor(Theme.of(context).brightness),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      AppHelpers.getTranslation(TrKeys.selectPhoto),
-                      textAlign: TextAlign.center,
-                      style: AppStyle.interNormal(size: 18),
-                    ),
-                    const Divider(),
-                    8.verticalSpace,
-                    _PickerBouncingEffect(
-                      child: GestureDetector(
-                        onTap: () => _getPhotoCamera(onSuccess),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 16.r, vertical: 8.r),
-                          child: Row(
-                            children: [
-                              const Icon(FlutterRemix.camera_lens_line),
-                              4.horizontalSpace,
-                              Text(
-                                AppHelpers.getTranslation(TrKeys.takePhoto),
-                                textAlign: TextAlign.center,
-                                style: AppStyle.interNormal(size: 16),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    8.verticalSpace,
-                    _PickerBouncingEffect(
-                      child: GestureDetector(
-                        onTap: () => ImgService.getPhotoGallery(onSuccess),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 16.r, vertical: 8.r),
-                          child: Row(
-                            children: [
-                              const Icon(FlutterRemix.gallery_line),
-                              4.horizontalSpace,
-                              Text(
-                                AppHelpers.getTranslation(
-                                    TrKeys.chooseFromLibrary),
-                                textAlign: TextAlign.center,
-                                style: AppStyle.interNormal(size: 16),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    12.verticalSpace,
-                    CustomButton(
-                      background: AppStyle.shimmerBase,
-                      title: AppHelpers.getTranslation(TrKeys.skip),
-                      onPressed: () {
-                        onSuccess.call('');
-                      },
-                    )
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-}
-
-/// Private copy of the host's tiny `ButtonsBouncingEffect` press animation —
-/// SDK src cannot import the host-installed component copy this SDK ships
-/// for its templates, and base_sdk has no equivalent.
-class _PickerBouncingEffect extends StatefulWidget {
-  final Widget child;
-
-  const _PickerBouncingEffect({required this.child});
-
-  @override
-  State createState() => _PickerBouncingEffectState();
-}
-
-class _PickerBouncingEffectState extends State<_PickerBouncingEffect>
-    with TickerProviderStateMixin {
-  AnimationController? _controllerA;
-
-  var squareScaleA = 0.95;
-
-  @override
-  void initState() {
-    _controllerA = AnimationController(
-      vsync: this,
-      lowerBound: 0.95,
-      upperBound: 1.0,
-      duration: const Duration(milliseconds: 80),
-    );
-    _controllerA?.addListener(
-      () {
-        setState(() {
-          squareScaleA = _controllerA!.value;
-        });
-      },
-    );
-    _controllerA?.forward(from: 0.0);
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _controllerA?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Listener(
-      onPointerDown: (_) {
-        _controllerA!.reverse();
-      },
-      onPointerUp: (_) {
-        _controllerA!.forward(from: 1.0);
-      },
-      child: Transform.scale(
-        scale: squareScaleA,
-        child: widget.child,
+  }) async {
+    final choice = await showAppSheet<_PhotoSource>(
+      context,
+      (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHead(
+            icon: FlutterRemix.camera_line,
+            title: AppHelpers.getTranslation(TrKeys.selectPhoto),
+          ),
+          AppSheetOption(
+            icon: FlutterRemix.camera_lens_line,
+            title: AppHelpers.getTranslation(TrKeys.takePhoto),
+            onTap: () => Navigator.pop(ctx, _PhotoSource.camera),
+          ),
+          AppSheetOption(
+            icon: FlutterRemix.gallery_line,
+            title: AppHelpers.getTranslation(TrKeys.chooseFromLibrary),
+            onTap: () => Navigator.pop(ctx, _PhotoSource.gallery),
+          ),
+          const SizedBox(height: 2),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.skip),
+            kind: AppSheetButtonKind.outline,
+            onTap: () => Navigator.pop(ctx, _PhotoSource.skip),
+          ),
+        ],
       ),
     );
+    if (choice == _PhotoSource.camera) {
+      await _getPhotoCamera(onSuccess);
+    } else if (choice == _PhotoSource.gallery) {
+      await ImgService.getPhotoGallery(onSuccess);
+    } else if (choice == _PhotoSource.skip) {
+      onSuccess.call('');
+    }
   }
 }
+
+enum _PhotoSource { camera, gallery, skip }

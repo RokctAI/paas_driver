@@ -28,7 +28,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:remixicon/remixicon.dart';
 
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
@@ -48,9 +50,9 @@ class DriverLoadCloseFlow {
     WidgetRef ref,
     DriverLoad load,
   ) async {
-    final agreed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => LoadCloseConfirmDialog(load: load),
+    final agreed = await showAppSheet<bool>(
+      context,
+      (_) => LoadCloseConfirmDialog(load: load),
     );
     if (agreed != true || !context.mounted) return;
     final closed =
@@ -60,10 +62,10 @@ class DriverLoadCloseFlow {
   }
 }
 
-/// The dialog. States the charge in the words it was approved in, and puts
-/// the figure it will come to next to it — the remaining stock at the load
-/// price, which is exactly what the server will charge if nothing else
-/// moves first.
+/// The confirmation sheet. States the charge in the words it was approved in,
+/// and puts the figure it will come to next to it — the remaining stock at the
+/// load price, which is exactly what the server will charge if nothing else
+/// moves first. Agree pops true; Cancel pops false.
 class LoadCloseConfirmDialog extends StatelessWidget {
   const LoadCloseConfirmDialog({super.key, required this.load});
 
@@ -71,68 +73,45 @@ class LoadCloseConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    final l = AppSheetLook.of(context);
+    return Column(
       key: const Key('loadCloseConfirmDialog'),
-      backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      title: Text(
-        AppHelpers.getTranslation('close_load'),
-        style: AppStyle.interSemi(size: 17, color: AppStyle.inkFor(Theme.of(context).brightness)),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            AppHelpers.getTranslation(
-              'anything_not_sold_and_not_returned_is_charged_to_your_wallet_at_'
-              'the_load_price',
-            ),
-            style: AppStyle.interRegular(
-              size: 13,
-              color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
-            ),
-          ),
-          if (load.remainingQtyTotal > 0) ...[
-            14.verticalSpace,
-            Text(
-              '${loadQtyText(load.remainingQtyTotal)} '
-              '${AppHelpers.getTranslation('still_on_the_van')}',
-              style: AppStyle.interRegular(
-                size: 12,
-                color: AppStyle.faintFor(Theme.of(context).brightness),
-              ),
-            ),
-            4.verticalSpace,
-            Text(
-              AppHelpers.numberFormat(number: load.remainingTotal),
-              key: const Key('loadCloseConfirmFigure'),
-              style: AppStyle.interSemi(size: 24, color: AppStyle.inkFor(Theme.of(context).brightness)),
-            ),
-          ],
-        ],
-      ),
-      actions: [
-        TextButton(
-          key: const Key('loadCloseCancel'),
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(
-            AppHelpers.getTranslation(TrKeys.cancel),
-            style: AppStyle.interNormal(
-              size: 14,
-              color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
-            ),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSheetHead(
+          icon: Remix.money_dollar_circle_line,
+          title: AppHelpers.getTranslation('close_load'),
+          sub: AppHelpers.getTranslation(
+            'anything_not_sold_and_not_returned_is_charged_to_your_wallet_at_'
+            'the_load_price',
           ),
         ),
-        TextButton(
-          key: const Key('loadCloseAgree'),
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(
-            AppHelpers.getTranslation('close_load'),
-            style: AppStyle.interSemi(size: 14, color: AppStyle.primary),
+        if (load.remainingQtyTotal > 0) ...[
+          Text(
+            '${loadQtyText(load.remainingQtyTotal)} '
+            '${AppHelpers.getTranslation('still_on_the_van')}',
+            style: l.body(12, l.soft),
           ),
+          4.verticalSpace,
+          Text(
+            AppHelpers.numberFormat(number: load.remainingTotal),
+            key: const Key('loadCloseConfirmFigure'),
+            style: l.head(24, l.ink),
+          ),
+          16.verticalSpace,
+        ],
+        AppSheetButton(
+          AppHelpers.getTranslation('close_load'),
+          key: const Key('loadCloseAgree'),
+          onTap: () => Navigator.of(context).pop(true),
+        ),
+        10.verticalSpace,
+        AppSheetButton(
+          AppHelpers.getTranslation(TrKeys.cancel),
+          key: const Key('loadCloseCancel'),
+          kind: AppSheetButtonKind.outline,
+          onTap: () => Navigator.of(context).pop(false),
         ),
       ],
     );

@@ -261,10 +261,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
                                           horizontal: 6.w,
                                         ),
                                         onPressed: () async {
-                                          DriverSheet.show(
-                                            context,
-                                            modal: MapsList(
-                                              location: Coords(
+                                          showMapsChooser(context, location: Coords(
                                                 parcel?.addressFrom?.latitude ??
                                                     0,
                                                 parcel
@@ -272,9 +269,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
                                                         ?.longitude ??
                                                     0,
                                               ),
-                                              title: "A",
-                                            ),
-                                          );
+                                              title: "A");
                                         },
                                         icon: Icon(
                                           Remix.map_2_fill,
@@ -388,10 +383,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
                                             horizontal: 6.w,
                                           ),
                                           onPressed: () {
-                                            DriverSheet.show(
-                                              context,
-                                              modal: MapsList(
-                                                location: Coords(
+                                            showMapsChooser(context, location: Coords(
                                                   parcel?.addressTo?.latitude ??
                                                       0,
                                                   parcel
@@ -399,9 +391,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
                                                           ?.longitude ??
                                                       0,
                                                 ),
-                                                title: "B",
-                                              ),
-                                            );
+                                                title: "B");
                                           },
                                           icon: Icon(
                                             Remix.map_2_fill,

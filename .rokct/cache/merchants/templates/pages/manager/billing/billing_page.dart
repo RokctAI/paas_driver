@@ -44,6 +44,7 @@ import 'package:merchants_sdk/src/manager/presentation/pos/receipt_slip.dart';
 // relative import resolves both here and in the composed host — the
 // restaurant_page template imports its widgets the same way.
 import 'checkout_page.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 // The manager POS tab (BillingPage) — the old Spazafy ManagerBillingPage
 // rebuilt around the retired Quick Receipt app's working ideas, in the
@@ -1054,44 +1055,39 @@ class _BillingPageState extends ConsumerState<BillingPage>
     PosCartLine line,
   ) async {
     final controller = TextEditingController(text: _trimQty(line.quantity));
-    final entered = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-        title: Text(
-          AppHelpers.getTranslation(TrKeys.editQuantity),
-          style: AppStyle.interSemi(size: 18),
-        ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          style: AppStyle.interSemi(size: 18),
-          decoration: InputDecoration(
-            hintText: AppHelpers.getTranslation(TrKeys.typeHere),
-            hintStyle: AppStyle.interRegular(
-              size: 16,
-              color: AppStyle.faintFor(Theme.of(context).brightness),
-            ),
+    final entered = await showAppSheet<String>(
+      context,
+      (dialogContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHead(
+            icon: Remix.edit_line,
+            title: AppHelpers.getTranslation(TrKeys.editQuantity),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.cancel),
-              style: AppStyle.interSemi(
-                size: 14,
-                color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
+          TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            style: AppStyle.interSemi(size: 16),
+            decoration: InputDecoration(
+              hintText: AppHelpers.getTranslation(TrKeys.typeHere),
+              hintStyle: AppStyle.interRegular(
+                size: 16,
+                color: AppStyle.faintFor(Theme.of(context).brightness),
               ),
             ),
           ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.done),
-              style: AppStyle.interSemi(size: 14, color: AppStyle.blue),
-            ),
+          const SizedBox(height: 16),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.done),
+            onTap: () => Navigator.of(dialogContext).pop(controller.text),
+          ),
+          const SizedBox(height: 10),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.cancel),
+            kind: AppSheetButtonKind.outline,
+            onTap: () => Navigator.of(dialogContext).pop(),
           ),
         ],
       ),

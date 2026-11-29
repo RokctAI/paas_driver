@@ -24,6 +24,7 @@ const Map<String, String> kOrdersEnTranslations = {
   'spproximate_preparation_time: ': 'Approximate preparation time: ',
   // Hardcoded UI copy moved to trkeys (Ray, 2026-11-20).
   'orders_insufficient_wallet_balance': 'Insufficient Wallet Balance',
+  'orders_auto_order_top_up_body': 'Your wallet balance is too low for this auto-order schedule. Would you like to top up from your saved card?',
   'orders_top_up_create': 'Top Up & Create',
   'orders_track_order': 'Track order',
   'orders_call_driver': 'Call driver',

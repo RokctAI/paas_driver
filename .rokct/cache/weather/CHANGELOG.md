@@ -1,3 +1,7 @@
+## 1.10.0
+
+- feat: rain feedback confirm uses the shared app sheet (no AlertDialog). Needs base_sdk 1.118.2.
+
 ## 1.9.2
 
 - fix(launcher): _SavedWeather was declared inside LauncherWeatherService, which Dart rejects (Classes can't be declared inside other classes) and broke the Android release build. It is now a top-level class; no behaviour change.

@@ -644,4 +644,31 @@ const Map<String, String> kBaseAfTranslations = {
       "Welkom terug",
   'use_another_account':
       "Gebruik 'n ander rekening",
+  // Delete account sheet (delete_account_sheet.dart).
+  'delete_your_account':
+      "Vee jou rekening uit?",
+  'delete_account_cannot_be_undone':
+      "Dit kan nie ontdoen word nie. Dit is wat saam verdwyn.",
+  'hold_to_delete_account':
+      "Hou in om rekening uit te vee",
+  'deleting_your_account':
+      "Jou rekening word uitgevee…",
+  'keep_my_account':
+      "Hou my rekening",
+  'delete_gone_sign_in':
+      "Jou aanmelding",
+  'delete_gone_sign_in_sub':
+      "Jy word afgemeld en kan nie weer met hierdie rekening aanmeld nie.",
+  'delete_gone_driver_work':
+      "Jou aflewerings",
+  'delete_gone_driver_work_sub':
+      "Jy kry nie meer bestellings nie. Aflewerings wat jy reeds gedoen het, bly in die besigheid se rekords.",
+  'delete_gone_manager_work':
+      "Jou winkel se rekords",
+  'delete_gone_manager_work_sub':
+      "Bestellings, produkte en betalings bly by die besigheid. Net jou eie toegang verdwyn.",
+  'delete_gone_learner_work':
+      "Jou leerwerk",
+  'delete_gone_learner_work_sub':
+      "Jou vordering, punte en lesse kan nie meer oopgemaak word nie.",
 };

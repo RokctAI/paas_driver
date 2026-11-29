@@ -1,6 +1,9 @@
 {
   "name": "delivery_sdk",
-  "version": "1.33.0",
+  "version": "1.35.1",
+  "_comment_version_1_35_1": "1.35.0 -> 1.35.1: the map app chooser (showMapsChooser) draws each map app's logo in the shared sheet's round slot again, as MapsList did. Needs base_sdk >= 1.118.3 (AppSheetOption leading and the drag handle inside the sheet).",
+  "_comment_version_1_35_0": "1.34.0 -> 1.35.0: the driver's confirmations, menus and choices move off AlertDialog, plain showDialog and ListTile bottom sheets onto base_sdk's shared app sheet (AppSheetHead, AppSheetOption, AppSheetButton, showAppSheet): the close-load confirmation, the far-from-the-place and same-person questions, the map app chooser (showMapsChooser replaces MapsList), and the car-photo camera/gallery/skip chooser. Keys and return values are unchanged. Needs base_sdk >= 1.118.0.",
+  "_comment_version_1_34_0": "1.33.0 -> 1.34.0: the Driver profile Delete account row opens base_sdk's shared Delete account sheet (what goes with the account, hold to delete, Keep my account), so it requires base_sdk >= 1.117.0. The delete call itself is unchanged.",
   "_comment_version_1_32_0": "1.31.2 -> 1.32.0: feat(i18n). Hardcoded UI copy goes through trkeys (Ray, 2026-11-20): new delivery_* tr_keys with bundled English and Afrikaans copy. Existing keys unchanged.",
   "_comment_version_1_30_2": "1.30.1 -> 1.30.2: templates/assets/images/marker.png is now the blue driver pin (same file as paas_driver main), so the composer re-extracts it and the shell stays clean at HEAD. No Dart change.",
   "_comment_version_1_30_1": "1.30.0 -> 1.30.1 (tour coverage, Ray 2026-10-23): the delivery tour fragment gains /driver-deposits, /load, /load/sell and /load/return, and the demo get_my_load fixture now holds one stocked open load so those screens render with data. No Dart change.",

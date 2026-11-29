@@ -53,6 +53,7 @@ import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_poi.da
 import 'package:delivery_sdk/src/driver/presentation/load/load_line_tiles.dart';
 import 'package:delivery_sdk/src/driver/presentation/load/load_missing_notice.dart';
 import 'package:delivery_sdk/src/driver/presentation/poi/poi_selector.dart';
+import 'package:delivery_sdk/src/driver/presentation/widgets/driver_question_sheet.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
 
 class LoadSalePlane extends ConsumerStatefulWidget {
@@ -147,48 +148,19 @@ class _LoadSalePlaneState extends ConsumerState<LoadSalePlane> {
     final metres = await ref.read(driverPoiProvider.notifier).metresFrom(point);
     if (!PoiProximity.needsConfirming(metres)) return true;
     if (!mounted) return false;
-    final answer = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const Key('loadSalePoiFarDialog'),
-        backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-        title: Text(
-          AppHelpers.getTranslation('are_you_at_this_place'),
-          style: AppStyle.interSemi(size: 16, color: AppStyle.inkFor(Theme.of(context).brightness)),
-        ),
-        content: Text(
-          '${AppHelpers.getTranslation('you_are')} ${metres!.round()} m '
+    return askDriverQuestion(
+      context,
+      icon: Remix.map_pin_line,
+      title: AppHelpers.getTranslation('are_you_at_this_place'),
+      sub: '${AppHelpers.getTranslation('you_are')} ${metres!.round()} m '
           '${AppHelpers.getTranslation('from')} ${point.title}. '
           '${AppHelpers.getTranslation('continue_anyway')}',
-          style: AppStyle.interRegular(
-            size: 13,
-            color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
-          ),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('loadSalePoiFarCancel'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.cancel),
-              style: AppStyle.interSemi(
-                size: 14,
-                color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
-              ),
-            ),
-          ),
-          TextButton(
-            key: const Key('loadSalePoiFarConfirm'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              AppHelpers.getTranslation('continue_word'),
-              style: AppStyle.interSemi(size: 14, color: AppStyle.primary),
-            ),
-          ),
-        ],
-      ),
+      yes: AppHelpers.getTranslation('continue_word'),
+      no: AppHelpers.getTranslation(TrKeys.cancel),
+      rootKey: const Key('loadSalePoiFarDialog'),
+      yesKey: const Key('loadSalePoiFarConfirm'),
+      noKey: const Key('loadSalePoiFarCancel'),
     );
-    return answer == true;
   }
 
   /// The receipt. NOT dismissible: it carries the order id the driver may

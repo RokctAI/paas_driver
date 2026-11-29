@@ -21,7 +21,7 @@ import 'package:base_sdk/src/presentation/components/custom_toggle3.dart';
 import 'package:${package}/presentation/pages/main/widgets/buttons_bouncing_effect.dart';
 import 'package:base_sdk/src/presentation/components/blur_wrap.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
-import 'package:base_sdk/src/services/app_helpers.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 // Ported from paas_manager lib/presentation/pages/restaurant/widgets/
 // logout_button.dart; BlurWrap now comes from base_sdk, the toggle stays
@@ -60,9 +60,9 @@ class LogoutButton extends StatelessWidget {
           16.horizontalSpace,
           ButtonsBouncingEffect(
             child: GestureDetector(
-              onTap: () => AppHelpers.showCustomModalBottomSheet(
-                context: context,
-                modal: const LogoutModal(),
+              onTap: () => showAppSheet<void>(
+                context,
+                (_) => const LogoutModal(),
               ),
               child: BlurWrap(
                 radius: BorderRadius.circular(10.r),

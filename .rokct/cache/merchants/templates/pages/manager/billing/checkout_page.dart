@@ -47,6 +47,7 @@ import 'package:merchants_sdk/src/manager/presentation/pos/receipt_slip.dart';
 import 'package:merchants_sdk/src/manager/utils/pos_connectivity.dart';
 import 'package:merchants_sdk/src/manager/utils/pos_pay_verification.dart';
 import 'package:merchants_sdk/src/manager/utils/pos_receipt_printer.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 // The POS checkout — approved design 2026-08-28 (strip section 11,
 // frames 11c–11i, "approved: 11i, 11c-h" per Ray 19:32Z):
@@ -1990,14 +1991,13 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   Future<void> _pickCustomer(BuildContext context) async {
     final facade = _posOrders;
     if (facade == null) return;
-    final picked = await showModalBottomSheet<PosCustomer>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => Padding(
+    final picked = await showAppSheet<PosCustomer>(
+      context,
+      (sheetContext) => Padding(
         padding: MediaQuery.viewInsetsOf(sheetContext),
         child: _CustomerPickerSheet(facade: facade),
       ),
+      scroll: false,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -2014,44 +2014,38 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   /// address field, at the till).
   Future<void> _editAddress(BuildContext context) async {
     final controller = TextEditingController(text: _address);
-    final entered = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-        title: Text(
-          AppHelpers.getTranslation(TrKeys.deliversTo),
-          style: AppStyle.interSemi(size: 18),
-        ),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          style: AppStyle.interSemi(size: 16),
-          decoration: InputDecoration(
-            hintText: AppHelpers.getTranslation(TrKeys.addDeliveryAddress),
-            hintStyle: AppStyle.interRegular(
-              size: 15,
-              color: AppStyle.faintFor(Theme.of(context).brightness),
-            ),
+    final entered = await showAppSheet<String>(
+      context,
+      (dialogContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHead(
+            icon: Remix.map_pin_2_line,
+            title: AppHelpers.getTranslation(TrKeys.deliversTo),
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.cancel),
-              style: AppStyle.interSemi(
-                size: 14,
-                color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
+          TextField(
+            controller: controller,
+            autofocus: true,
+            style: AppStyle.interSemi(size: 16),
+            decoration: InputDecoration(
+              hintText: AppHelpers.getTranslation(TrKeys.addDeliveryAddress),
+              hintStyle: AppStyle.interRegular(
+                size: 15,
+                color: AppStyle.faintFor(Theme.of(context).brightness),
               ),
             ),
           ),
-          TextButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(controller.text),
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.done),
-              style: AppStyle.interSemi(size: 14, color: AppStyle.blue),
-            ),
+          const SizedBox(height: 16),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.done),
+            onTap: () => Navigator.of(dialogContext).pop(controller.text),
+          ),
+          const SizedBox(height: 10),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.cancel),
+            kind: AppSheetButtonKind.outline,
+            onTap: () => Navigator.of(dialogContext).pop(),
           ),
         ],
       ),

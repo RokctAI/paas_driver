@@ -36,7 +36,6 @@ import 'package:delivery_sdk/src/driver/presentation/poi/add_poi_sheet.dart';
 import 'package:base_sdk/src/presentation/components/floating_nav/floating_nav_fold.dart';
 import 'package:delivery_sdk/src/driver/presentation/home/driver_root_nav.dart';
 import 'package:delivery_sdk/src/driver/presentation/poi/poi_sheet.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
 
 import 'package:${package}/presentation/component/maps_list.dart';
 import 'package:${package}/presentation/routes/app_router.dart';
@@ -523,17 +522,10 @@ class _DriverRoutePageState extends ConsumerState<DriverRoutePage> {
 
   void _openInMaps(BuildContext context, RouteStopData stop) {
     if (!stop.hasCoordinates) return;
-    DriverSheet.show(
+    showMapsChooser(
       context,
-      modal: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.only(top: 16.h),
-          child: MapsList(
-            location: Coords(stop.latitude ?? 0, stop.longitude ?? 0),
-            title: stop.label ?? '',
-          ),
-        ),
-      ),
+      location: Coords(stop.latitude ?? 0, stop.longitude ?? 0),
+      title: stop.label ?? '',
     );
   }
 }

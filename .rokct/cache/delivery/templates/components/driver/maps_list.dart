@@ -13,66 +13,45 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:map_launcher/map_launcher.dart';
-import 'package:base_sdk/src/presentation/theme/app_style.dart';
+import 'package:remixicon/remixicon.dart';
 
-import 'buttons/buttons_bouncing_effect.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:base_sdk/src/services/app_helpers.dart';
+import 'package:base_sdk/src/services/tr_keys.dart';
 
-class MapsList extends StatefulWidget {
-  final Coords location;
-  final String title;
-
-  const MapsList({super.key, required this.location, required this.title});
-
-  @override
-  State<MapsList> createState() => _MapsListState();
-}
-
-class _MapsListState extends State<MapsList> {
-  List<AvailableMap> availableMaps = [];
-
-  @override
-  void initState() {
-    installedMaps();
-    super.initState();
-  }
-
-  installedMaps() async {
-    availableMaps = await MapLauncher.installedMaps;
-    setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView.builder(
-        shrinkWrap: true,
-        itemCount: availableMaps.length,
-        itemBuilder: (context, index) {
-          return ButtonsBouncingEffect(
-            child: Container(
-              margin: EdgeInsets.symmetric(horizontal: 24.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                  color: AppStyle.cardFor(Theme.of(context).brightness),
-                  borderRadius: BorderRadius.circular(16)),
-              child: ListTile(
-                onTap: () => availableMaps[index].showMarker(
-                  coords: widget.location,
-                  title: widget.title,
-                ),
-                title: Text(availableMaps[index].mapName),
-                leading: ClipRRect(
-                  borderRadius: BorderRadius.circular(16.r),
-                  child: SvgPicture.asset(
-                    availableMaps[index].icon,
-                    height: 30.0,
-                    width: 30.0,
-                  ),
-                ),
-              ),
-            ),
-          );
-        });
-  }
+/// Offers the map apps installed on this phone as a shared sheet (Ray: no
+/// ListTile menus in bottom sheets), each with its logo in the round slot, and
+/// shows [location] as a marker in the one he picks. Nothing opens when he
+/// dismisses the sheet.
+Future<void> showMapsChooser(
+  BuildContext context, {
+  required Coords location,
+  required String title,
+}) async {
+  final List<AvailableMap> maps = await MapLauncher.installedMaps;
+  if (!context.mounted) return;
+  final AvailableMap? picked = await showAppSheet<AvailableMap>(
+    context,
+    (ctx) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSheetHead(
+          icon: Remix.map_2_line,
+          title: AppHelpers.getTranslation(TrKeys.viewMap),
+        ),
+        for (final map in maps)
+          AppSheetOption(
+            icon: Remix.map_pin_line,
+            title: map.mapName,
+            leading: SvgPicture.asset(map.icon, width: 32, height: 32),
+            onTap: () => Navigator.pop(ctx, map),
+          ),
+      ],
+    ),
+  );
+  if (picked == null) return;
+  await picked.showMarker(coords: location, title: title);
 }

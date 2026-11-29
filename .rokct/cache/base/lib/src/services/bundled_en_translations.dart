@@ -83,4 +83,31 @@ const Map<String, String> kBaseEnTranslations = {
       "Remove from this device",
   'use_another_account':
       "Use another account",
+  // Delete account sheet (delete_account_sheet.dart).
+  'delete_your_account':
+      "Delete your account?",
+  'delete_account_cannot_be_undone':
+      "This can't be undone. Here is what goes with it.",
+  'hold_to_delete_account':
+      "Hold to delete account",
+  'deleting_your_account':
+      "Deleting your account…",
+  'keep_my_account':
+      "Keep my account",
+  'delete_gone_sign_in':
+      "Your sign-in",
+  'delete_gone_sign_in_sub':
+      "You are signed out and can't sign in with this account again.",
+  'delete_gone_driver_work':
+      "Your deliveries",
+  'delete_gone_driver_work_sub':
+      "You get no more orders. Deliveries you already made stay in the business's records.",
+  'delete_gone_manager_work':
+      "Your shop's records",
+  'delete_gone_manager_work_sub':
+      "Orders, products and payments stay with the business. Only your own access goes.",
+  'delete_gone_learner_work':
+      "Your learning",
+  'delete_gone_learner_work_sub':
+      "Your progress, marks and lessons can no longer be opened.",
 };

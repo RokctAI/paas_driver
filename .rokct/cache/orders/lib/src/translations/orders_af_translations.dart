@@ -18,6 +18,7 @@
 const Map<String, String> kOrdersAfTranslations = {
   // Hardcoded UI copy moved to trkeys (Ray, 2026-11-20).
   'orders_insufficient_wallet_balance': 'Onvoldoende beursiesaldo',
+  'orders_auto_order_top_up_body': 'Jou beursiesaldo is te laag vir hierdie outo-bestellingskedule. Wil jy vanaf jou gestoorde kaart aanvul?',
   'orders_top_up_create': 'Laai op en skep',
   'orders_track_order': 'Volg bestelling',
   'orders_call_driver': 'Bel bestuurder',

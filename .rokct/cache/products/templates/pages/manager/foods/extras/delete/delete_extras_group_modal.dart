@@ -14,19 +14,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:remixicon/remixicon.dart';
 
-import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
-import 'package:base_sdk/src/presentation/theme/app_style.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/common/infrastructure/models/data/seller_extras_group.dart';
 import 'package:products_sdk/src/manager/application/extras/delete/delete_extras_group_provider.dart';
 import 'package:products_sdk/src/manager/application/extras/extras_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 
 class DeleteExtrasGroupModal extends StatelessWidget {
   final SellerExtrasGroup group;
@@ -35,65 +31,44 @@ class DeleteExtrasGroupModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
-        padding: REdgeInsets.symmetric(horizontal: 16),
-        child: Column(
+    return Consumer(
+      builder: (context, ref, child) {
+        final bool loading = ref.watch(deleteExtrasGroupProvider).isLoading;
+        return Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const ModalDrag(),
-            40.verticalSpace,
-            Text(
-              '${AppHelpers.getTranslation(TrKeys.areYouSureToDelete)} "${group.translation?.title}"?',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                fontSize: 18.sp,
-                color: AppStyle.blackColor,
-                fontWeight: FontWeight.w500,
-                letterSpacing: -14 * 0.02,
-              ),
+            AppSheetHead(
+              icon: Remix.delete_bin_line,
+              tag: AppHelpers.getTranslation(TrKeys.delete),
+              title:
+                  '${AppHelpers.getTranslation(TrKeys.areYouSureToDelete)} "${group.translation?.title}"?',
+              color: AppSheetLook.of(context).alert,
             ),
-            36.verticalSpace,
-            Row(
-              children: [
-                Expanded(
-                  child: CustomButton(
-                    title: AppHelpers.getTranslation(TrKeys.cancel),
-                    onPressed: context.maybePop,
-                    background: AppStyle.transparent,
-                    borderColor: AppStyle.blackColor,
-                  ),
-                ),
-                16.horizontalSpace,
-                Expanded(
-                  child: Consumer(
-                    builder: (context, ref, child) {
-                      return CustomButton(
-                        title: AppHelpers.getTranslation(TrKeys.yes),
-                        isLoading:
-                            ref.watch(deleteExtrasGroupProvider).isLoading,
-                        onPressed: () => ref
-                            .read(deleteExtrasGroupProvider.notifier)
-                            .deleteExtrasGroup(
-                          groupId: group.id,
-                          success: () {
-                            ref.read(extrasProvider.notifier).fetchGroups();
-                            context.router.popUntilRoot();
-                          },
-                        ),
-                        background: AppStyle.red,
-                        borderColor: AppStyle.red,
-                        textColor: AppStyle.white,
-                      );
-                    },
-                  ),
-                ),
-              ],
+            AppSheetButton(
+              AppHelpers.getTranslation(TrKeys.yes),
+              kind: AppSheetButtonKind.danger,
+              onTap: loading
+                  ? null
+                  : () => ref
+                          .read(deleteExtrasGroupProvider.notifier)
+                          .deleteExtrasGroup(
+                        groupId: group.id,
+                        success: () {
+                          ref.read(extrasProvider.notifier).fetchGroups();
+                          context.router.popUntilRoot();
+                        },
+                      ),
             ),
-            40.verticalSpace,
+            const SizedBox(height: 10),
+            AppSheetButton(
+              AppHelpers.getTranslation(TrKeys.cancel),
+              kind: AppSheetButtonKind.outline,
+              onTap: context.maybePop,
+            ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }

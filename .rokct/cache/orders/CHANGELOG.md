@@ -1,3 +1,7 @@
+## 1.33.0
+
+- feat: auto-order top-up question, remove-driver confirm and close-load confirm use the shared app sheet (no AlertDialog). New tr_key orders_auto_order_top_up_body (en, af) replaces the hardcoded English body. Needs base_sdk 1.118.2.
+
 ## 1.32.4
 
 - Tablets: manager and customer pages keep a readable width or are marked single plane.

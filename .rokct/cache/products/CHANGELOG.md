@@ -1,3 +1,7 @@
+## 1.14.0
+
+- feat: extras group and item delete confirms and their entry points use the shared app sheet (no AlertDialog or old modal). Needs base_sdk 1.118.2.
+
 ## 1.13.5
 
 - feat(i18n): Afrikaans copy for 37 translation keys this SDK uses and English copy for 37, so both languages are complete. No behaviour change in English except proper wording where a key was humanized.

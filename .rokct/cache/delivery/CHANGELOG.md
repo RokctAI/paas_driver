@@ -1,3 +1,15 @@
+## 1.35.1
+
+- fix: the map app chooser shows each map app's logo in the round slot again (as the old MapsList did). Needs base_sdk >= 1.118.3 (AppSheetOption `leading`, and the drag handle drawn inside the sheet).
+
+## 1.35.0
+
+- feat: driver confirmations, menus and choices use base_sdk's shared app sheet, light and dark, not AlertDialogs, plain dialogs or ListTile sheets: close-load confirmation, the far-from-the-place and same-person questions, the map app chooser, and the car-photo camera / gallery / skip chooser. Keys and answers unchanged. Needs base_sdk >= 1.118.0.
+
+## 1.34.0
+
+- feat: Driver profile: Delete account opens the shared sheet like Sticks (what goes, hold to delete, Keep my account). Needs base_sdk 1.117.0.
+
 ## 1.33.0
 
 - feat: the approved Juvo Driver login (Ray, APPROVED.md 27-28 Nov 2026) through auth_sdk 1.26.0's StatementEntry, light and dark. Needs auth_sdk >= 1.26.0 (Users#181).
