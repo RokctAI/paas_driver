@@ -1,6 +1,7 @@
 {
   "name": "base_sdk",
-  "version": "1.119.0",
+  "version": "1.120.1",
+  "_comment_version_1_120_0": "1.119.0 -> 1.120.0: Skeleton, SkeletonBox, SkeletonText, SkeletonListTile, SkeletonList (loading/skeleton.dart) for shape-matching shimmers (Ray, 28 Nov 2026).",
   "_comment_version_1_118_3": "1.118.2 -> 1.118.3: AppSheet draws the drag handle inside the sheet paper (it sat on the dim route background above the sheet). AppSheetOption and AppSheetChoice take an optional leading widget that replaces the round icon in the 34x34 slot (askAppMenu passes it through), so a sheet can show a logo. No cmd or route changed.",
   "_comment_version_1_118_2": "1.118.1 -> 1.118.2: the shared AppSheet turns its paper with the theme inside the builder, so a mode flip restyles an open sheet (paper set on Material, transparent route background). AppHelpers.showAlertDialog and ComingSoonDialog show their content in the shared sheet (no AlertDialog). No cmd or route changed.",
   "_comment_version_1_118_1": "1.118.0 -> 1.118.1: AppSheetHead.tag is optional (null leaves the pill out); showAppSheet takes dismissible. No cmd changed.",

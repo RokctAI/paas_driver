@@ -105,8 +105,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           decoration: BoxDecoration(
             color: AppStyle.surfaceFor(Theme.of(context).brightness),
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(16.r),
-              topRight: Radius.circular(16.r),
+              topLeft: Radius.circular(24.r),
+              topRight: Radius.circular(24.r),
             ),
           ),
           width: double.infinity,
@@ -326,7 +326,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                         color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
                                         width: 2.r,
                                       ),
-                                      activeColor: AppStyle.primary,
+                                      activeColor: AppStyle.inkFor(Theme.of(context).brightness),
                                       checkColor: AppStyle.blackColor,
                                       value: state.isKeepLogin,
                                       onChanged: (value) =>
@@ -367,6 +367,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: CustomButton(
                           isLoading: state.isLoading,
                           title: AppHelpers.getTranslation(TrKeys.login),
+                          // The sheet's ink, not the brand colour (Ray, 2026-11-29:
+                          // an orange login sheet over a white login screen).
+                          background: AppStyle.inkFor(Theme.of(context).brightness),
+                          textColor: (Theme.of(context).brightness == Brightness.dark ? AppStyle.black : AppStyle.white),
                           onPressed: () {
                             if (key.currentState?.validate() ?? false) {
                               event.login(context);

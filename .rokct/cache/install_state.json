@@ -1,7 +1,7 @@
 {
   "packages": {
     "base_sdk": {
-      "version": "1.119.0",
+      "version": "1.120.1",
       "files": {
         "flutter_native_splash.yaml": "d469a133b5e1631d6ba811b048d290449224075edad2153189cfb2edc3f4d100",
         "android/app/proguard-rules.pro": "c3ead7bbe0480f0db1615f5c020720cb2d356bba37638434bfbc5bfddd736a7c",
@@ -1345,7 +1345,7 @@
       }
     },
     "auth_sdk": {
-      "version": "1.26.1",
+      "version": "1.26.3",
       "files": {
         "lib/presentation/routes/auth_route_pages.dart": "8eaff3abe2dd38d8a6c2f15ed4b9e4ec779c5b99f3f71a18445ee4a13d12056f",
         "lib/presentation/routes/registration_step_pages.dart": "68aed195fc07db746a0919c7ba6d47ffa445ca86e7d9cf6ee50fbcb00e82d3c2",
@@ -1625,16 +1625,16 @@
   },
   "sdk_cache": {
     "base": {
-      "version": "1.119.0",
-      "source_hash": "85ae27bac42082ca"
+      "version": "1.120.1",
+      "source_hash": "40ca98ecd5bdea96"
     },
     "comms": {
       "version": "1.23.7",
       "source_hash": "67fd322dd7efbd71"
     },
     "auth": {
-      "version": "1.26.1",
-      "source_hash": "3ad04e3be632deca"
+      "version": "1.26.3",
+      "source_hash": "70b829dbd4ff3103"
     },
     "users": {
       "version": "1.5.4",

@@ -14,6 +14,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../services/app_helpers.dart';
 import '../../services/tr_keys.dart';
@@ -52,7 +53,7 @@ class AppLicencesSheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             AppSheetHead(
-              icon: Icons.gavel_outlined,
+              icon: RemixIcons.scales_3_line,
               title: AppHelpers.getTranslation(TrKeys.licences),
               sub: AppHelpers.getAppName(),
             ),
@@ -70,7 +71,7 @@ class AppLicencesSheet extends StatelessWidget {
                       for (final e in data.entries)
                         AppSheetOption(
                           key: ValueKey('app_licence_${e.key}'),
-                          icon: Icons.description_outlined,
+                          icon: RemixIcons.file_text_line,
                           title: e.key,
                           sub: e.value.length > 1 ? '${e.value.length}' : null,
                           onTap: () => showAppSheet<void>(context, (_) => _LicenceText(name: e.key, texts: e.value), scroll: false),
@@ -102,7 +103,7 @@ class _LicenceText extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            AppSheetHead(icon: Icons.description_outlined, title: name),
+            AppSheetHead(icon: RemixIcons.file_text_line, title: name),
             Flexible(
               child: SingleChildScrollView(
                 child: Text(texts.join('\n\n— — —\n\n'), style: l.body(13, l.ink2).copyWith(height: 1.45)),

@@ -64,8 +64,8 @@ class PhoneVerify extends ConsumerWidget {
           decoration: BoxDecoration(
             color: AppStyle.surfaceFor(brightness),
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(16.r),
-              topRight: Radius.circular(16.r),
+              topLeft: Radius.circular(24.r),
+              topRight: Radius.circular(24.r),
             ),
           ),
           width: double.infinity,
@@ -179,7 +179,8 @@ class PhoneVerify extends ConsumerWidget {
                     child: CustomButton(
                       background: !state.email.trim().isNotEmpty
                           ? AppStyle.textGrey
-                          : AppStyle.primary,
+                          : AppStyle.inkFor(Theme.of(context).brightness),
+                      textColor: (Theme.of(context).brightness == Brightness.dark ? AppStyle.black : AppStyle.white),
                       isLoading: state.isLoading,
                       title: AppHelpers.getTranslation(TrKeys.next),
                       onPressed: () {

@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../services/app_helpers.dart';
 import '../../services/tr_keys.dart';
@@ -52,7 +53,7 @@ class WhatsNewSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppSheetHead(icon: Icons.auto_awesome_outlined, title: '${t(TrKeys.whatsNewIn)} ${note.version}'),
+              AppSheetHead(icon: RemixIcons.sparkling_line, title: '${t(TrKeys.whatsNewIn)} ${note.version}'),
               // Long notes scroll, but no scrollbar shows (Ray, 2026-11-27).
               Flexible(
                 child: ScrollConfiguration(

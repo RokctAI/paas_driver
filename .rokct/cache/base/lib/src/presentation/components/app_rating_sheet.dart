@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:remixicon/remixicon.dart';
 
 import '../../services/app_helpers.dart';
 import '../../services/app_rating.dart';
@@ -59,7 +60,7 @@ class _AppRatingSheetState extends State<AppRatingSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppSheetHead(
-          icon: _done ? Icons.favorite_border : Icons.star_border,
+          icon: _done ? RemixIcons.heart_line : RemixIcons.star_line,
           title: t(_done ? TrKeys.thanksForRating : TrKeys.howIsTheApp),
         ),
         if (!_done) ...[
@@ -69,7 +70,7 @@ class _AppRatingSheetState extends State<AppRatingSheet> {
               for (var i = 1; i <= 5; i++)
                 IconButton(
                   key: ValueKey('app_rating_star_$i'),
-                  icon: Icon(i <= _stars ? Icons.star_rounded : Icons.star_outline_rounded, color: i <= _stars ? l.ink : l.soft, size: 40),
+                  icon: Icon(i <= _stars ? RemixIcons.star_fill : RemixIcons.star_line, color: i <= _stars ? l.ink : l.soft, size: 40),
                   onPressed: () => setState(() => _stars = i),
                 ),
             ],

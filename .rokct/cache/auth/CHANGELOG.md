@@ -1,3 +1,7 @@
+## 1.26.3
+
+- fix: the resend-code button on the confirmation sheet had `background` and `textColor` set twice, so auth_sdk did not compile (Manager build, 29 Nov). It keeps the outlined look beside the filled Confirm.
+
 ## 1.26.1
 
 - fix(tour): the Register and Reset password tour steps now reach their own sheets on every login style (card, statement, photo). They close sheets on any navigator, and find the buttons by the statement keys or by the labels "Continue with email" and "Create an account". Launcher, Polaris and Driver tours had stopped on two identical pictures.
