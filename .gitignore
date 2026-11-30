@@ -88,3 +88,10 @@ key.properties
 # Render-strip harness output (test/render/render_screen_test.dart writes the
 # PNG + rect JSON here; the composed page is a CI artifact, never a commit).
 /out/
+
+# Desktop runners come from desktop_sdk, which installs them on every compose.
+# Ignored for every desktop platform so an app that later builds for another
+# one stays clean at HEAD.
+windows/
+linux/
+macos/
