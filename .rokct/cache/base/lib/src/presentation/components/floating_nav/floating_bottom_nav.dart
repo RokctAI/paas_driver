@@ -1065,9 +1065,16 @@ class _NavActionButton extends StatelessWidget {
       fill = compact ? _controlFill : AppStyle.white.withOpacity(0.12);
     }
 
+    final text = action.text;
     final button = Material(
       color: fill,
-      shape: action.color != null ||
+      shape: text != null
+          ? StadiumBorder(
+              side: action.color != null || action.danger || action.active || compact
+                  ? BorderSide.none
+                  : BorderSide(color: AppStyle.white.withOpacity(0.22)),
+            )
+          : action.color != null ||
               action.danger ||
               action.active ||
               compact
@@ -1076,15 +1083,31 @@ class _NavActionButton extends StatelessWidget {
               side: BorderSide(color: AppStyle.white.withOpacity(0.22)),
             ),
       child: InkWell(
-        customBorder: const CircleBorder(),
+        customBorder: text != null ? const StadiumBorder() : const CircleBorder(),
         onTap: enabled ? action.onTap : null,
         onLongPress: enabled ? (onLongPress ?? action.onLongPress) : null,
         child: Padding(
-          padding: EdgeInsets.all(9.r),
+          padding: text != null ? EdgeInsets.symmetric(horizontal: 12.r, vertical: 9.r) : EdgeInsets.all(9.r),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              if (emoji != null)
+              if (text != null && emoji == null)
+                SizedBox(
+                  height: 22.r,
+                  child: Center(
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                        color: enabled ? AppStyle.white : AppStyle.white.withOpacity(0.38),
+                      ),
+                    ),
+                  ),
+                )
+              else if (emoji != null)
                 SizedBox(
                   width: 22.r,
                   height: 22.r,

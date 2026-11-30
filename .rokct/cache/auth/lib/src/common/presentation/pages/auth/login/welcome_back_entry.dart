@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:auth_sdk/src/common/services/entry_config.dart' show AuthEntryConfig;
 import 'package:base_sdk/src/models/data/profile_data.dart';
 import 'package:base_sdk/src/presentation/components/user_avatar.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
@@ -53,6 +54,9 @@ class WelcomeBackEntry extends StatelessWidget {
     final Color ink = AppStyle.inkFor(brightness);
     final Color muted = ink.withValues(alpha: 0.6);
     final Color tile = ink.withValues(alpha: 0.06);
+    // The home SDK's login scene, when it draws one (Ray, 2026-11-30: Welcome
+    // back uses the login background): the same hero the card login shows.
+    final WidgetBuilder? heroBuilder = AuthEntryConfig.heroBuilder;
     return ColoredBox(
       color: AppStyle.surfaceFor(brightness),
       child: SafeArea(
@@ -72,6 +76,7 @@ class WelcomeBackEntry extends StatelessWidget {
                   ),
                 ),
               ),
+              if (heroBuilder != null) heroBuilder(context),
               const Spacer(),
               Text(
                 AppHelpers.getTranslation(TrKeys.welcomeBack),

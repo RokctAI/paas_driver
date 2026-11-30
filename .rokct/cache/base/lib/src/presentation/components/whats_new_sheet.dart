@@ -99,17 +99,30 @@ class NoteText extends StatelessWidget {
     return out;
   }
 
+  static final _headingRe = RegExp(r'^#{1,6}\s+');
+
+  /// The note's non-empty lines, without any heading that has nothing under
+  /// it before the next heading or the end (Ray, 2026-11-30: empty sections
+  /// are hidden).
+  static List<String> visibleLines(String text) {
+    final lines = [for (final raw in text.split('\n')) if (raw.trim().isNotEmpty) raw.trim()];
+    final out = <String>[];
+    for (var i = 0; i < lines.length; i++) {
+      if (_headingRe.hasMatch(lines[i]) && (i == lines.length - 1 || _headingRe.hasMatch(lines[i + 1]))) continue;
+      out.add(lines[i]);
+    }
+    return out;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppSheetLook.of(context);
     final plain = l.body(15, l.ink2).copyWith(height: 1.45);
     final bold = l.label(15, l.ink).copyWith(height: 1.45);
     final rows = <Widget>[];
-    for (final raw in text.split('\n')) {
-      final line = raw.trim();
-      if (line.isEmpty) continue;
+    for (final line in visibleLines(text)) {
       final bullet = RegExp(r'^[-*\u2022]\s+').firstMatch(line);
-      final heading = RegExp(r'^#{1,6}\s+').firstMatch(line);
+      final heading = _headingRe.firstMatch(line);
       if (heading != null) {
         rows.add(Padding(
           padding: EdgeInsets.only(top: rows.isEmpty ? 0 : 8, bottom: 6),

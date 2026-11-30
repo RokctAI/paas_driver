@@ -368,9 +368,15 @@ class FloatingNavAction {
   /// launcher's call button is green (Ray, 2026-11-21).
   final Color? color;
 
+  /// Short words drawn in place of [icon] (a pill, not a circle), for a
+  /// control whose current value says more than its symbol: the model a
+  /// Sticks chat thinks with (Ray, 2026-11-30). Null draws the icon.
+  final String? text;
+
   const FloatingNavAction({
     required this.icon,
     required this.label,
+    this.text,
     this.active = false,
     this.locked = false,
     this.danger = false,

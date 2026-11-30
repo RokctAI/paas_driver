@@ -29,6 +29,7 @@ imports:
   - "import 'package:base_sdk/src/services/app_helpers.dart';"
   - "import 'package:base_sdk/src/services/tr_keys.dart';"
   - "import 'package:flutter_riverpod/flutter_riverpod.dart';"
+  - "import 'package:flutter/widgets.dart';"
 steps:
   # Screenshot steps for the auth sheets. These run before the demo sign-in
   # so the tour captures the auth screens while no session exists yet, then
@@ -48,6 +49,11 @@ steps:
       // so try the statement key first, then the known labels.
       final Finder loginButton = <Finder>[
         find.byKey(StatementEntry.loginKey),
+        // Home SDKs with their own welcome (e.g. Polaris) key their buttons
+        // '<sdk>.login.login' / '<sdk>.login.register'; match by suffix.
+        find.byWidgetPredicate((Widget w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.endsWith('.login.login')),
         find.text(AppHelpers.getTranslation(TrKeys.login)),
         find.text(AppHelpers.getTranslation(AuthTrKeys.continueWithEmail)),
       ].firstWhere((Finder f) => f.evaluate().isNotEmpty,
@@ -78,6 +84,9 @@ steps:
       await Future<void>.delayed(const Duration(seconds: 2));
       final Finder registerButton = <Finder>[
         find.byKey(StatementEntry.registerKey),
+        find.byWidgetPredicate((Widget w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.endsWith('.login.register')),
         find.text(AppHelpers.getTranslation(TrKeys.register)),
         find.text(AppHelpers.getTranslation(AuthTrKeys.createAnAccount)),
       ].firstWhere((Finder f) => f.evaluate().isNotEmpty,
@@ -111,6 +120,11 @@ steps:
       // so try the statement key first, then the known labels.
       final Finder loginButton = <Finder>[
         find.byKey(StatementEntry.loginKey),
+        // Home SDKs with their own welcome (e.g. Polaris) key their buttons
+        // '<sdk>.login.login' / '<sdk>.login.register'; match by suffix.
+        find.byWidgetPredicate((Widget w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.endsWith('.login.login')),
         find.text(AppHelpers.getTranslation(TrKeys.login)),
         find.text(AppHelpers.getTranslation(AuthTrKeys.continueWithEmail)),
       ].firstWhere((Finder f) => f.evaluate().isNotEmpty,
