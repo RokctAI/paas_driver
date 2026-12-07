@@ -45,6 +45,7 @@ import 'package:base_sdk/src/application/order/order_state.dart';
 import 'package:base_sdk/src/presentation/components/buttons/pop_button.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/refund_info.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_screen/widgets/order_status.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 @RoutePage()
 class OrderProgressPage extends ConsumerStatefulWidget {
@@ -116,11 +117,7 @@ class _OrderProgressPageState extends ConsumerState<OrderProgressPage> {
               OrderStatus.delivered &&
           !(next.orderData?.review != null || next.orderData?.tips != null) &&
           previous?.orderData?.status != next.orderData?.status) {
-        AppHelpers.showCustomModalBottomSheet(
-          context: context,
-          modal: RatingPage(totalPrice: next.orderData?.totalPrice),
-          themedSurface: true,
-        );
+        showAppSheet(context, (_) => RatingPage(totalPrice: next.orderData?.totalPrice), scroll: false);
       }
     });
 

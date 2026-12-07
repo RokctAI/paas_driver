@@ -26,8 +26,6 @@ import 'package:products_sdk/src/common/infrastructure/models/data/seller_extras
 import 'package:products_sdk/src/manager/application/extras/details/edit_item/edit_extras_item_provider.dart';
 import 'package:products_sdk/src/manager/application/extras/details/extras_group_details_provider.dart';
 import 'package:products_sdk/src/manager/utils/seller_form_helpers.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 
 class EditExtrasItemModal extends ConsumerStatefulWidget {
@@ -60,8 +58,7 @@ class _EditExtrasItemModalState extends ConsumerState<EditExtrasItemModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
+    return Padding(
         padding: REdgeInsets.symmetric(horizontal: 16),
         child: Consumer(
           builder: (context, ref, child) {
@@ -72,7 +69,6 @@ class _EditExtrasItemModalState extends ConsumerState<EditExtrasItemModal> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const ModalDrag(),
                   TitleAndIcon(
                       title: AppHelpers.getTranslation(TrKeys.addNewExtras)),
                   24.verticalSpace,
@@ -110,7 +106,6 @@ class _EditExtrasItemModalState extends ConsumerState<EditExtrasItemModal> {
             );
           },
         ),
-      ),
-    );
+      );
   }
 }

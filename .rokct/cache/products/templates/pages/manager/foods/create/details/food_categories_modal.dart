@@ -25,9 +25,8 @@ import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/manager/application/foods/create/details/category/add_food_categories_provider.dart';
 import 'package:products_sdk/src/manager/application/foods/food_categories_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:${package}/presentation/components/foods/food_category_item.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class FoodCategoriesModal extends ConsumerStatefulWidget {
   final bool isSubCategory;
@@ -55,121 +54,114 @@ class _FoodCategoriesModalState extends ConsumerState<FoodCategoriesModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Column(
-        children: [
-          const ModalDrag(),
-          if (!widget.isSubCategory)
-            GestureDetector(
-              onTap: () => AppHelpers.showCustomModalBottomSheet(
-                context: context,
-                paddingTop: 100,
-                modal: const AddCategoryModal(),
-                themedSurface: true,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Remix.play_list_add_line,
+    return Column(
+      children: [
+        if (!widget.isSubCategory)
+          GestureDetector(
+            onTap: () => showAppSheet(
+              context,
+              (_) => const AddCategoryModal(),
+              scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Remix.play_list_add_line,
+                  color: AppStyle.blue,
+                  size: 18.r,
+                ),
+                10.horizontalSpace,
+                Text(
+                  AppHelpers.getTranslation(TrKeys.addNewCategory),
+                  style: AppStyle.interSemi(
+                    size: 14,
                     color: AppStyle.blue,
-                    size: 18.r,
+                    letterSpacing: -0.3,
                   ),
-                  10.horizontalSpace,
-                  Text(
-                    AppHelpers.getTranslation(TrKeys.addNewCategory),
-                    style: AppStyle.interSemi(
-                      size: 14,
-                      color: AppStyle.blue,
-                      letterSpacing: -0.3,
-                    ),
+                ),
+              ],
+            ),
+          ),
+        16.verticalSpace,
+        Divider(
+          color: AppStyle.orderStatusProgressBack,
+          height: 1.r,
+          thickness: 1.r,
+        ),
+        24.verticalSpace,
+        Expanded(
+          child: Padding(
+            padding: REdgeInsets.symmetric(horizontal: 16),
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                children: [
+                  TitleAndIcon(
+                    title: AppHelpers.getTranslation(TrKeys.categories),
+                    titleSize: 16,
                   ),
+                  Consumer(
+                    builder: (context, ref, child) {
+                      final state = ref.watch(addFoodCategoriesProvider);
+                      return ListView.builder(
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        itemCount: widget.isSubCategory
+                            ? state.categoriesSub.length
+                            : state.categories.length,
+                        itemBuilder: (context, index) {
+                          return FoodCategoryItem(
+                            category: widget.isSubCategory
+                                ? state.categoriesSub[index]
+                                : state.categories[index],
+                            onTap: () {
+                              widget.isSubCategory
+                                  ? ref
+                                        .read(
+                                          addFoodCategoriesProvider.notifier,
+                                        )
+                                        .setActiveIndexSub(index)
+                                  : ref
+                                        .read(
+                                          addFoodCategoriesProvider.notifier,
+                                        )
+                                        .setActiveIndex(index);
+                              Navigator.pop(context);
+                            },
+                            isSelected:
+                                (widget.isSubCategory
+                                    ? state.activeSubIndex
+                                    : state.activeIndex) ==
+                                index,
+                            onDelete:
+                                (widget.isSubCategory
+                                        ? state.categoriesSub[index].shopId
+                                        : state.categories[index].shopId) ==
+                                    LocalStorage.getShopJson()?['id']
+                                        ?.toString()
+                                ? () {
+                                    ref
+                                        .read(
+                                          addFoodCategoriesProvider.notifier,
+                                        )
+                                        .deleteCategories(
+                                          state.categories[index],
+                                        );
+                                  }
+                                : null,
+                          );
+                        },
+                      );
+                    },
+                  ),
+                  20.verticalSpace,
                 ],
               ),
             ),
-          16.verticalSpace,
-          Divider(
-            color: AppStyle.orderStatusProgressBack,
-            height: 1.r,
-            thickness: 1.r,
           ),
-          24.verticalSpace,
-          Expanded(
-            child: Padding(
-              padding: REdgeInsets.symmetric(horizontal: 16),
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  children: [
-                    TitleAndIcon(
-                      title: AppHelpers.getTranslation(TrKeys.categories),
-                      titleSize: 16,
-                    ),
-                    Consumer(
-                      builder: (context, ref, child) {
-                        final state = ref.watch(addFoodCategoriesProvider);
-                        return ListView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          shrinkWrap: true,
-                          itemCount: widget.isSubCategory
-                              ? state.categoriesSub.length
-                              : state.categories.length,
-                          itemBuilder: (context, index) {
-                            return FoodCategoryItem(
-                              category: widget.isSubCategory
-                                  ? state.categoriesSub[index]
-                                  : state.categories[index],
-                              onTap: () {
-                                widget.isSubCategory
-                                    ? ref
-                                          .read(
-                                            addFoodCategoriesProvider.notifier,
-                                          )
-                                          .setActiveIndexSub(index)
-                                    : ref
-                                          .read(
-                                            addFoodCategoriesProvider.notifier,
-                                          )
-                                          .setActiveIndex(index);
-                                Navigator.pop(context);
-                              },
-                              isSelected:
-                                  (widget.isSubCategory
-                                      ? state.activeSubIndex
-                                      : state.activeIndex) ==
-                                  index,
-                              onDelete:
-                                  (widget.isSubCategory
-                                          ? state.categoriesSub[index].shopId
-                                          : state.categories[index].shopId) ==
-                                      // Shop ids are shop_name docname
-                                      // strings, never ints.
-                                      LocalStorage.getShopJson()?['id']
-                                          ?.toString()
-                                  ? () {
-                                      ref
-                                          .read(
-                                            addFoodCategoriesProvider.notifier,
-                                          )
-                                          .deleteCategories(
-                                            state.categories[index],
-                                          );
-                                    }
-                                  : null,
-                            );
-                          },
-                        );
-                      },
-                    ),
-                    20.verticalSpace,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

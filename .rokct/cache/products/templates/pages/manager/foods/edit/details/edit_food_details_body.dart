@@ -37,6 +37,7 @@ import 'package:products_sdk/src/manager/utils/seller_form_helpers.dart';
 import 'package:base_sdk/src/presentation/components/custom_toggle3.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 import 'package:${package}/presentation/components/foods/multi_image_picker.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The DETAILS section of the approved edit form (frames 35b/35d): the
 /// shipped form FIELD FOR FIELD — images, title*, description*, the three
@@ -156,13 +157,7 @@ class _EditFoodDetailsBodyState extends ConsumerState<EditFoodDetailsBody> {
                               '${AppHelpers.getTranslation(TrKeys.productCategory)}*',
                           suffixIcon: _chevron,
                           readOnly: true,
-                          onTap: () => AppHelpers.showCustomModalBottomSheet(
-                            paddingTop:
-                                MediaQuery.paddingOf(context).top + 100.h,
-                            context: context,
-                            modal: const EditFoodCategoriesModal(),
-                            themedSurface: true,
-                          ),
+                          onTap: () => showAppSheet(context, (_) => const EditFoodCategoriesModal(), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                           validator: SellerFormValidators.emptyCheck,
                         ),
                         20.verticalSpace,
@@ -178,14 +173,7 @@ class _EditFoodDetailsBodyState extends ConsumerState<EditFoodDetailsBody> {
                                 suffixIcon: _chevron,
                                 readOnly: true,
                                 onTap: () =>
-                                    AppHelpers.showCustomModalBottomSheet(
-                                  paddingTop:
-                                      MediaQuery.paddingOf(context).top +
-                                          250.h,
-                                  context: context,
-                                  modal: const EditFoodUnitsModal(),
-                                  themedSurface: true,
-                                ),
+                                    showAppSheet(context, (_) => const EditFoodUnitsModal(), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                                 validator: SellerFormValidators.emptyCheck,
                               ),
                             ),
@@ -199,14 +187,7 @@ class _EditFoodDetailsBodyState extends ConsumerState<EditFoodDetailsBody> {
                                 suffixIcon: _chevron,
                                 readOnly: true,
                                 onTap: () =>
-                                    AppHelpers.showCustomModalBottomSheet(
-                                  paddingTop:
-                                      MediaQuery.paddingOf(context).top +
-                                          250.h,
-                                  context: context,
-                                  modal: const FoodKitchensModal(),
-                                  themedSurface: true,
-                                ),
+                                    showAppSheet(context, (_) => const FoodKitchensModal(), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                               ),
                             ),
                           ],

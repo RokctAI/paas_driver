@@ -41,6 +41,7 @@ import 'package:orders_sdk/src/manager/application/order/shipping/user/order_use
 import 'package:orders_sdk/src/manager/application/order_cart/order_cart_provider.dart';
 import 'package:orders_sdk/src/manager/application/orders/appbar/home_appbar_provider.dart';
 import 'package:orders_sdk/src/manager/application/orders/new/new_orders_provider.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 // PLACE ORDER — /delivery-time, the finish step (frame 37e): the
 // delivery-time card (696, its row opening the SelectDateModal — a sheet,
@@ -215,20 +216,13 @@ class _DeliveryTimePageState extends ConsumerState<DeliveryTimePage> {
                                   ),
                                   GestureDetector(
                                     onTap: () =>
-                                        AppHelpers.showCustomModalBottomSheet(
-                                      paddingTop:
-                                          MediaQuery.paddingOf(context).top,
-                                      context: context,
-                                      radius: 12,
-                                      modal: SelectDateModal(
+                                        showAppSheet(context, (_) => SelectDateModal(
                                         initialDate: timeState.deliveryDate,
                                         onDateSaved: (date) =>
                                             timeEvent.setDeliveryDate(
                                           date.toString().substring(0, 10),
                                         ),
-                                      ),
-                                      isDarkMode: true,
-                                    ),
+                                      ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                                     child: Text(
                                       timeState.deliveryDate,
                                       style: AppStyle.interNormal(

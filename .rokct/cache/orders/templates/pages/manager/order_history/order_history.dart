@@ -48,6 +48,7 @@ import 'package:${package}/presentation/pages/orders/details/order_details_modal
 import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
 import 'package:orders_sdk/src/manager/presentation/history/order_history_list.dart';
 import 'package:orders_sdk/src/manager/presentation/history/order_history_plane_flow.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 @RoutePage(name: 'ManagerOrderHistoryRoute')
 class OrderHistoryPage extends StatelessWidget {
@@ -119,11 +120,8 @@ Widget _buildExpanded(BuildContext context) {
 
 /// The shipped sheet, unchanged — phone behaviour (38d).
 void _openHistorySheet(BuildContext context, OrderData order) {
-  AppHelpers.showCustomModalBottomSheet(
-    paddingTop: MediaQuery.paddingOf(context).top + 60,
-    context: context,
-    radius: 12,
-    modal: OrderDetailsModal(isHistoryOrder: true, order: order),
-    themedSurface: true,
-  );
+  showAppSheet(
+    context,
+    (_) => OrderDetailsModal(isHistoryOrder: true, order: order),
+    scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light));
 }

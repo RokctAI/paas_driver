@@ -35,6 +35,7 @@ import 'package:orders_sdk/src/manager/presentation/board/board_plane_flow.dart'
 import 'package:orders_sdk/src/manager/presentation/board/board_prefs.dart';
 import 'package:orders_sdk/src/manager/presentation/board/board_status.dart';
 import 'package:orders_sdk/src/manager/presentation/board/orders_list_mode.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The manager orders workspace, upgraded to the approved design
 /// ("31b adopt 31a but uses our base theme" — Ray 2026-08-29 12:10Z;
@@ -103,16 +104,10 @@ class _OrdersHomePageState extends ConsumerState<OrdersHomePage> {
   }
 
   void _openDetailModal(OrderData order, BoardStatus status) {
-    AppHelpers.showCustomModalBottomSheet(
-      paddingTop: MediaQuery.paddingOf(context).top + 60,
-      context: context,
-      radius: 12,
-      modal: OrderDetailsModal(
+    showAppSheet(context, (_) => OrderDetailsModal(
         order: order,
         isHistoryOrder: status.isHistory ? true : null,
-      ),
-      themedSurface: true,
-    );
+      ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light));
   }
 
   @override

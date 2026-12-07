@@ -32,6 +32,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:base_sdk/src/presentation/components/lists/list_language.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/search_text_field.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/application/drivers/shop_drivers_provider.dart';
@@ -121,12 +122,13 @@ class ShopDriversBodyState extends ConsumerState<ShopDriversBody> {
           child: Builder(
             builder: (context) {
               if (state.isLoading && rows.isEmpty) {
-                return const Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+                // Roster rows as they will look (Ray, 2026-11-29).
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 3,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (_, int i) => ShopDriverRowSkeleton(index: i),
                 );
               }
               if (state.hasFailed && rows.isEmpty) {
@@ -158,6 +160,42 @@ class ShopDriversBodyState extends ConsumerState<ShopDriversBody> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A [ShopDriverRow] while the roster loads: the still row frame with the
+/// name, id line and remove button shimmering in place.
+class ShopDriverRowSkeleton extends StatelessWidget {
+  final int index;
+
+  const ShopDriverRowSkeleton({super.key, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final Brightness b = Theme.of(context).brightness;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 20, 12),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(b),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppStyle.subtleStrokeFor(b)),
+      ),
+      child: Skeleton(
+        child: Row(children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SkeletonText(width: skeletonWidth(index, 100, 40)),
+                const SizedBox(height: 2),
+                SkeletonText(width: skeletonWidth(index + 2, 130, 40), fontSize: 11.5),
+              ],
+            ),
+          ),
+          const SkeletonBox(width: 22, height: 22, radius: 6),
+        ]),
+      ),
     );
   }
 }
@@ -407,12 +445,7 @@ class _Notice extends StatelessWidget {
 
 /// Opens the add flow as a sheet over whatever is showing.
 void showAddShopDriverSheet(BuildContext context) {
-  AppHelpers.showCustomModalBottomSheet(
-    context: context,
-    modal: const AddShopDriverSheet(),
-    radius: 12,
-    themedSurface: true,
-  );
+  showAppSheet(context, (_) => const AddShopDriverSheet(), scroll: false);
 }
 
 /// Removing a driver is a decision about future loads, not a tidy-up, so it

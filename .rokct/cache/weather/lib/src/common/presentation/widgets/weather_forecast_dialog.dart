@@ -30,6 +30,7 @@ import 'package:weather_sdk/src/common/presentation/widgets/extended_forecast_lo
 import 'package:weather_sdk/src/common/presentation/widgets/temperature_badge.dart';
 import 'package:weather_sdk/src/common/presentation/widgets/weather_icon.dart';
 import 'package:weather_sdk/src/common/presentation/widgets/weather_summary.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// Full interactive forecast dialog - the LARGE-SCREEN experience (day cards,
 /// per-day detail, hourly drill-down, manual refresh, extended days).
@@ -1215,7 +1216,9 @@ class WeatherForecastDialog extends ConsumerWidget {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            // Top room so the temperature badge (top: -4) is not clipped
+            // by the scroll view.
+            padding: EdgeInsets.fromLTRB(16.w, 8, 16.w, 0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -1276,27 +1279,16 @@ class WeatherForecastDialog extends ConsumerWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            Text(
-              'Weather Forecast',
-              style: GoogleFonts.inter(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.3,
-                color: AppStyle.textPrimary,
-              ),
-            ),
-            SizedBox(width: 8.w),
-            Text(
-              'Updated at ${weatherState.weatherData['current']['last_updated'].toString().substring(11)}',
-              style: GoogleFonts.inter(
-                fontSize: 12.sp,
-                color: AppStyle.textDarkSecondary,
-                letterSpacing: -0.3,
-              ),
-            ),
-          ],
+        Expanded(
+          // The shared sheet head (Launcher, Sticks): icon, the update time
+          // as the tag, then the title.
+          child: AppSheetHead(
+            icon: Remix.sun_cloudy_line,
+            tag: weatherState.weatherData['current']['last_updated']
+                .toString()
+                .substring(11),
+            title: 'Weather Forecast',
+          ),
         ),
         Row(
           children: [
@@ -1331,10 +1323,8 @@ class WeatherForecastDialog extends ConsumerWidget {
                 ),
               ),
             ),
-            _buildIconButton(
-              icon: isDetailView ? Remix.arrow_left_line : Remix.close_line,
-              onTap: isDetailView ? onBack : () => Navigator.of(context).pop(),
-            ),
+            if (isDetailView)
+              _buildIconButton(icon: Remix.arrow_left_line, onTap: onBack),
           ],
         ),
       ],
@@ -1387,10 +1377,7 @@ class WeatherForecastDialog extends ConsumerWidget {
     // Use initial state from props if no data yet
     final currentState = weatherAsync.value ?? weatherState;
 
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
-      backgroundColor: AppStyle.cardDark,
-      child: StatefulBuilder(
+    return StatefulBuilder(
         builder: (context, setState) {
           final forecastDays = currentState.forecast;
           final selectedIndex = ValueNotifier<int?>(null);
@@ -1409,7 +1396,7 @@ class WeatherForecastDialog extends ConsumerWidget {
               Padding(
                 padding: EdgeInsets.all(24.sp),
                 child: SizedBox(
-                  width: 400.w,
+                  width: double.infinity,
                   child: ValueListenableBuilder<int?>(
                     valueListenable: selectedIndex,
                     builder: (context, selected, child) {
@@ -1465,8 +1452,7 @@ class WeatherForecastDialog extends ConsumerWidget {
             ],
           );
         },
-      ),
-    );
+      );
   }
 }
 

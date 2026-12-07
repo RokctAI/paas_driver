@@ -6,3 +6,5 @@
   menu and yes/no question uses `app_sheet.dart` (`showAppSheet`,
   `askAppMenu`, `askAppConfirm`, `AppSheetHead`, `AppSheetOption`,
   `AppSheetButton`). An app with its own palette passes an `AppSheetLook`.
+- Sheets have curved top corners and the app's own colours; Sticks uses
+  `sticks_sheet.dart`. An app is not "rebuilt" until its modals are done.

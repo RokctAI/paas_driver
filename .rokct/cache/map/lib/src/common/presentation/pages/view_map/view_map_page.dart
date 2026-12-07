@@ -55,6 +55,7 @@ import 'package:base_sdk/src/guide/guide_anchor.dart';
 import 'package:base_sdk/src/guide/guide_definition.dart';
 import 'package:base_sdk/src/guide/guide_host.dart';
 import 'package:map_sdk/src/common/di/map_di.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 const GuideDefinition mapConfirmGuide = GuideDefinition(id: 'map.confirm', steps: [GuideStep(id: 'map.confirm.location', anchor: 'map.confirm.location', title: 'Confirm location', body: 'Tap here once the pin is where you want it.')]);
 
@@ -668,10 +669,7 @@ class _ViewMapPageState extends ConsumerState<ViewMapPage>
                                     return;
                                   }
                                   if (!state.isScrolling) {
-                                    AppHelpers.showCustomModalBottomSheet(
-                                      paddingTop: -50,
-                                      context: context,
-                                      modal: ViewMapModal(
+                                    showAppSheet(context, (_) => ViewMapModal(
                                         controller: controller,
                                         address: widget.address,
                                         latLng: latLng,
@@ -748,9 +746,7 @@ class _ViewMapPageState extends ConsumerState<ViewMapPage>
                                             );
                                           }
                                         },
-                                      ),
-                                      isDarkMode: isDarkMode,
-                                    );
+                                      ), scroll: false);
                                   }
                                 },
                               ),

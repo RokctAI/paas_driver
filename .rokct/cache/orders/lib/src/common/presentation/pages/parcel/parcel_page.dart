@@ -34,6 +34,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:orders_sdk/src/common/presentation/pages/parcel/widgets/info_item.dart';
 import 'package:orders_sdk/src/common/presentation/pages/parcel/widgets/parcel_payments.dart';
 import 'package:orders_sdk/src/common/presentation/pages/parcel/widgets/time_and_type.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 @RoutePage()
 class ParcelPage extends ConsumerStatefulWidget {
@@ -159,20 +160,11 @@ class _ParcelPageState extends ConsumerState<ParcelPage> {
                                           TrKeys.paymentMethods,
                                     ),
                                     onPressed: () {
-                                      AppHelpers.showCustomModalBottomSheet(
-                                        paddingTop: MediaQuery.of(
-                                          context,
-                                        ).padding.top,
-                                        context: context,
-                                        modal: ParcelPayments(
+                                      showAppSheet(context, (_) => ParcelPayments(
                                           payLater: (payment) async {
                                             event.setPayment(payment);
                                           },
-                                        ),
-                                        isDrag: true,
-                                        radius: 12,
-                                        themedSurface: true,
-                                      );
+                                        ), scroll: false);
                                     },
                                   ),
                                 if (state.addressTo == null &&

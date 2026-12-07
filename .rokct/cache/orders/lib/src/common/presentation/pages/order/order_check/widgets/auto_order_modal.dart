@@ -32,6 +32,7 @@ import 'package:base_sdk/src/presentation/components/title_icon.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class AutoOrderModal extends ConsumerStatefulWidget {
   final String orderId;
@@ -488,9 +489,7 @@ class _AutoOrderModalState extends ConsumerState<AutoOrderModal> {
     DateTime initial,
     Function(DateTime) onChanged,
   ) {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: Container(
+    showAppSheet(context, (_) => Container(
         height: 250.h,
         padding: const EdgeInsets.only(top: 6.0),
         margin: EdgeInsets.only(
@@ -508,8 +507,6 @@ class _AutoOrderModalState extends ConsumerState<AutoOrderModal> {
             },
           ),
         ),
-      ),
-      isDarkMode: Theme.of(context).brightness == Brightness.dark,
-    );
+      ), scroll: false);
   }
 }

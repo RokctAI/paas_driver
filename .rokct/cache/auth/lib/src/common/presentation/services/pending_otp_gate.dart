@@ -14,18 +14,17 @@
 
 import 'package:base_sdk/src/handlers/api_result.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:base_sdk/src/domain/interface/auth.dart';
 import 'package:base_sdk/src/models/models.dart';
-import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_connectivity.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 
 import 'package:auth_sdk/src/common/domain/interface/deferred_otp_email_resend.dart';
 import 'package:auth_sdk/src/common/infrastructure/services/offline_auth_service.dart';
 import 'package:auth_sdk/src/common/presentation/pages/auth/confirmation/register_confirmation_page.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// Routes a synced-but-unverified deferred registration into the existing
 /// OTP confirmation sheet — the UX hook for the flag
@@ -297,38 +296,22 @@ class PendingOtpGate with WidgetsBindingObserver {
       final context = navigator.overlay?.context;
       if (context == null || !context.mounted) return;
       // Same presentation as every other entry into the confirmation sheet
-      // (AppHelpers.showCustomModalBottomSheet), inlined so the sheet's
+      // (showAppSheet), inlined so the sheet's
       // dismissal can be awaited and the gate released exactly when it
       // closes.
-      await showModalBottomSheet(
-        context: context,
-        isDismissible: true,
-        enableDrag: true,
-        isScrollControlled: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(16.r),
-            topRight: Radius.circular(16.r),
-          ),
-        ),
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height - 200.r,
-        ),
-        backgroundColor: AppStyle.transparent,
-        builder: (context) => RegisterConfirmationPage(
+      await showAppSheet(context, (context) => RegisterConfirmationPage(
           isDeferredOtp: true,
           verificationId: phoneFlow ? verificationId : '',
-          // Same shape the online flow passes: the sheet displays and
-          // resends to `email`, which carries the flow's identifier
-          // (phone-or-email, matching SignUpType conventions).
+          
+          
+          
           userModel: UserModel(
             firstname: row.firstName,
             lastname: row.lastName,
             phone: phoneFlow ? phone : null,
             email: phoneFlow ? phone : email,
           ),
-        ),
-      );
+        ), scroll: false);
     } finally {
       _prompting = false;
     }

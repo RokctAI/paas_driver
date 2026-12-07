@@ -57,6 +57,7 @@ import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/presentation/components/blur_wrap.dart';
 import 'package:base_sdk/src/presentation/components/keyboard_dismisser.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 // planes: single the manager shell lays out its own rail and tabs from the window size
 @RoutePage(name: 'MainRoute')
@@ -449,11 +450,7 @@ class _MainPageState extends State<MainPage> {
       modal = const CreateExtrasGroupModal();
     }
 
-    AppHelpers.showCustomModalBottomSheet(
-      paddingTop: MediaQuery.of(context).padding.top + 64.h,
-      context: context,
-      modal: modal,
-    );
+    showAppSheet(context, (_) => modal, scroll: false);
   }
 
   GestureDetector _profileItem(

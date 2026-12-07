@@ -28,6 +28,7 @@ import 'package:base_sdk/src/application/shop_order/shop_order_provider.dart';
 import 'package:base_sdk/src/models/response/all_products_response.dart';
 import 'package:base_sdk/src/utils/products/product_card.dart';
 import 'package:base_sdk/src/utils/products/product_utils.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 // [refork] embed via EmbeddedWidgets
 
 extension MyExtension1 on Iterable<Product> {
@@ -181,19 +182,13 @@ class _ProductsListState extends ConsumerState<ProductsList> {
                             margin: EdgeInsets.only(right: 12.w),
                             child: GestureDetector(
                               onTap: () {
-                                AppHelpers.showCustomModalBottomDragSheet(
-                                  context: context,
-                                  modal: (c) => EmbeddedWidgets.I.productScreen(
+                                showAppSheet(context, (_) => DraggableScrollableSheet(expand: false, initialChildSize: 0.9, maxChildSize: 0.9, builder: (_, sheetScroll) => ((c) => EmbeddedWidgets.I.productScreen(
                                     cartId: widget.cartId,
                                     data: ProductData.fromJson(
                                       product.toJson(),
                                     ),
                                     controller: c,
-                                  ),
-                                  isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                                  isDrag: true,
-                                  radius: 16,
-                                );
+                                  ))(sheetScroll)), scroll: false);
                               },
                               child: ProductCard(
                                 product: product,
@@ -201,19 +196,13 @@ class _ProductsListState extends ConsumerState<ProductsList> {
                                 cartQuantity: cartQuantity,
                                 cartId: widget.cartId,
                                 onTap: () {
-                                  AppHelpers.showCustomModalBottomDragSheet(
-                                    context: context,
-                                    modal: (c) => EmbeddedWidgets.I.productScreen(
+                                  showAppSheet(context, (_) => DraggableScrollableSheet(expand: false, initialChildSize: 0.9, maxChildSize: 0.9, builder: (_, sheetScroll) => ((c) => EmbeddedWidgets.I.productScreen(
                                       cartId: widget.cartId,
                                       data: ProductData.fromJson(
                                         product.toJson(),
                                       ),
                                       controller: c,
-                                    ),
-                                    isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                                    isDrag: true,
-                                    radius: 16,
-                                  );
+                                    ))(sheetScroll)), scroll: false);
                                 },
                                 showShopName: false,
                                 // Don't show shop name in ProductsList

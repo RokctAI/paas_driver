@@ -17,8 +17,6 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/title_icon.dart';
@@ -40,8 +38,7 @@ class _CreateUserModalState extends State<CreateUserModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
+    return Padding(
         padding: REdgeInsets.symmetric(horizontal: 16),
         child: Consumer(
           builder: (context, ref, child) {
@@ -54,7 +51,6 @@ class _CreateUserModalState extends State<CreateUserModal> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const ModalDrag(),
                     TitleAndIcon(
                       title: AppHelpers.getTranslation(TrKeys.addUser),
                     ),
@@ -122,7 +118,6 @@ class _CreateUserModalState extends State<CreateUserModal> {
             );
           },
         ),
-      ),
-    );
+      );
   }
 }

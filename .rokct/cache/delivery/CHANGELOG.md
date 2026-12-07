@@ -1,3 +1,11 @@
+## 1.37.0
+
+- feat: driver sheets (DriverSheet.show) opens through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.
+
+## 1.36.0
+
+- Driver orders, order history, parcels and parcel history load as card-shaped shimmers (OrdersItemSkeleton, ParcelItemSkeleton). Needs base_sdk 1.120.0.
+
 ## 1.35.1
 
 - fix: the map app chooser shows each map app's logo in the round slot again (as the old MapsList did). Needs base_sdk >= 1.118.3 (AppSheetOption `leading`, and the drag handle drawn inside the sheet).

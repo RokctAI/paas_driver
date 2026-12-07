@@ -18,6 +18,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The delivery card's map-pin affordance (POS `map_dialog.dart`, trimmed):
 /// a dialog with the order's delivery point pinned and its address line.
@@ -34,10 +35,7 @@ class BoardMapDialog extends StatelessWidget {
     if (order.location?.latitude == null || order.location?.longitude == null) {
       return;
     }
-    showDialog(
-      context: context,
-      builder: (_) => BoardMapDialog(order: order),
-    );
+    showAppSheet(context, (_) => BoardMapDialog(order: order), scroll: false);
   }
 
   @override
@@ -47,9 +45,8 @@ class BoardMapDialog extends StatelessWidget {
       order.location?.longitude ?? 0,
     );
     final String? address = order.orderAddress?.address;
-    return Dialog(
-      backgroundColor: AppStyle.cardFor(Theme.of(context).brightness),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    return SafeArea(
+      top: false,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Column(

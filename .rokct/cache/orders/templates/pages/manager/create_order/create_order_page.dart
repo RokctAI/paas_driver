@@ -43,6 +43,7 @@ import 'package:orders_sdk/src/manager/application/order_products/order_products
 import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
 import 'package:orders_sdk/src/manager/presentation/walk_in/walk_in_board_rail.dart';
 import 'package:orders_sdk/src/manager/presentation/walk_in/walk_in_plane_flow.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 // THE WALK-IN ORDER — /order-products, the root of the shipped create-order
 // chain (commerce#79), re-laid on planes per approved design strip section
@@ -196,14 +197,7 @@ class _CreateOrderPageState extends ConsumerState<CreateOrderPage> {
         _productsColumn(
           context,
           // On the phone the details stay the shipped drag sheet.
-          onProductTap: (product) => AppHelpers.showCustomModalBottomDragSheet(
-            paddingTop: 60,
-            context: context,
-            // base_sdk's drag sheet has no initSize knob -
-            // it opens at maxChildSize; legacy opened at 0.6.
-            maxChildSize: 0.8,
-            modal: (c) => FoodDetailsModal(controller: c, product: product),
-          ),
+          onProductTap: (product) => showAppSheet(context, (_) => DraggableScrollableSheet(expand: false, initialChildSize: 0.8, maxChildSize: 0.8, builder: (_, sheetScroll) => ((c) => FoodDetailsModal(controller: c, product: product))(sheetScroll)), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
         ),
         // The shipped pop | Ordering pair, sides swapped per the settled
         // two-state rule: 690 at the START, the corner Back pill (347) at

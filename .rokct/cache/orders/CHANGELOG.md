@@ -1,3 +1,11 @@
+## 1.35.0
+
+- feat: every sheet and question (order, parcel, board-map and manager create-order/details sheets) opens through base_sdk's shared app sheet (showAppSheet / askAppConfirm, app_sheet.dart) in the app's own light and dark colours; the old showCustomModalBottomSheet / showCustomModalBottomDragSheet calls, AlertDialogs and ModalWrap / ModalDrag shells are gone (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.
+
+## 1.34.0
+
+- Manager board, list mode, order history, loads and drivers load as shimmering cards shaped like the real ones, not a spinner. Needs base_sdk 1.120.0.
+
 ## 1.33.0
 
 - feat: auto-order top-up question, remove-driver confirm and close-load confirm use the shared app sheet (no AlertDialog). New tr_key orders_auto_order_top_up_body (en, af) replaces the hardcoded English body. Needs base_sdk 1.118.2.

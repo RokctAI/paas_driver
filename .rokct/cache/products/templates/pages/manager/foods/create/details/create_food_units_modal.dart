@@ -22,8 +22,6 @@ import 'package:base_sdk/src/presentation/components/title_icon.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/manager/application/foods/create/details/units/create_food_units_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:${package}/presentation/components/foods/food_unit_item.dart';
 
 class CreateFoodUnitsModal extends ConsumerStatefulWidget {
@@ -45,43 +43,40 @@ class _CreateFoodUnitsModalState extends ConsumerState<CreateFoodUnitsModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
-        padding: REdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            const ModalDrag(),
-            TitleAndIcon(
-              title: AppHelpers.getTranslation(TrKeys.units),
-              titleSize: 16,
+    return Padding(
+      padding: REdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          TitleAndIcon(
+            title: AppHelpers.getTranslation(TrKeys.units),
+            titleSize: 16,
+          ),
+          24.verticalSpace,
+          Expanded(
+            child: Consumer(
+              builder: (context, ref, child) {
+                final state = ref.watch(createFoodUnitsProvider);
+                final event = ref.read(createFoodUnitsProvider.notifier);
+                return ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: state.units.length,
+                  itemBuilder: (context, index) => FoodUnitItem(
+                    unit: state.units[index],
+                    onTap: () => event.setActiveIndex(index),
+                    isSelected: state.activeIndex == index,
+                  ),
+                );
+              },
             ),
-            24.verticalSpace,
-            Expanded(
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final state = ref.watch(createFoodUnitsProvider);
-                  final event = ref.read(createFoodUnitsProvider.notifier);
-                  return ListView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: state.units.length,
-                    itemBuilder: (context, index) => FoodUnitItem(
-                      unit: state.units[index],
-                      onTap: () => event.setActiveIndex(index),
-                      isSelected: state.activeIndex == index,
-                    ),
-                  );
-                },
-              ),
-            ),
-            24.verticalSpace,
-            CustomButton(
-              title: AppHelpers.getTranslation(TrKeys.close),
-              onPressed: context.maybePop,
-            ),
-            20.verticalSpace,
-          ],
-        ),
+          ),
+          24.verticalSpace,
+          CustomButton(
+            title: AppHelpers.getTranslation(TrKeys.close),
+            onPressed: context.maybePop,
+          ),
+          20.verticalSpace,
+        ],
       ),
     );
   }

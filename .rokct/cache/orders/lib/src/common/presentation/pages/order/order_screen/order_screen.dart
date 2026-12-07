@@ -47,6 +47,7 @@ import 'package:orders_sdk/src/common/presentation/pages/order/order_type/order_
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/rating_page.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_screen/widgets/order_carts.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_screen/widgets/order_status.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 @RoutePage()
 class OrderPage extends ConsumerStatefulWidget {
@@ -165,11 +166,7 @@ class _OrderPageState extends ConsumerState<OrderPage>
               OrderStatus.delivered &&
           next.orderData?.review == null &&
           previous?.orderData?.status != next.orderData?.status) {
-        AppHelpers.showCustomModalBottomSheet(
-          context: context,
-          modal: RatingPage(totalPrice: next.orderData?.totalPrice),
-          themedSurface: true,
-        );
+        showAppSheet(context, (_) => RatingPage(totalPrice: next.orderData?.totalPrice), scroll: false);
       }
     });
 

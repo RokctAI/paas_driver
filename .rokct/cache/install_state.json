@@ -1,7 +1,7 @@
 {
   "packages": {
     "base_sdk": {
-      "version": "1.122.0",
+      "version": "1.123.0",
       "files": {
         "flutter_native_splash.yaml": "d469a133b5e1631d6ba811b048d290449224075edad2153189cfb2edc3f4d100",
         "android/app/proguard-rules.pro": "c3ead7bbe0480f0db1615f5c020720cb2d356bba37638434bfbc5bfddd736a7c",
@@ -104,7 +104,9 @@
         "android/app/src/main/kotlin/com/app/demo/SessionHandoffActivity.kt": "3dd6b0050246ca766c13321dbb5d98702040f24698ab734fb20e7614b6e7c1ac",
         "android/app/src/main/kotlin/com/app/demo/SessionHandoffBridge.kt": "dce4b6c62147bfce895c9cae5570b8c2c756229700fcfa2cd3dd2d08b43a53e0",
         "android/app/src/main/res/drawable/splash_no_icon.xml": "158735d7d563198af387803ad38ceda355e37bbc65924d36a499f12a4850f969",
-        "android/app/src/main/res/values-night/colors.xml": "7326730b7ad77f27409c3fac1737606fdaa3ba7733e738775f174d78fe18d4f3"
+        "android/app/src/main/res/values-night/colors.xml": "7326730b7ad77f27409c3fac1737606fdaa3ba7733e738775f174d78fe18d4f3",
+        "android/app/src/main/res/xml/apk_paths.xml": "03e7bcad16a925d2818fd5dffc3e07fe8984ce20e0bf490eb5ca8cdf9aa44727",
+        "android/app/src/main/kotlin/com/app/demo/ApkInstallBridge.kt": "a05bd244481040a27b5137b1d325a50821f4b547ea1fcb5d1c9a14d6926d4287"
       },
       "routes": [
         {
@@ -268,7 +270,7 @@
       ]
     },
     "orders_sdk": {
-      "version": "1.33.0",
+      "version": "1.35.0",
       "files": {},
       "routes": [],
       "app_routes": [],
@@ -343,7 +345,7 @@
       ]
     },
     "delivery_sdk": {
-      "version": "1.35.1",
+      "version": "1.37.0",
       "files": {
         "lib/presentation/pages/profile/courier_statistics_provider.dart": "11db8e698632a6cee50e92a83fef8a494c4b55cf316bbaf6398f652460cb8dea",
         "lib/presentation/routes/delivery_adapters.dart": "cd22c591ae3179bcc44d95cead4ac89abddfecdc6217a8c316037890e13ecddc",
@@ -357,12 +359,12 @@
         "lib/presentation/pages/home/widgets/foods_page.dart": "2b4d19d21283dd3a5853783aec66a057c69253401b1bf63de47a05846f7f967b",
         "lib/presentation/pages/home/widgets/approve_dialog.dart": "8a943db976f465fccfed0ed3f60dfce95edf14c55ab078e2a35b79818fc1e6fc",
         "lib/presentation/pages/home/widgets/add_comment.dart": "464d54eb71b45d60306ae992cc099efcce5388c915af71b543bcac563962203c",
-        "lib/presentation/pages/orders/orders_page.dart": "5a5114d8e2d74508880caeaf7502fadc0c8f08434748641b9275c9e5ca40a9e3",
-        "lib/presentation/pages/order_history/order_history.dart": "2f6a9efc025b975cc7823f82efb9c8d3de739a7ed8ef2ffc3cec8751592b3928",
-        "lib/presentation/pages/parcel/parcel_item.dart": "e61c134db7e5dfad2b550164ebfd3bdbeb53852c37e8d7e588430f0924852c22",
+        "lib/presentation/pages/orders/orders_page.dart": "4312804f5fadf8063d90bfeae81d2ed1659ca027e3dda93232c89afa75ae90b2",
+        "lib/presentation/pages/order_history/order_history.dart": "7aee75d4620ad3674d4f4a36ca0b94f151e1131a19d785d37674e893088226ac",
+        "lib/presentation/pages/parcel/parcel_item.dart": "f3a298c6ff2c5d7ca7a792a85b7c990bbe00110225e0d9667a9f63020b619189",
         "lib/presentation/pages/parcel/parcel_order.dart": "dd095437cb28655fbf3c1b6b7b20629f7c3aa77852b02ddd5820b412aadc36da",
-        "lib/presentation/pages/parcel/parcels_page.dart": "fca1aabac96b5cd1badb79cca7dfd86ae7cd4ef1eb8d608bfadaef8e9cf75943",
-        "lib/presentation/pages/parcels_history/parcel_history.dart": "7d7f5eef1fe4433bed6a7e775b0c020fc56798f1185b3befb136b1563afa270d",
+        "lib/presentation/pages/parcel/parcels_page.dart": "4bcca16aab03c5face0010572609653aca5d37523a938e0ccbf7a03263dc767b",
+        "lib/presentation/pages/parcels_history/parcel_history.dart": "d6e8383e696de24f4b670212d070a48aeb2ad94f313740dba19b8e22b288f596",
         "lib/presentation/pages/push_order/push_order_screen.dart": "5c66d301cf766b26ea27b4ecf13f88026b77989d2157ccd5599e12ae6eb8e8f2",
         "lib/presentation/pages/profile/profile_page.dart": "7e74b353234922ad6c5996de5d78a1af18e5b1b4629fc577fe35f0160bfe956c",
         "lib/presentation/pages/profile/edit_car.dart": "7102b10bb4db3453cd6e420c6a5cffb9c6d1f11242ef7d80f8d97667ef7ab0b0",
@@ -375,7 +377,7 @@
         "lib/presentation/component/image_dialog.dart": "ce98046373c6a7703e06352e5dc7dfe39d6bf262c1e10203d004939b6483d189",
         "lib/presentation/component/order_detail.dart": "9c7e8df256c37f8dfed7bdcabce3fc5e10acd3f45d6b9697bd1825f19c7f5670",
         "lib/presentation/component/order_item.dart": "430f2386a814aaa507209cb3bdb7125bc0db74e61e2f57f7f4a0cdc834c558f3",
-        "lib/presentation/component/orders_item.dart": "2db32de0a2700afffd7c4a54c78edc443116137e7b0a7948d913b0a79710a633",
+        "lib/presentation/component/orders_item.dart": "79a6bd1e19b347b598298998e5afcbe904f8a77088334eb748dbd836aeb5d5ee",
         "lib/presentation/component/maps_list.dart": "721323a1a8004293d9201daaafb365852ad3336ea691be3fd06edbf6242d1a86",
         "lib/presentation/component/product_item.dart": "ed599c9dbf763f4eaddf19623c9466ddc3c60a60d864b7d427a81e24bd31ee8f",
         "lib/presentation/component/restaurant_item.dart": "f2de52e4212c4d3977f71111f1765cb9dc5248c24c941647365e485691e4b286",
@@ -784,7 +786,7 @@
       }
     },
     "comms_sdk": {
-      "version": "1.23.7",
+      "version": "1.24.0",
       "files": {
         "lib/application/notification/notification_state.dart": "055c8ab42969bad5e418061cbe38699458bfc8b74ea7d4def4a03a18e261b184",
         "lib/application/notification/notification_notifier.dart": "c5c691d1c0f1d476eea96d5a60bac5316fabe8ea0f77412db1d4d409f1e6b748",
@@ -958,7 +960,7 @@
       "boot_hooks": []
     },
     "map_sdk": {
-      "version": "1.5.2",
+      "version": "1.6.0",
       "files": {
         "assets/demo/map/api.poi.get_customer_pois.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
       },
@@ -1130,7 +1132,7 @@
       ]
     },
     "merchants_sdk": {
-      "version": "1.41.0",
+      "version": "1.42.0",
       "files": {
         "assets/audio/notification.wav": "9d62af6f1c8df010941d1daa17162175d87293bd78371c787803b5a11f95cb9d",
         "lib/presentation/pages/stores/story_page.dart": "adeb07c24627dd3f1321a4f3eebc4d762e55f8cf8e8e3b7b91daeffdb86b3508",
@@ -1214,7 +1216,7 @@
       }
     },
     "products_sdk": {
-      "version": "1.14.0",
+      "version": "1.15.0",
       "files": {
         "assets/demo/products/api.seller_product.delete_seller_extra_value.json": "36f579d4c4606f9ff3c022585bab9c993c9fb9f0aec51523d0a81a7065d0eb31",
         "assets/demo/products/api.seller_product.get_product_details.json": "c085451bfdfea3523c7993705fcb031786836d9ebf58d8ec9e48e85107bdb54b",
@@ -1345,7 +1347,7 @@
       }
     },
     "auth_sdk": {
-      "version": "1.26.5",
+      "version": "1.27.0",
       "files": {
         "lib/presentation/routes/auth_route_pages.dart": "8eaff3abe2dd38d8a6c2f15ed4b9e4ec779c5b99f3f71a18445ee4a13d12056f",
         "lib/presentation/routes/registration_step_pages.dart": "68aed195fc07db746a0919c7ba6d47ffa445ca86e7d9cf6ee50fbcb00e82d3c2",
@@ -1494,7 +1496,7 @@
       ]
     },
     "weather_sdk": {
-      "version": "1.10.1",
+      "version": "1.11.0",
       "files": {
         "lib/presentation/components/weather/weather_widget.dart": "13e7964746cd367f4e019c2d192e2a0ef8bf3445060c562a611f2caa14c2c53c"
       },
@@ -1644,40 +1646,40 @@
   },
   "sdk_cache": {
     "base": {
-      "version": "1.122.0",
-      "source_hash": "f514ff226e27b24b"
+      "version": "1.123.0",
+      "source_hash": "2a227b562d7ad5df"
     },
     "comms": {
-      "version": "1.23.7",
-      "source_hash": "67fd322dd7efbd71"
+      "version": "1.24.0",
+      "source_hash": "9ca11f845c40c504"
     },
     "auth": {
-      "version": "1.26.5",
-      "source_hash": "9dd267a7c01d632e"
+      "version": "1.27.0",
+      "source_hash": "ad8fa9c463c0d476"
     },
     "users": {
       "version": "1.5.4",
       "source_hash": "eafa0cfc641477bb"
     },
     "orders": {
-      "version": "1.33.0",
-      "source_hash": "1d391e01e4f8ea17"
+      "version": "1.35.0",
+      "source_hash": "029f179cdef11a2b"
     },
     "merchants": {
-      "version": "1.41.0",
-      "source_hash": "86f9e0a1bf69fb14"
+      "version": "1.42.0",
+      "source_hash": "69b645457829aaf7"
     },
     "products": {
-      "version": "1.14.0",
-      "source_hash": "a3c4e55b387f0585"
+      "version": "1.15.0",
+      "source_hash": "819a08afc25441c7"
     },
     "delivery": {
-      "version": "1.35.1",
-      "source_hash": "ae3beeece5333cd6"
+      "version": "1.37.0",
+      "source_hash": "e1c9a510e54b964f"
     },
     "map": {
-      "version": "1.5.2",
-      "source_hash": "34418fcf1bfd7ba6"
+      "version": "1.6.0",
+      "source_hash": "5d3f6c4fc34d02c0"
     },
     "zones": {
       "version": "1.7.4",
@@ -1700,8 +1702,8 @@
       "source_hash": "7118c309991a13a3"
     },
     "weather": {
-      "version": "1.10.1",
-      "source_hash": "44f7e72f093544e9"
+      "version": "1.11.0",
+      "source_hash": "231befce318ef931"
     },
     "hms": {
       "version": "1.1.1",

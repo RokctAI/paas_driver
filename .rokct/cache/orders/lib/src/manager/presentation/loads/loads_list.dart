@@ -28,6 +28,7 @@ import 'package:intl/intl.dart';
 
 import 'package:base_sdk/src/presentation/components/lists/list_language.dart';
 import 'package:base_sdk/src/presentation/components/lists/list_plane_flow.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/application/loads/shop_loads_provider.dart';
@@ -136,12 +137,12 @@ class LoadsListState extends ConsumerState<LoadsList> {
         const SizedBox(height: 8),
         Expanded(
           child: state.isLoading && rows.isEmpty
-              ? const Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+              // Load cards as they will look (Ray, 2026-11-29).
+              ? ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 3,
+                  itemBuilder: (_, int i) => LoadCardSkeleton(index: i),
                 )
               : rows.isEmpty
               ? Center(
@@ -282,6 +283,46 @@ class LoadCard extends StatelessWidget {
       );
     }
     return parts.join(' · ');
+  }
+}
+
+/// A [LoadCard] while the list loads: the still card frame with the status
+/// dot, driver name, the remaining/issued figure and the two-line summary
+/// shimmering in place (Ray, 2026-11-29).
+class LoadCardSkeleton extends StatelessWidget {
+  final int index;
+
+  const LoadCardSkeleton({super.key, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final Brightness b = Theme.of(context).brightness;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(6, 0, 6, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(b),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppStyle.subtleStrokeFor(b)),
+      ),
+      child: Skeleton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const SkeletonBox.circle(size: 8),
+              const SizedBox(width: 9),
+              SkeletonText(width: skeletonWidth(index, 96, 40)),
+              const Spacer(),
+              const SkeletonText(width: 40, fontSize: 13),
+            ]),
+            const SizedBox(height: 6),
+            const SkeletonText(width: 230, fontSize: 12),
+            SkeletonText(width: skeletonWidth(index + 1, 110, 40), fontSize: 12),
+          ],
+        ),
+      ),
+    );
   }
 }
 

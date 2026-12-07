@@ -37,6 +37,7 @@ import 'package:orders_sdk/src/common/presentation/pages/order/order_type/widget
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'package:base_sdk/src/services/enums.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 @RoutePage()
 class ParcelProgressPage extends ConsumerStatefulWidget {
@@ -86,10 +87,10 @@ class _ParcelProgressPageState extends ConsumerState<ParcelProgressPage> {
               OrderStatus.delivered &&
           next.parcel?.review == null &&
           previous?.parcel?.status != next.parcel?.status) {
-        AppHelpers.showCustomModalBottomSheet(
-          context: context,
-          modal: RatingPage(totalPrice: next.parcel?.totalPrice, parcel: true),
-          themedSurface: true,
+        showAppSheet(
+          context,
+          (_) => RatingPage(totalPrice: next.parcel?.totalPrice, parcel: true),
+          scroll: false,
         );
       }
     });

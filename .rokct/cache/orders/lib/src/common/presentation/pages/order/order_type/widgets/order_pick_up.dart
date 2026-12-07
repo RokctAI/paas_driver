@@ -25,6 +25,7 @@ import 'package:base_sdk/src/presentation/components/title_icon.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_type/widgets/order_container.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class OrderPickUp extends ConsumerStatefulWidget {
   const OrderPickUp({super.key});
@@ -45,9 +46,7 @@ class _OrderPickUpState extends ConsumerState<OrderPickUp> {
               return OrderContainer(
                 onTap: () {
                   if (ref.watch(orderProvider).branches?.isNotEmpty ?? false) {
-                    AppHelpers.showCustomModalBottomSheet(
-                      context: context,
-                      modal: Container(
+                    showAppSheet(context, (_) => Container(
                         decoration: BoxDecoration(
                           color: AppStyle.cardFor(Theme.of(context).brightness),
                           borderRadius: BorderRadius.only(
@@ -103,9 +102,7 @@ class _OrderPickUpState extends ConsumerState<OrderPickUp> {
                             ),
                           ],
                         ),
-                      ),
-                      isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                    );
+                      ), scroll: false);
                   }
                 },
                 icon: Padding(

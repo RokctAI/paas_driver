@@ -27,8 +27,6 @@ import 'package:intl_phone_field/phone_number.dart';
 import 'working_time_modal.dart';
 import 'package:${package}/presentation/routes/app_router.dart';
 import 'package:${package}/presentation/component/helper/horizontal_image_picker.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/helper/shop_bordered_avatar.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 import 'package:${package}/presentation/components/restaurant/small_weekday_item.dart';
@@ -47,6 +45,7 @@ import 'package:merchants_sdk/src/manager/application/restaurant/restaurant_prov
 import 'package:merchants_sdk/src/manager/application/restaurant/working_days/working_days_provider.dart';
 
 import 'package:base_sdk/src/presentation/components/loading.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 // Ported from paas_manager lib/presentation/pages/restaurant/widgets/
 // edit_restaurant_modal.dart. Deltas: KeyboardDisable -> base_sdk's
 // KeyboardDismisser; AppValidators.emptyCheck -> isNotEmptyValidator (the
@@ -68,9 +67,7 @@ class _EditRestaurantModalState extends ConsumerState<EditRestaurantModal> {
   @override
   Widget build(BuildContext context) {
     return KeyboardDismisser(
-      child: ModalWrap(
-        themed: true,
-        body: Consumer(
+      child: Consumer(
           builder: (context, ref, child) {
             final state = ref.watch(restaurantProvider);
             final event = ref.read(restaurantProvider.notifier);
@@ -95,7 +92,6 @@ class _EditRestaurantModalState extends ConsumerState<EditRestaurantModal> {
                             padding: REdgeInsets.symmetric(horizontal: 16),
                             child: Column(
                               children: [
-                                const ModalDrag(),
                                 TitleAndIcon(
                                   title: AppHelpers.getTranslation(
                                     TrKeys.restaurantSettings,
@@ -315,10 +311,10 @@ class _EditRestaurantModalState extends ConsumerState<EditRestaurantModal> {
                               ),
                               18.horizontalSpace,
                               DropdownButton(
-                                // The legacy state defaulted to the shop's
-                                // order_payment; until the backend returns
-                                // it (recorded gap) fall back to 'before' so
-                                // the dropdown always has a valid value.
+                                
+                                
+                                
+                                
                                 value: state.orderPayment ?? 'before',
                                 borderRadius: BorderRadius.circular(10.r),
                                 items: [
@@ -346,11 +342,7 @@ class _EditRestaurantModalState extends ConsumerState<EditRestaurantModal> {
                           GestureDetector(
                             onTap: () {
                               workingDayEvent.changeIndex(null);
-                              AppHelpers.showCustomModalBottomSheet(
-                                paddingTop: MediaQuery.paddingOf(context).top,
-                                context: context,
-                                modal: const WorkingTimeModal(),
-                              );
+                              showAppSheet(context, (_) => const WorkingTimeModal(), scroll: false);
                             },
                             child: Container(
                               color: AppStyle.transparent,
@@ -484,7 +476,6 @@ class _EditRestaurantModalState extends ConsumerState<EditRestaurantModal> {
                   );
           },
         ),
-      ),
     );
   }
 }

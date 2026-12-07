@@ -25,8 +25,6 @@ import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/common/infrastructure/models/data/seller_product_data.dart';
 import 'package:products_sdk/src/common/infrastructure/models/data/seller_stock.dart';
 import 'package:products_sdk/src/manager/application/foods/create/stocks/addons/create_food_addons_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:${package}/presentation/components/foods/selectable_addon_item.dart';
 
 class CreateFoodAddonsModal extends ConsumerStatefulWidget {
@@ -66,15 +64,13 @@ class _CreateFoodAddonsModalState extends ConsumerState<CreateFoodAddonsModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
+    return Padding(
         padding: REdgeInsets.symmetric(horizontal: 16),
         child: Consumer(builder: (context, ref, child) {
           final state = ref.watch(createFoodAddonsProvider);
           final event = ref.read(createFoodAddonsProvider.notifier);
           return Column(
             children: [
-              const ModalDrag(),
               Expanded(
                 child: state.isLoading
                     ? Center(
@@ -111,7 +107,6 @@ class _CreateFoodAddonsModalState extends ConsumerState<CreateFoodAddonsModal> {
             ],
           );
         }),
-      ),
-    );
+      );
   }
 }

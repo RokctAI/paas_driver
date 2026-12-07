@@ -23,6 +23,7 @@ import 'package:base_sdk/src/presentation/components/loading/loading_list.dart';
 import 'package:${package}/presentation/components/orders/order_item.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/application/orders/ready/ready_orders_provider.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class ReadyOrdersBody extends StatefulWidget {
   final ScrollController? scrollController;
@@ -80,16 +81,10 @@ class _ReadyOrdersBodyState extends State<ReadyOrdersBody> {
                       physics: const BouncingScrollPhysics(),
                       itemBuilder: (context, index) => OrderItem(
                         order: state.orders[index],
-                        onTap: () => AppHelpers.showCustomModalBottomSheet(
-                          paddingTop: MediaQuery.paddingOf(context).top + 60,
-                          context: context,
-                          radius: 12,
-                          modal: OrderDetailsModal(
+                        onTap: () => showAppSheet(context, (_) => OrderDetailsModal(
                             order: state.orders[index],
                             readyOrdersController: _refreshController,
-                          ),
-                          themedSurface: true,
-                        ),
+                          ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                       ),
                     )
                   : const NoOrders(),

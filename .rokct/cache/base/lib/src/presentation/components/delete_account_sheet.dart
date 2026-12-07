@@ -19,6 +19,7 @@ import 'package:remixicon/remixicon.dart';
 import '../../services/app_helpers.dart';
 import '../../services/tr_keys.dart';
 import '../theme/app_style.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// One line of "what goes with it" on the Delete account sheet. [title] and
 /// [subtitle] are TrKeys; the sheet translates them.
@@ -49,12 +50,7 @@ void showDeleteAccountSheet(
   required List<DeleteAccountItem> items,
   required Future<void> Function() onDelete,
 }) {
-  AppHelpers.showCustomModalBottomSheet(
-    context: context,
-    themedSurface: true,
-    paddingTop: 80,
-    modal: DeleteAccountSheet(items: items, onDelete: onDelete),
-  );
+  showAppSheet(context, (_) => DeleteAccountSheet(items: items, onDelete: onDelete), scroll: false);
 }
 
 class DeleteAccountSheet extends StatefulWidget {
@@ -135,17 +131,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppStyle.strokeFor(b),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 6),
             Row(
               children: [
                 const Icon(

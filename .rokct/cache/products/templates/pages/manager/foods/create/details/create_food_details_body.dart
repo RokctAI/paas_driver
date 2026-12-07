@@ -35,6 +35,7 @@ import 'package:products_sdk/src/manager/utils/seller_form_helpers.dart';
 import 'package:base_sdk/src/presentation/components/custom_toggle3.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 import 'package:${package}/presentation/components/foods/multi_image_picker.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class CreateFoodDetailsBody extends StatefulWidget {
   final Function() onSave;
@@ -140,13 +141,10 @@ class _CreateFoodDetailsBodyState extends State<CreateFoodDetailsBody> {
                           ),
                           readOnly: true,
                           validator: SellerFormValidators.emptyCheck,
-                          onTap: () => AppHelpers.showCustomModalBottomSheet(
-                            paddingTop:
-                                MediaQuery.paddingOf(context).top + 100.h,
-                            context: context,
-                            modal: const FoodCategoriesModal(),
-                            themedSurface: true,
-                          ),
+                          onTap: () => showAppSheet(
+                            context,
+                            (_) => const FoodCategoriesModal(),
+                            scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                         );
                       },
                     ),
@@ -163,13 +161,10 @@ class _CreateFoodDetailsBodyState extends State<CreateFoodDetailsBody> {
                           ),
                           readOnly: true,
                           validator: SellerFormValidators.emptyCheck,
-                          onTap: () => AppHelpers.showCustomModalBottomSheet(
-                            paddingTop:
-                                MediaQuery.paddingOf(context).top + 300.h,
-                            context: context,
-                            modal: const CreateFoodUnitsModal(),
-                            themedSurface: true,
-                          ),
+                          onTap: () => showAppSheet(
+                            context,
+                            (_) => const CreateFoodUnitsModal(),
+                            scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                         );
                       },
                     ),
@@ -185,13 +180,10 @@ class _CreateFoodDetailsBodyState extends State<CreateFoodDetailsBody> {
                             size: 18.r,
                           ),
                           readOnly: true,
-                          onTap: () => AppHelpers.showCustomModalBottomSheet(
-                            paddingTop:
-                                MediaQuery.paddingOf(context).top + 300.h,
-                            context: context,
-                            modal: const FoodKitchensModal(),
-                            themedSurface: true,
-                          ),
+                          onTap: () => showAppSheet(
+                            context,
+                            (_) => const FoodKitchensModal(),
+                            scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                         );
                       },
                     ),

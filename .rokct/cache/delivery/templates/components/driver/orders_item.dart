@@ -22,6 +22,7 @@ import 'package:delivery_sdk/src/driver/infrastructure/models/data/order_detail.
 import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
 
 import 'package:base_sdk/src/presentation/components/helper/shimmer.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -361,6 +362,83 @@ class OrdersItem extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// An [OrdersItem] while the list loads, block for block (Ray, 2026-11-29):
+/// the still card, and inside it the shop picture, shop name and number/date
+/// line, the card-type square, the two route dots, the customer picture with
+/// address and name/phone lines, the divider, and the price row with its
+/// two figures and the open square.
+class OrdersItemSkeleton extends StatelessWidget {
+  final int index;
+
+  const OrdersItemSkeleton({super.key, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget person(double top, double bottom) => Row(children: [
+          SkeletonBox.circle(size: 32.r),
+          16.horizontalSpace,
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SkeletonText(width: top, fontSize: 14.sp),
+            2.verticalSpace,
+            SkeletonText(width: bottom, fontSize: 14.sp),
+          ]),
+        ]);
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.symmetric(vertical: 16.h),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(Theme.of(context).brightness),
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: Skeleton(
+        child: Column(children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Expanded(
+                    child: person(skeletonWidth(index, 100, 40), 150),
+                  ),
+                  SkeletonBox(width: 36.r, height: 36.r, radius: 8),
+                ]),
+                Padding(
+                  padding: EdgeInsets.only(left: 14.w, top: 4, bottom: 4),
+                  child: Column(children: [
+                    SkeletonBox.circle(size: 4.r),
+                    4.verticalSpace,
+                    SkeletonBox.circle(size: 4.r),
+                  ]),
+                ),
+                person(skeletonWidth(index + 1, 170, 40), 160),
+              ],
+            ),
+          ),
+          16.verticalSpace,
+          const SkeletonBox(height: 1, radius: 0),
+          8.verticalSpace,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Row(children: [
+              SkeletonBox(width: 18.r, height: 18.r, radius: 4),
+              10.horizontalSpace,
+              SkeletonText(width: 60, fontSize: 14.sp),
+              const Spacer(),
+              SkeletonBox(width: 18.r, height: 18.r, radius: 4),
+              10.horizontalSpace,
+              SkeletonText(width: 50, fontSize: 14.sp),
+              const Spacer(),
+              SkeletonBox(width: 36.r, height: 36.r, radius: 8),
+            ]),
+          ),
+        ]),
       ),
     );
   }

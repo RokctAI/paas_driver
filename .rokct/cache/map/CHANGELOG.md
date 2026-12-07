@@ -1,3 +1,7 @@
+## 1.6.0
+
+- feat: the map address sheet opens through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.
+
 ## 1.5.2
 
 - chore(compliance): compliance-ignore comments with reasons for the sdk_validator --compliance findings; no behaviour change.

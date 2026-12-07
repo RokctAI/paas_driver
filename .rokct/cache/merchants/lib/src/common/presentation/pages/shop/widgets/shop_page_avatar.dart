@@ -35,6 +35,7 @@ import 'package:base_sdk/src/presentation/theme/theme.dart';
 import 'package:base_sdk/src/presentation/components/badges.dart';
 import 'package:base_sdk/src/models/data/bonus_data.dart';
 import 'package:merchants_sdk/src/common/presentation/pages/shop/widgets/bonus_screen.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 //import 'shop_description_item.dart';
 
 class ShopPageAvatar extends StatelessWidget {
@@ -217,12 +218,7 @@ class ShopPageAvatar extends StatelessWidget {
           }
           if (next.isStartGroup &&
               next.isStartGroup != previous?.isStartGroup) {
-            AppHelpers.showCustomModalBottomSheet(
-              context: context,
-              modal: GroupOrderScreen(shop: shop, cartId: cartId),
-              isDrag: true,
-              radius: 12,
-            );
+            showAppSheet(context, (_) => GroupOrderScreen(shop: shop, cartId: cartId), scroll: false);
           }
         });
         bool isStartOrder =
@@ -250,13 +246,7 @@ class ShopPageAvatar extends StatelessWidget {
                   ? ref
                       .read(shopOrderProvider.notifier)
                       .createCart(context, shop.id ?? "")
-                  : AppHelpers.showCustomModalBottomSheet(
-                      paddingTop: MediaQuery.paddingOf(context).top + 160.h,
-                      context: context,
-                      modal: GroupOrderScreen(shop: shop, cartId: cartId),
-                      isDrag: true,
-                      radius: 12,
-                    );
+                  : showAppSheet(context, (_) => GroupOrderScreen(shop: shop, cartId: cartId), scroll: false);
             } else {
               AppRoutes.I.pushLoginRoute(context);
             }
@@ -425,13 +415,7 @@ class ShopPageAvatar extends StatelessWidget {
     return AnimationButtonEffect(
       child: GestureDetector(
         onTap: () {
-          AppHelpers.showCustomModalBottomSheet(
-            paddingTop: MediaQuery.paddingOf(context).top,
-            context: context,
-            modal: BonusScreen(bonus: bonus),
-            isDrag: true,
-            radius: 12,
-          );
+          showAppSheet(context, (_) => BonusScreen(bonus: bonus), scroll: false);
         },
         child: Container(
           margin: EdgeInsets.only(top: 8.h),

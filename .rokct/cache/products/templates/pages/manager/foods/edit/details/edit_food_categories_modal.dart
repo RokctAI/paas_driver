@@ -21,8 +21,6 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/manager/application/foods/edit/details/category/edit_food_categories_provider.dart';
 import 'package:products_sdk/src/manager/application/foods/food_categories_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:${package}/presentation/components/foods/food_category_item.dart';
 
 class EditFoodCategoriesModal extends ConsumerStatefulWidget {
@@ -47,41 +45,38 @@ class _EditFoodCategoriesScreenState
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
-        padding: REdgeInsets.symmetric(horizontal: 16),
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            children: [
-              const ModalDrag(),
-              TitleAndIcon(
-                title: AppHelpers.getTranslation(TrKeys.categories),
-                titleSize: 16,
-              ),
-              Consumer(
-                builder: (context, ref, child) {
-                  final state = ref.watch(editFoodCategoriesProvider);
-                  final event = ref.read(editFoodCategoriesProvider.notifier);
-                  return ListView.builder(
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: state.categories.length,
-                    itemBuilder: (context, index) => FoodCategoryItem(
-                      category: state.categories[index],
-                      onTap: () {
-                        event.setActiveIndex(index);
-                        Navigator.pop(context);
-                      },
-                      isSelected: state.activeIndex == index,
-                    ),
-                  );
-                },
-              ),
-              20.verticalSpace,
-            ],
-          ),
+    return Padding(
+      padding: REdgeInsets.symmetric(horizontal: 16),
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          children: [
+            TitleAndIcon(
+              title: AppHelpers.getTranslation(TrKeys.categories),
+              titleSize: 16,
+            ),
+            Consumer(
+              builder: (context, ref, child) {
+                final state = ref.watch(editFoodCategoriesProvider);
+                final event = ref.read(editFoodCategoriesProvider.notifier);
+                return ListView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: state.categories.length,
+                  itemBuilder: (context, index) => FoodCategoryItem(
+                    category: state.categories[index],
+                    onTap: () {
+                      event.setActiveIndex(index);
+                      Navigator.pop(context);
+                    },
+                    isSelected: state.activeIndex == index,
+                  ),
+                );
+              },
+            ),
+            20.verticalSpace,
+          ],
         ),
       ),
     );

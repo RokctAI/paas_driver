@@ -21,6 +21,7 @@ import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
 import 'package:orders_sdk/src/manager/presentation/board/board_map_dialog.dart';
 import 'package:orders_sdk/src/manager/presentation/board/board_status.dart';
 import 'package:orders_sdk/src/manager/presentation/board/orders_board_body.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The approved seven-column kanban board (frame 33a — Ray 13:06Z "33a is
 /// approved"). The board itself — columns, cards, clocks, drag machinery,
@@ -42,16 +43,13 @@ class OrdersBoardView extends ConsumerWidget {
   const OrdersBoardView({super.key, this.onOpenDetail, this.selectedOrderId});
 
   void _openModal(BuildContext context, OrderData order, BoardStatus status) {
-    AppHelpers.showCustomModalBottomSheet(
-      paddingTop: MediaQuery.paddingOf(context).top + 60,
-      context: context,
-      radius: 12,
-      modal: OrderDetailsModal(
+    showAppSheet(
+      context,
+      (_) => OrderDetailsModal(
         order: order,
         isHistoryOrder: status.isHistory ? true : null,
       ),
-      themedSurface: true,
-    );
+      scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light));
   }
 
   @override

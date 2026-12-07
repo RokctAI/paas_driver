@@ -36,6 +36,7 @@ import 'package:base_sdk/src/presentation/components/title_icon.dart';
 import 'package:base_sdk/src/presentation/theme/theme.dart';
 
 import 'package:base_sdk/src/constants/app_constants.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The shared edit-own-details bottom sheet (approved frame 4d,
 /// 2026-08-30 — chips 725-734).
@@ -302,21 +303,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                 initialText: user?.phone ?? "",
                                 validation: AppValidators.isNotEmptyValidator,
                                 onTap: () {
-                                  AppHelpers.showCustomModalBottomSheet(
-                                    context: context,
-                                    modal: EmbeddedWidgets.I.phoneVerify(),
-                                    paddingTop: MediaQuery.paddingOf(
-                                      context,
-                                    ).top,
-                                  );
+                                  showAppSheet(context, (_) => EmbeddedWidgets.I.phoneVerify(), scroll: false);
                                 },
                               ),
                               34.verticalSpace,
                               OutlinedBorderTextField(
                                 onTap: () {
-                                  AppHelpers.showCustomModalBottomSheet(
-                                    context: context,
-                                    modal: Container(
+                                  showAppSheet(context, (_) => Container(
                                       height: 250.h,
                                       padding: const EdgeInsets.only(top: 6.0),
                                       margin: EdgeInsets.only(
@@ -347,9 +340,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                           },
                                         ),
                                       ),
-                                    ),
-                                    isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                                  );
+                                    ), scroll: false);
                                 },
                                 readOnly: true,
                                 label: AppHelpers.getTranslation(

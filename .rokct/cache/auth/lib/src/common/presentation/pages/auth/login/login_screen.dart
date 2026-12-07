@@ -23,7 +23,6 @@ import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/components/app_bars/app_bar_bottom_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/buttons/forgot_text_button.dart';
 import 'package:base_sdk/src/presentation/components/buttons/social_button.dart';
@@ -34,6 +33,7 @@ import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:auth_sdk/src/common/application/auth/auth.dart';
 import 'package:auth_sdk/src/common/services/platform_support.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The "Keep me logged in" checkbox is not offered: no code reads it.
 const bool _showKeepLoggedIn = false;
@@ -121,9 +121,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     key: key,
                     child: Column(
                       children: [
-                        AppBarBottomSheet(
-                          title: AppHelpers.getTranslation(TrKeys.login),
-                        ),
+                        AppSheetHead(icon: Remix.login_box_line, title: AppHelpers.getTranslation(TrKeys.login)),
 
                         // Add segmented control for iOS
                         if (isIOS)
@@ -349,10 +347,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               onPressed: () {
                                 Navigator.pop(context);
-                                AppHelpers.showCustomModalBottomSheet(
-                                  context: context,
-                                  modal: const ResetPasswordPage(),
-                                );
+                                showAppSheet(context, (_) => const ResetPasswordPage(), scroll: false);
                               },
                             ),
                           ],

@@ -26,6 +26,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:base_sdk/src/application/splash/splash_provider.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:base_sdk/src/presentation/components/whats_new_sheet.dart';
+import 'package:base_sdk/src/presentation/components/new_version_sheet.dart';
 import 'package:base_sdk/src/services/app_rating.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/navigation/app_routes.dart';
@@ -211,7 +212,10 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       if (destination == 'main' && overlayContext != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (overlayContext.mounted) {
-            unawaited(WhatsNewSheet.maybeShow(overlayContext));
+            // What's New first; then, for GitHub installs, a newer release.
+            unawaited(WhatsNewSheet.maybeShow(overlayContext).then((_) {
+              if (overlayContext.mounted) return NewVersionSheet.maybeShow(overlayContext);
+            }));
           }
         });
       }

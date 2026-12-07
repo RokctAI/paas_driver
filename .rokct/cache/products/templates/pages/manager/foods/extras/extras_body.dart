@@ -24,6 +24,7 @@ import 'package:base_sdk/src/presentation/components/helper/no_data_info.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/manager/application/extras/extras_provider.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class ExtrasBody extends StatelessWidget {
   final RefreshController refreshController;
@@ -62,13 +63,9 @@ class ExtrasBody extends StatelessWidget {
                           right: 16, top: 20, left: 16, bottom: 100),
                       itemBuilder: (context, index) => MainGroupItem(
                         group: state.groups[index],
-                        onTap: () => AppHelpers.showCustomModalBottomSheet(
-                          context: context,
-                          modal: ExtrasGroupDetailsModal(
+                        onTap: () => showAppSheet(context, (_) => ExtrasGroupDetailsModal(
                             group: state.groups[index],
-                          ),
-                          themedSurface: true,
-                        ),
+                          ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                       ),
                     ),
         );

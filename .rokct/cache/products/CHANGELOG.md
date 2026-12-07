@@ -1,3 +1,7 @@
+## 1.15.0
+
+- feat: every sheet and question (product page and manager food, addon and extras sheets) opens through base_sdk's shared app sheet (showAppSheet / askAppConfirm, app_sheet.dart) in the app's own light and dark colours; the old showCustomModalBottomSheet / showCustomModalBottomDragSheet calls, AlertDialogs and ModalWrap / ModalDrag shells are gone (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.
+
 ## 1.14.0
 
 - feat: extras group and item delete confirms and their entry points use the shared app sheet (no AlertDialog or old modal). Needs base_sdk 1.118.2.

@@ -168,14 +168,8 @@ class _ShopPageState extends ConsumerState<ShopPage>
             );
       }
       if (widget.productId != null) {
-        AppHelpers.showCustomModalBottomDragSheet(
-          context: context,
-          modal: (c) =>
-              EmbeddedWidgets.I.productScreen(productId: widget.productId, controller: c),
-          isDarkMode: Theme.of(context).brightness == Brightness.dark,
-          isDrag: true,
-          radius: 16,
-        );
+        showAppSheet(context, (_) => DraggableScrollableSheet(expand: false, initialChildSize: 0.9, maxChildSize: 0.9, builder: (_, sheetScroll) => ((c) =>
+              EmbeddedWidgets.I.productScreen(productId: widget.productId, controller: c))(sheetScroll)), scroll: false);
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
         ref.read(shopProvider.notifier).fetchProducts(context, widget.shopId, (
@@ -336,19 +330,12 @@ class _ShopPageState extends ConsumerState<ShopPage>
                 AppRoutes.I.pushLoginRoute(context);
                 return;
               }
-              AppHelpers.showCustomModalBottomDragSheet(
-                context: context,
-                maxChildSize: 0.8,
-                modal: (c) => CartOrderPage(
+              showAppSheet(context, (_) => DraggableScrollableSheet(expand: false, initialChildSize: 0.8, maxChildSize: 0.8, builder: (_, sheetScroll) => ((c) => CartOrderPage(
                   controller: c,
                   isGroupOrder: state.isGroupOrder,
                   cartId: widget.cartId,
                   shopId: widget.shopId,
-                ),
-                isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                isDrag: true,
-                radius: 12,
-              );
+                ))(sheetScroll)), scroll: false);
             },
             child: Stack(
               alignment: Alignment.bottomRight,
@@ -555,19 +542,12 @@ class _ShopPageState extends ConsumerState<ShopPage>
                     return;
                   }
 
-                  AppHelpers.showCustomModalBottomDragSheet(
-                    context: context,
-                    maxChildSize: 0.8,
-                    modal: (c) => CartOrderPage(
+                  showAppSheet(context, (_) => DraggableScrollableSheet(expand: false, initialChildSize: 0.8, maxChildSize: 0.8, builder: (_, sheetScroll) => ((c) => CartOrderPage(
                       controller: c,
                       isGroupOrder: state.isGroupOrder,
                       cartId: widget.cartId,
                       shopId: widget.shopId,
-                    ),
-                    isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                    isDrag: true,
-                    radius: 12,
-                  );
+                    ))(sheetScroll)), scroll: false);
                 },
                 child: Container(
                   margin: EdgeInsets.only(left: 8.w),

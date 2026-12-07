@@ -27,6 +27,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class TypeAndTime extends StatelessWidget {
   final ParcelState state;
@@ -169,9 +170,9 @@ class TypeAndTime extends StatelessWidget {
               return InkWell(
                 onTap: () {
                   if (index == state.selectType) {
-                    AppHelpers.showCustomModalBottomSheet(
-                      context: context,
-                      modal: Container(
+                    showAppSheet(
+                      context,
+                      (_) => Container(
                         decoration: BoxDecoration(
                           color: AppStyle.cardFor(Theme.of(context).brightness),
                           borderRadius: BorderRadius.only(
@@ -230,8 +231,7 @@ class TypeAndTime extends StatelessWidget {
                           ],
                         ),
                       ),
-                      isDarkMode:
-                          Theme.of(context).brightness == Brightness.dark,
+                      scroll: false,
                     );
                     return;
                   }

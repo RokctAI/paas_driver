@@ -23,6 +23,12 @@ class TokenInterceptor extends Interceptor {
 
   TokenInterceptor({required this.requireAuth});
 
+  /// Extra headers a flavor adds to every call, read fresh on each request
+  /// (for example Sticks' `X-Pulsar-Token`, so gateway calls carry the
+  /// person's Pulsar sign-in). A null or empty value is left out. Set once
+  /// at start-up; null adds nothing.
+  static Map<String, String?> Function()? extraHeaders;
+
   @override
   void onRequest(
     RequestOptions options,
@@ -33,6 +39,9 @@ class TokenInterceptor extends Interceptor {
     // Trace id via the ONE shared generator (ADR-006) — the telemetry
     // backend reads this header family to stitch requests to error logs.
     options.headers.putIfAbsent('x-trace-id', generateTraceId);
+    extraHeaders?.call().forEach((k, v) {
+      if (v != null && v.isNotEmpty) options.headers[k] = v;
+    });
 
     // Add authentication token if needed
     String token = LocalStorage.getToken();

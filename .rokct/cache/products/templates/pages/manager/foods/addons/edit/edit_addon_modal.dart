@@ -31,9 +31,8 @@ import 'package:products_sdk/src/manager/application/addons/edit/edit_addon_prov
 import 'package:products_sdk/src/manager/application/addons/edit/units/edit_addon_units_provider.dart';
 import 'package:products_sdk/src/manager/utils/seller_form_helpers.dart';
 import 'package:base_sdk/src/presentation/components/custom_toggle3.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class EditAddonModal extends StatefulWidget {
   final SellerProductData addon;
@@ -50,200 +49,186 @@ class _EditAddonModalState extends State<EditAddonModal> {
   @override
   Widget build(BuildContext context) {
     return KeyboardDismisser(
-      child: ModalWrap(
-        body: Padding(
-          padding: REdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            children: [
-              const ModalDrag(),
-              TitleAndIcon(title: AppHelpers.getTranslation(TrKeys.edit)),
-              Expanded(
-                child: Consumer(
-                  builder: (context, ref, child) {
-                    final state = ref.watch(editAddonProvider);
-                    final unitState = ref.watch(editAddonUnitsProvider);
-                    final event = ref.read(editAddonProvider.notifier);
-                    final addonsEvent = ref.read(addonsProvider.notifier);
-                    return Form(
-                      key: _formKey,
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
-                              child: Column(
-                                children: [
-                                  24.verticalSpace,
-                                  UnderlinedTextField(
-                                    label:
-                                        '${AppHelpers.getTranslation(TrKeys.title)}*',
-                                    inputType: TextInputType.text,
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
-                                    textInputAction: TextInputAction.next,
-                                    onChanged: event.setTitle,
-                                    validator: SellerFormValidators.emptyCheck,
-                                    initialText:
-                                        widget.addon.translation?.title,
+      child: Padding(
+        padding: REdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          children: [
+            TitleAndIcon(title: AppHelpers.getTranslation(TrKeys.edit)),
+            Expanded(
+              child: Consumer(
+                builder: (context, ref, child) {
+                  final state = ref.watch(editAddonProvider);
+                  final unitState = ref.watch(editAddonUnitsProvider);
+                  final event = ref.read(editAddonProvider.notifier);
+                  final addonsEvent = ref.read(addonsProvider.notifier);
+                  return Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Column(
+                              children: [
+                                24.verticalSpace,
+                                UnderlinedTextField(
+                                  label:
+                                      '${AppHelpers.getTranslation(TrKeys.title)}*',
+                                  inputType: TextInputType.text,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  textInputAction: TextInputAction.next,
+                                  onChanged: event.setTitle,
+                                  validator: SellerFormValidators.emptyCheck,
+                                  initialText: widget.addon.translation?.title,
+                                ),
+                                24.verticalSpace,
+                                UnderlinedTextField(
+                                  label:
+                                      '${AppHelpers.getTranslation(TrKeys.description)}*',
+                                  inputType: TextInputType.text,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                  textInputAction: TextInputAction.next,
+                                  onChanged: event.setDescription,
+                                  validator: SellerFormValidators.emptyCheck,
+                                  initialText:
+                                      widget.addon.translation?.description,
+                                ),
+                                24.verticalSpace,
+                                UnderlinedTextField(
+                                  textController: unitState.unitController,
+                                  label:
+                                      '${AppHelpers.getTranslation(TrKeys.units)}*',
+                                  suffixIcon: Icon(
+                                    Remix.arrow_down_s_line,
+                                    color: AppStyle.blackColor,
+                                    size: 18.r,
                                   ),
-                                  24.verticalSpace,
-                                  UnderlinedTextField(
-                                    label:
-                                        '${AppHelpers.getTranslation(TrKeys.description)}*',
-                                    inputType: TextInputType.text,
-                                    textCapitalization:
-                                        TextCapitalization.sentences,
-                                    textInputAction: TextInputAction.next,
-                                    onChanged: event.setDescription,
-                                    validator: SellerFormValidators.emptyCheck,
-                                    initialText:
-                                        widget.addon.translation?.description,
-                                  ),
-                                  24.verticalSpace,
-                                  UnderlinedTextField(
-                                    textController: unitState.unitController,
-                                    label:
-                                        '${AppHelpers.getTranslation(TrKeys.units)}*',
-                                    suffixIcon: Icon(
-                                      Remix.arrow_down_s_line,
-                                      color: AppStyle.blackColor,
-                                      size: 18.r,
+                                  readOnly: true,
+                                  validator: SellerFormValidators.emptyCheck,
+                                  onTap: () => showAppSheet(
+                                    context,
+                                    (_) => const EditAddonUnitsModal(),
+                                    scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
+                                ),
+                                24.verticalSpace,
+                                UnderlinedTextField(
+                                  label:
+                                      '${AppHelpers.getTranslation(TrKeys.tax)}*',
+                                  inputType: TextInputType.number,
+                                  textInputAction: TextInputAction.next,
+                                  onChanged: event.setTax,
+                                  validator: SellerFormValidators.emptyCheck,
+                                  initialText: widget.addon.tax == null
+                                      ? ''
+                                      : widget.addon.tax.toString(),
+                                ),
+                                24.verticalSpace,
+                                UnderlinedTextField(
+                                  label:
+                                      '${AppHelpers.getTranslation(TrKeys.sku)}*',
+                                  inputType: TextInputType.text,
+                                  textInputAction: TextInputAction.done,
+                                  onChanged: event.setBarcode,
+                                  validator: SellerFormValidators.emptyCheck,
+                                  initialText: widget.addon.barCode ?? '',
+                                ),
+                                24.verticalSpace,
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: UnderlinedTextField(
+                                        label:
+                                            '${AppHelpers.getTranslation(TrKeys.price)}*',
+                                        inputType: TextInputType.number,
+                                        textInputAction: TextInputAction.next,
+                                        onChanged: event.setPrice,
+                                        validator:
+                                            SellerFormValidators.emptyCheck,
+                                        initialText:
+                                            SellerAddonHelpers.getInitialAddonPrice(
+                                              widget.addon,
+                                            ),
+                                      ),
                                     ),
-                                    readOnly: true,
-                                    validator: SellerFormValidators.emptyCheck,
-                                    onTap: () =>
-                                        AppHelpers.showCustomModalBottomSheet(
-                                          paddingTop:
-                                              MediaQuery.paddingOf(
-                                                context,
-                                              ).top +
-                                              300.h,
-                                          context: context,
-                                          modal: const EditAddonUnitsModal(),
-                                          themedSurface: true,
-                                        ),
-                                  ),
-                                  24.verticalSpace,
-                                  UnderlinedTextField(
-                                    label:
-                                        '${AppHelpers.getTranslation(TrKeys.tax)}*',
-                                    inputType: TextInputType.number,
-                                    textInputAction: TextInputAction.next,
-                                    onChanged: event.setTax,
-                                    validator: SellerFormValidators.emptyCheck,
-                                    initialText: widget.addon.tax == null
-                                        ? ''
-                                        : widget.addon.tax.toString(),
-                                  ),
-                                  24.verticalSpace,
-                                  UnderlinedTextField(
-                                    label:
-                                        '${AppHelpers.getTranslation(TrKeys.sku)}*',
-                                    inputType: TextInputType.text,
-                                    textInputAction: TextInputAction.done,
-                                    onChanged: event.setBarcode,
-                                    validator: SellerFormValidators.emptyCheck,
-                                    initialText: widget.addon.barCode ?? '',
-                                  ),
-                                  24.verticalSpace,
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: UnderlinedTextField(
-                                          label:
-                                              '${AppHelpers.getTranslation(TrKeys.price)}*',
-                                          inputType: TextInputType.number,
-                                          textInputAction: TextInputAction.next,
-                                          onChanged: event.setPrice,
-                                          validator:
-                                              SellerFormValidators.emptyCheck,
-                                          initialText:
-                                              SellerAddonHelpers.getInitialAddonPrice(
-                                                widget.addon,
-                                              ),
+                                    10.horizontalSpace,
+                                    Expanded(
+                                      child: UnderlinedTextField(
+                                        label:
+                                            '${AppHelpers.getTranslation(TrKeys.quantity)}*',
+                                        inputType: TextInputType.number,
+                                        textInputAction: TextInputAction.next,
+                                        onChanged: event.setQuantity,
+                                        validator:
+                                            SellerFormValidators.emptyCheck,
+                                        initialText:
+                                            SellerAddonHelpers.getInitialAddonQuantity(
+                                              widget.addon,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                24.verticalSpace,
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      AppHelpers.getTranslation(TrKeys.active),
+                                      style: AppStyle.interNormal(
+                                        size: 14.sp,
+                                        letterSpacing: -0.3,
+                                        color: AppStyle.inkFor(
+                                          Theme.of(context).brightness,
                                         ),
                                       ),
-                                      10.horizontalSpace,
-                                      Expanded(
-                                        child: UnderlinedTextField(
-                                          label:
-                                              '${AppHelpers.getTranslation(TrKeys.quantity)}*',
-                                          inputType: TextInputType.number,
-                                          textInputAction: TextInputAction.next,
-                                          onChanged: event.setQuantity,
-                                          validator:
-                                              SellerFormValidators.emptyCheck,
-                                          initialText:
-                                              SellerAddonHelpers.getInitialAddonQuantity(
-                                                widget.addon,
-                                              ),
-                                        ),
+                                    ),
+                                    CustomToggle(
+                                      controller: ValueNotifier<bool>(
+                                        widget.addon.active ?? false,
                                       ),
-                                    ],
-                                  ),
-                                  24.verticalSpace,
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        AppHelpers.getTranslation(
-                                          TrKeys.active,
-                                        ),
-                                        style: AppStyle.interNormal(
-                                          size: 14.sp,
-                                          letterSpacing: -0.3,
-                                          color: AppStyle.inkFor(
-                                            Theme.of(context).brightness,
-                                          ),
-                                        ),
-                                      ),
-                                      CustomToggle(
-                                        controller: ValueNotifier<bool>(
-                                          widget.addon.active ?? false,
-                                        ),
-                                        onChange: event.setActive,
-                                      ),
-                                    ],
-                                  ),
-                                  24.verticalSpace,
-                                ],
-                              ),
+                                      onChange: event.setActive,
+                                    ),
+                                  ],
+                                ),
+                                24.verticalSpace,
+                              ],
                             ),
                           ),
-                          CustomButton(
-                            title: AppHelpers.getTranslation(TrKeys.save),
-                            isLoading: state.isLoading,
-                            onPressed: () {
-                              if (_formKey.currentState?.validate() ?? false) {
-                                event.updateAddon(
-                                  uuid: widget.addon.uuid,
-                                  unit: unitState.foodUnit,
-                                  updated: () {
-                                    AppHelpers.showCheckTopSnackBarDone(
-                                      context,
-                                      AppHelpers.getTranslation(
-                                        TrKeys.successfullyCreated,
-                                      ),
-                                    );
-                                    addonsEvent.refreshAddons();
-                                    context.router.popUntilRoot();
-                                  },
-                                );
-                              }
-                            },
-                          ),
-                          20.verticalSpace,
-                        ],
-                      ),
-                    );
-                  },
-                ),
+                        ),
+                        CustomButton(
+                          title: AppHelpers.getTranslation(TrKeys.save),
+                          isLoading: state.isLoading,
+                          onPressed: () {
+                            if (_formKey.currentState?.validate() ?? false) {
+                              event.updateAddon(
+                                uuid: widget.addon.uuid,
+                                unit: unitState.foodUnit,
+                                updated: () {
+                                  AppHelpers.showCheckTopSnackBarDone(
+                                    context,
+                                    AppHelpers.getTranslation(
+                                      TrKeys.successfullyCreated,
+                                    ),
+                                  );
+                                  addonsEvent.refreshAddons();
+                                  context.router.popUntilRoot();
+                                },
+                              );
+                            }
+                          },
+                        ),
+                        20.verticalSpace,
+                      ],
+                    ),
+                  );
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

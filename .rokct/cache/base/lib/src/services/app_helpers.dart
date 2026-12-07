@@ -1089,44 +1089,19 @@ abstract class AppHelpers {
   }
 
   static openDialog({required BuildContext context, required String title}) {
-    return showDialog(
-      context: context,
-      builder: (_) {
-        return Dialog(
-          backgroundColor: AppStyle.transparent,
-          insetPadding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Container(
-            margin: EdgeInsets.all(24.w),
-            width: double.infinity,
-            padding: EdgeInsets.all(24.w),
-            decoration: BoxDecoration(
-              color: AppStyle.surfaceFor(Theme.of(context).brightness),
-              borderRadius: BorderRadius.circular(16.r),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: AppStyle.interNormal(
-                      color: AppStyle.textGrey,
-                      size: 18,
-                    ),
-                  ),
-                  24.verticalSpace,
-                  CustomButton(
-                    onPressed: () => Navigator.pop(context),
-                    title: AppHelpers.getTranslation(TrKeys.close),
-                    background: AppStyle.primary,
-                    textColor: AppStyle.white,
-                  ),
-                ],
-              ),
-            ),
+    return showAppSheet(
+      context,
+      (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHead(icon: RemixIcons.information_line, title: title),
+          AppSheetButton(
+            AppHelpers.getTranslation(TrKeys.close),
+            onTap: () => Navigator.pop(ctx),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 

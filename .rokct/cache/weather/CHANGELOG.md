@@ -1,3 +1,7 @@
+## 1.11.0
+
+- feat: the weather forecast (was a dialog) opens through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.
+
 ## 1.10.1
 
 - Launcher hourly sheet: only the hour before the tap, this hour and the next five, on any day (Ray, 29 Nov 2026). A day with no hour in that window shows all it has.

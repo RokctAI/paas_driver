@@ -68,6 +68,7 @@ import 'package:orders_sdk/src/common/presentation/pages/order/order_check/order
 import 'package:remixicon/remixicon.dart';
 
 import 'package:base_sdk/src/presentation/components/loading.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 // Import the PreloadedWebView provider
 final preloadedWebViewProvider = StateProvider<PreloadedWebViewState?>(
   (ref) => null,
@@ -194,11 +195,7 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
     if ((LocalStorage.getUser()?.phone == null ||
             (LocalStorage.getUser()?.phone?.isEmpty ?? true)) &&
         AppHelpers.getPhoneRequired()) {
-      AppHelpers.showCustomModalBottomSheet(
-        context: context,
-        modal: EmbeddedWidgets.I.phoneVerify(),
-        paddingTop: MediaQuery.paddingOf(context).top,
-      );
+      showAppSheet(context, (_) => EmbeddedWidgets.I.phoneVerify(), scroll: false);
       return;
     }
 
@@ -209,12 +206,10 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
     // can succeed on the retry.
     if ((state.calculateData?.containsAdultItems ?? false) &&
         (state.calculateData?.requiresBirthDate ?? false)) {
-      AppHelpers.showCustomModalBottomSheet(
-        context: context,
-        modal: AgeVerifyModal(
+      showAppSheet(context, (_) => AgeVerifyModal(
           onVerified: () async {
-            // Refresh the quote (requires_birth_date flips server-side),
-            // then re-run this flow with fresh state.
+            
+            
             await event.getCalculate(
               context: context,
               cartId: stateOrderShop.cart?.id ?? "",
@@ -243,10 +238,7 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
               eventOrderList: eventOrderList,
             );
           },
-        ),
-        themedSurface: true,
-        paddingTop: MediaQuery.paddingOf(context).top,
-      );
+        ), scroll: false);
       return;
     }
 
@@ -298,36 +290,32 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
     if (isPayFast && AppConstants.cardDirect) {
       // Open the payment screen as a bottom sheet
       if (!mounted) return;
-      AppHelpers.showCustomModalBottomSheet(
-        isDismissible: true,
-        context: context,
-        modal: EmbeddedWidgets.I.paymentScreen(
+      showAppSheet(context, (_) => EmbeddedWidgets.I.paymentScreen(
           orderData: orderBodyData,
           onPaymentComplete: (success) {
-            // Close the bottom sheet
+            
             Navigator.pop(context);
 
             if (success) {
-              // Handle successful payment
+              
               widget.controllerCenter?.play();
               eventShopOrder.getCart(context, () {});
               eventOrderList.fetchActiveOrders(context);
-              // Start the live entry for the new order (the app-wide
-              // tracker, not the progress screen).
+              
+              
               unawaited(ref.read(activeOrderTrackerProvider).sync());
 
-              // Navigate back to main screen if needed
+              
               AppHelpers.goHome(context);
             } else {
-              // Handle payment failure
+              
               AppHelpers.showCheckTopSnackBarInfo(
                 context,
                 AppHelpers.getTranslation(TrKeys.paymentRejected),
               );
             }
           },
-        ),
-      );
+        ), scroll: false);
     } else {
       // Use the standard flow
       event.createOrder(
@@ -512,17 +500,13 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
                 child: OrderButton(
                   autoOrder: () {
                     if (!mounted) return;
-                    AppHelpers.showCustomModalBottomSheet(
-                      context: context,
-                      modal: AutoOrderModal(
+                    showAppSheet(context, (_) => AutoOrderModal(
                         repeatData: state.orderData?.repeat,
                         orderId: state.orderData?.id ?? "",
                         time: TimeService.timeFormat(
                           state.orderData?.createdAt ?? DateTime.now(),
                         ),
-                      ),
-                      themedSurface: true,
-                    );
+                      ), scroll: false);
                   },
                   isRepeatLoading: state.isAddLoading,
                   isLoading:

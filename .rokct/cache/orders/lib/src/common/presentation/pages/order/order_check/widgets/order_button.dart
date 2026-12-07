@@ -26,6 +26,7 @@ import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widge
 import 'package:base_sdk/src/presentation/theme/theme.dart';
 
 import 'package:base_sdk/src/application/order/order_provider.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class OrderButton extends ConsumerWidget {
   final bool isOrder;
@@ -166,11 +167,7 @@ class OrderButton extends ConsumerWidget {
                   background: AppStyle.red,
                   textColor: AppStyle.white,
                   onPressed: () {
-                    AppHelpers.showCustomModalBottomSheet(
-                      context: context,
-                      modal: const RefundScreen(),
-                      themedSurface: true,
-                    );
+                    showAppSheet(context, (_) => const RefundScreen(), scroll: false);
                   },
                 ),
               ],

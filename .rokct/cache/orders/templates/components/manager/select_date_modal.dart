@@ -18,8 +18,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/presentation/components/title_icon.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
@@ -50,12 +48,10 @@ class _SelectDateModalState extends State<SelectDateModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const ModalDrag(),
           Padding(
             padding: REdgeInsets.symmetric(horizontal: 16),
             child: TitleAndIcon(
@@ -102,7 +98,6 @@ class _SelectDateModalState extends State<SelectDateModal> {
           ),
           12.verticalSpace,
         ],
-      ),
-    );
+      );
   }
 }

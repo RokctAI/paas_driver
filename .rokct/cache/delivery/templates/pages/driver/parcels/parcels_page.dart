@@ -153,7 +153,13 @@ class _ParcelsPageState extends ConsumerState<ParcelsPage>
                       Expanded(
                         child: TabBarView(controller: _tabController, children: [
                           state.isActiveLoading
-                              ? const Loading()
+                              ? ListView.builder(
+                                  padding: EdgeInsets.only(top: 30.h),
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: 3,
+                                  itemBuilder: (_, int i) =>
+                                      ParcelItemSkeleton(index: i),
+                                )
                               : SmartRefresher(
                                   enablePullDown: true,
                                   enablePullUp: true,
@@ -190,7 +196,13 @@ class _ParcelsPageState extends ConsumerState<ParcelsPage>
                                       : _resultEmpty(),
                                 ),
                           state.isAvailableLoading
-                              ? const Loading()
+                              ? ListView.builder(
+                                  padding: EdgeInsets.only(top: 30.h),
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: 3,
+                                  itemBuilder: (_, int i) =>
+                                      ParcelItemSkeleton(index: i),
+                                )
                               : SmartRefresher(
                                   enablePullDown: true,
                                   enablePullUp: true,

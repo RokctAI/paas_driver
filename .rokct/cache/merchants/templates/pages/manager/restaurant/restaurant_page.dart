@@ -43,6 +43,7 @@ import 'package:merchants_sdk/src/manager/application/restaurant/restaurant_prov
 import 'package:merchants_sdk/src/manager/presentation/restaurant/restaurant_hub_plane_flow.dart';
 import 'package:merchants_sdk/src/manager/presentation/restaurant/shop_title_row.dart';
 import 'package:merchants_sdk/src/manager/utils/restaurant_helpers.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 // Composer seams (sdk_installer_base.py update_layout_integrations): an
 // SDK that this page never imports (ADR-005 - SDKs import only base)
 // claims an import slot through its manifest 'integrations' entry; the
@@ -134,11 +135,7 @@ void registerMerchantProfileSections() {
   // `??=` so a host that already owns the edit affordance keeps its
   // wiring.
   registry.onEditProfile ??= (context) {
-    AppHelpers.showCustomModalBottomDragSheet(
-      context: context,
-      modal: (c) => EditProfileScreen(controller: c),
-      isDarkMode: LocalStorage.getAppThemeMode(),
-    );
+    showAppSheet(context, (_) => DraggableScrollableSheet(expand: false, initialChildSize: 0.9, maxChildSize: 0.9, builder: (_, sheetScroll) => ((c) => EditProfileScreen(controller: c))(sheetScroll)), scroll: false);
   };
 
   // The old floating Open/Closed toggle, re-homed to the host's top
@@ -307,11 +304,7 @@ class MerchantShopInfoSection extends ConsumerWidget {
           // The shop-edit pencil (approved fix 2026-08-28): it edits the
           // SHOP, so it rides the shop title row — moved here from its
           // earlier wallet-card overlay.
-          onEdit: () => AppHelpers.showCustomModalBottomSheet(
-            paddingTop: MediaQuery.paddingOf(context).top + 60,
-            context: context,
-            modal: const EditRestaurantModal(),
-          ),
+          onEdit: () => showAppSheet(context, (_) => const EditRestaurantModal(), scroll: false),
         ),
         Text(
           '${state.shop?.translation?.description}',
@@ -541,11 +534,7 @@ class MerchantSectionsList extends StatelessWidget {
         SectionsItem(
           title: AppHelpers.getTranslation(TrKeys.restaurantSettings),
           icon: Remix.restaurant_line,
-          onTap: () => AppHelpers.showCustomModalBottomSheet(
-            paddingTop: MediaQuery.paddingOf(context).top + 60,
-            context: context,
-            modal: const EditRestaurantModal(),
-          ),
+          onTap: () => showAppSheet(context, (_) => const EditRestaurantModal(), scroll: false),
         ),
         // QUICK FLOW (approved design strip section 42, chip 795): the
         // shop's order-automation surface — auto-accept, auto-complete at

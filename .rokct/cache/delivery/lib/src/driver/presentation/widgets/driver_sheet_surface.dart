@@ -24,7 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
-import 'package:base_sdk/src/services/app_helpers.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The opaque surface under every driver sheet, resolved from the theme the
 /// sheet is shown in (dark: the dark surface; light: the light surface).
@@ -73,14 +73,8 @@ class DriverSheet {
     double paddingTop = 200,
     double radius = 16,
   }) {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: modal,
-      themedSurface: surface,
-      isDrag: isDrag,
-      isDismissible: isDismissible,
-      paddingTop: paddingTop,
-      radius: radius,
-    );
+    // The shared sheet paints the theme-aware paper, curved corners and
+    // handle; surface, paddingTop and radius stay for existing callers.
+    showAppSheet(context, (_) => modal, scroll: false, dismissible: isDismissible && isDrag);
   }
 }

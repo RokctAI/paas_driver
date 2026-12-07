@@ -1,3 +1,7 @@
+## 1.42.0
+
+- feat: every sheet and question (shop, cart, group-order and manager restaurant/billing sheets) opens through base_sdk's shared app sheet (showAppSheet / askAppConfirm, app_sheet.dart) in the app's own light and dark colours; the old showCustomModalBottomSheet / showCustomModalBottomDragSheet calls, AlertDialogs and ModalWrap / ModalDrag shells are gone (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.
+
 ## 1.41.0
 
 - feat: shop categories menu, POS quantity, delivery address, customer picker, quick-flow preset picker, logout modal and logout button use the shared app sheet (no AlertDialog or old modal). Needs base_sdk 1.118.2.

@@ -25,6 +25,7 @@ import 'package:base_sdk/src/presentation/theme/theme.dart';
 
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/payment_method.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/order_payment_container.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class CardAndPromo extends StatelessWidget {
   const CardAndPromo({super.key});
@@ -40,17 +41,10 @@ class CardAndPromo extends StatelessWidget {
             builder: (context, ref, child) {
               return OrderPaymentContainer(
                 onTap: () {
-                  AppHelpers.showCustomModalBottomSheet(
-                    paddingTop: MediaQuery.paddingOf(context).top,
-                    context: context,
-                    modal: PaymentMethods(
+                  showAppSheet(context, (_) => PaymentMethods(
                       shopEnableCod:
                           ref.watch(orderProvider).shopData?.enableCod ?? true,
-                    ),
-                    isDrag: true,
-                    radius: 12,
-                    themedSurface: true,
-                  );
+                    ), scroll: false);
                 },
                 icon: Icon(
                   Remix.bank_card_fill,
@@ -102,13 +96,7 @@ class CardAndPromo extends StatelessWidget {
             builder: (context, ref, child) {
               return OrderPaymentContainer(
                 onTap: () {
-                  AppHelpers.showCustomModalBottomSheet(
-                    context: context,
-                    modal: const PromoCodeScreen(),
-                    isDrag: true,
-                    radius: 12,
-                    themedSurface: true,
-                  );
+                  showAppSheet(context, (_) => const PromoCodeScreen(), scroll: false);
                 },
                 isActive: ref.watch(orderProvider).promoCode != null,
                 icon: Icon(

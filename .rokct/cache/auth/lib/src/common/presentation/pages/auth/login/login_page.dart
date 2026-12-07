@@ -46,6 +46,7 @@ import 'package:base_sdk/src/presentation/components/buttons/second_button.dart'
 import 'package:base_sdk/src/guide/guide_anchor.dart';
 import 'package:base_sdk/src/guide/guide_definition.dart';
 import 'package:base_sdk/src/guide/guide_host.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 // [refork] intro page embedded via EmbeddedWidgets registry
 // [refork] embed via EmbeddedWidgets
 // [refork] embed via EmbeddedWidgets
@@ -166,12 +167,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     // build; there is no visible control to hide, since the sheet is only
     // ever opened by the listener in build().
     if (languageScreen == null) return;
-    AppHelpers.showCustomModalBottomSheet(
-      isDismissible: false,
-      isDrag: false,
-      context: context,
-      modal: languageScreen,
-    );
+    showAppSheet(context, (_) => languageScreen, scroll: false, dismissible: false);
   }
 
   void _showIntroPage() {
@@ -230,19 +226,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   void _openLoginSheet({String? initialLogin}) {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: LoginScreen(initialLogin: initialLogin),
-      paddingTop: _sheetTopGap(context),
-    );
+    showAppSheet(context, (_) => LoginScreen(initialLogin: initialLogin), scroll: false);
   }
 
   void _openRegisterSheet() {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: RegisterPage(isOnlyEmail: true),
-      paddingTop: _sheetTopGap(context),
-    );
+    showAppSheet(context, (_) => RegisterPage(isOnlyEmail: true), scroll: false);
   }
 
   @override
@@ -607,14 +595,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               child: CustomButton(
                                 title: AppHelpers.getTranslation(TrKeys.login),
                                 onPressed: () {
-                                  AppHelpers.showCustomModalBottomSheet(
-                                    context: context,
-                                    modal: const LoginScreen(),
-                                    // Never taller than 70% of the screen:
-                                    // the half-size headline above it ends
-                                    // near 26%. The form scrolls inside.
-                                    paddingTop: _sheetTopGap(context),
-                                  );
+                                  showAppSheet(context, (_) => const LoginScreen(), scroll: false);
                                 },
                               ),
                             ),
@@ -623,14 +604,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             CustomButton(
                               title: AppHelpers.getTranslation(TrKeys.register),
                               onPressed: () {
-                                AppHelpers.showCustomModalBottomSheet(
-                                  context: context,
-                                  modal: RegisterPage(isOnlyEmail: true),
-                                  // Was the status-bar inset (a full-height
-                                  // sheet over the headline). Capped like
-                                  // login; the form scrolls inside.
-                                  paddingTop: _sheetTopGap(context),
-                                );
+                                showAppSheet(context, (_) => RegisterPage(isOnlyEmail: true), scroll: false);
                               },
                               background: AppStyle.transparent,
                               textColor: AppStyle.white,

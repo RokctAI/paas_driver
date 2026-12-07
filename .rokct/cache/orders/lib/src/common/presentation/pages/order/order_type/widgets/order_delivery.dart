@@ -35,6 +35,7 @@ import 'package:base_sdk/src/presentation/theme/theme.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/time_delivery.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_type/widgets/order_container.dart';
 import 'package:base_sdk/src/presentation/components/sellect_address_screen.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class OrderDelivery extends StatefulWidget {
   final ValueChanged<bool> onChange;
@@ -109,16 +110,12 @@ class _OrderDeliveryState extends State<OrderDelivery> {
                 10.verticalSpace,
                 OrderContainer(
                   onTap: () async {
-                    AppHelpers.showCustomModalBottomSheet(
-                      context: context,
-                      modal: SelectAddressScreen(
+                    showAppSheet(context, (_) => SelectAddressScreen(
                         addAddress: () async {
                           await AppRoutes.I.pushViewMapRoute(context, shopId: widget.shopId);
                           widget.getLocation();
                         },
-                      ),
-                      themedSurface: true,
-                    );
+                      ), scroll: false);
                   },
                   icon: Padding(
                     padding: EdgeInsets.only(left: 4.w),
@@ -138,14 +135,7 @@ class _OrderDeliveryState extends State<OrderDelivery> {
                 10.verticalSpace,
                 OrderContainer(
                   onTap: () {
-                    AppHelpers.showCustomModalBottomSheet(
-                      paddingTop: MediaQuery.paddingOf(context).top + 150.h,
-                      context: context,
-                      modal: const TimeDelivery(),
-                      themedSurface: true,
-                      isDrag: true,
-                      radius: 12,
-                    );
+                    showAppSheet(context, (_) => const TimeDelivery(), scroll: false);
                   },
                   icon: Icon(Remix.calendar_check_line, size: 24.r),
                   title: AppHelpers.getTranslation(TrKeys.timeDelivery),
@@ -189,11 +179,7 @@ class _OrderDeliveryState extends State<OrderDelivery> {
                   textController: userPhoneNumber,
                   readOnly: true,
                   onTap: () {
-                    AppHelpers.showCustomModalBottomSheet(
-                      context: context,
-                      modal: EmbeddedWidgets.I.phoneVerify(),
-                      paddingTop: MediaQuery.paddingOf(context).top,
-                    );
+                    showAppSheet(context, (_) => EmbeddedWidgets.I.phoneVerify(), scroll: false);
                   },
                 ),
                 12.verticalSpace,

@@ -43,6 +43,7 @@ import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
 import 'package:orders_sdk/src/manager/presentation/loads/load_detail.dart';
 import 'package:orders_sdk/src/manager/presentation/loads/loads_list.dart';
 import 'package:orders_sdk/src/manager/presentation/loads/loads_plane_flow.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 @RoutePage(name: 'ManagerLoadsRoute')
 class LoadsPage extends StatelessWidget {
@@ -69,13 +70,7 @@ Future<LoadData?> _pushIssueLoad(BuildContext context) async {
 }
 
 void _openLoadSheet(BuildContext context, LoadData load) {
-  AppHelpers.showCustomModalBottomSheet(
-    paddingTop: MediaQuery.paddingOf(context).top + 60,
-    context: context,
-    radius: 12,
-    modal: LoadDetail(load: load),
-    themedSurface: true,
-  );
+  showAppSheet(context, (_) => LoadDetail(load: load), scroll: false);
 }
 
 /// One plane: the list is the whole screen, the tap opens the sheet, and

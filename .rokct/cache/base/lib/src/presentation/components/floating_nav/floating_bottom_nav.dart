@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -202,10 +203,6 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
                     )
                   : const SizedBox.shrink(),
             ),
-            // The notice strip (FloatingNavTabsMode.notice) sits directly
-            // on top of the pill, tucked under its top edge.
-            if (mode is FloatingNavTabsMode && mode.notice != null)
-              FloatingNavNoticeStrip(notice: mode.notice!),
             // The bar is anchored at the bottom, so growing moves only its
             // TOP edge upward — long enough and eased enough to read as the
             // bar rising, not as a panel blinking into place.
@@ -231,14 +228,11 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
   Widget _tabsPill(FloatingNavTabsMode mode) {
     final isScrolling = ref.watch(floatingProvider).isScrolling;
     final companion = mode.companion;
-    final pill = _Housing(
-      radius: 100.r,
-      // With a companion the pill and the button beside it scale down
-      // together, so the Row below does the fitting instead.
-      fitted: companion == null,
-      height: 60.r,
-      padding: EdgeInsets.symmetric(horizontal: 10.r),
-      child: Row(
+    // A notice sits INSIDE the pill, on one line above the tabs (Ray,
+    // 2026-12-06). The pill grows UP only: it keeps the tabs' own width,
+    // because the notice reports no intrinsic width of its own.
+    final notice = mode.notice;
+    final tabsRow = Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
@@ -282,7 +276,31 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
           for (final action in mode.trailing)
             _NavActionButton(action: action, compact: true),
         ],
-      ),
+      );
+    final pill = _Housing(
+      radius: notice == null ? 100.r : 30.r,
+      // With a companion the pill and the button beside it scale down
+      // together, so the Row below does the fitting instead.
+      fitted: companion == null && notice == null,
+      height: notice == null ? 60.r : null,
+      padding: notice == null
+          ? EdgeInsets.symmetric(horizontal: 10.r)
+          : EdgeInsets.fromLTRB(10.r, 10.r, 10.r, 0),
+      child: notice == null
+          ? tabsRow
+          : IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _NoIntrinsicWidth(
+                    floor: 220.r,
+                    child: FloatingNavNoticeStrip(notice: notice),
+                  ),
+                  SizedBox(height: 60.r, child: tabsRow),
+                ],
+              ),
+            ),
     );
     if (companion == null) return pill;
     return Row(
@@ -474,7 +492,7 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
     // Nothing to type and nothing risen: the bar stays the round pill of
     // round buttons. This is the shape a call bar wants, so telephony gets
     // it by passing no input.
-    if (mode.input == null && mode.panel == null) {
+    if (mode.input == null && mode.panel == null && mode.notice == null) {
       return _Housing(
         radius: 100.r,
         fitted: true,
@@ -500,6 +518,7 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
     return _ComposerBlock(
       input: mode.input,
       panel: mode.panel,
+      notice: mode.notice,
       leading: reactionsButton,
       leadingActions: mode.leadingActions,
       target: mode.target,
@@ -749,6 +768,7 @@ class _Housing extends StatelessWidget {
 class _ComposerBlock extends StatefulWidget {
   final FloatingNavInput? input;
   final Widget? panel;
+  final FloatingNavNotice? notice;
   final Widget? leading;
   final List<FloatingNavAction> leadingActions;
   final FloatingNavTarget? target;
@@ -760,6 +780,7 @@ class _ComposerBlock extends StatefulWidget {
     this.target,
     this.input,
     this.panel,
+    this.notice,
     this.leading,
   });
 
@@ -879,6 +900,13 @@ class _ComposerBlockState extends State<_ComposerBlock> {
               // composer and controls stay exactly where they were, so the
               // surface reads as one object that grew, faded back hard
               // because the risen content owns the moment.
+              // The notice (FloatingNavControlsMode.notice): one line at
+              // the top of the chat box, inside it (Ray, 2026-12-06).
+              if (widget.notice != null)
+                Padding(
+                  padding: EdgeInsets.only(bottom: 10.r),
+                  child: FloatingNavNoticeStrip(notice: widget.notice!),
+                ),
               IgnorePointer(
                 ignoring: panel != null,
                 child: Opacity(
@@ -1343,9 +1371,14 @@ class _CompanionButton extends StatelessWidget {
   }
 }
 
-/// The strip [FloatingNavTabsMode.notice] draws on top of the pill: one
-/// frosted rounded bar, narrower than the screen, with the message, an
-/// optional action button and an optional close cross.
+/// A notice inside the floating nav: in the tab pill above the tabs
+/// ([FloatingNavTabsMode.notice]) or at the top of the chat box
+/// ([FloatingNavControlsMode.notice]).
+///
+/// RULE (Ray, 2026-12-06): a warning takes ONE line. A short message with
+/// the number in it ("Storage 86% full", "Subscription due"), then the
+/// action and the cross on the same row. A longer message ends in an
+/// ellipsis; it never wraps.
 class FloatingNavNoticeStrip extends StatelessWidget {
   final FloatingNavNotice notice;
 
@@ -1356,85 +1389,106 @@ class FloatingNavNoticeStrip extends StatelessWidget {
     final tint = notice.warning
         ? const Color(0xFFB45309) // amber 700: white ink at 5:1
         : AppStyle.bottomNavigationBarColor;
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: BlurWrap(
-                radius: BorderRadius.circular(16.r),
-                // The nav floats over the page outside any Scaffold, so
-                // the strip brings its own Material: without it the
-                // IconButton and TextButton throw "No Material widget
-                // found" and the app paints the red error screen.
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Container(
-                    key: const ValueKey('floating_nav.notice'),
-                    padding: EdgeInsetsDirectional.only(
-                      start: 14.r,
-                      end: notice.onDismiss == null ? 14.r : 4.r,
-                      top: 6.r,
-                      bottom: 6.r,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tint.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(16.r),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            notice.message,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppStyle.white,
-                              fontSize: 13.sp,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        if (notice.actionLabel != null)
-                          TextButton(
-                            key: const ValueKey('floating_nav.notice.action'),
-                            onPressed: notice.onAction,
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppStyle.white,
-                              backgroundColor:
-                                  AppStyle.white.withValues(alpha: 0.18),
-                              padding: EdgeInsets.symmetric(horizontal: 12.r),
-                              minimumSize: Size(0, 30.r),
-                              shape: const StadiumBorder(),
-                            ),
-                            child: Text(
-                              notice.actionLabel!,
-                              style: TextStyle(
-                                fontSize: 13.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        if (notice.onDismiss != null)
-                          IconButton(
-                            key: const ValueKey('floating_nav.notice.dismiss'),
-                            onPressed: notice.onDismiss,
-                            icon: Icon(Remix.close_line,
-                                size: 18.r, color: AppStyle.white),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                      ],
-                    ),
-                  ),
+    // The nav floats over the page outside any Scaffold, so the notice
+    // brings its own Material: without it the buttons throw "No Material
+    // widget found".
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        key: const ValueKey('floating_nav.notice'),
+        padding: EdgeInsetsDirectional.only(
+          start: 12.r,
+          end: notice.onDismiss == null ? 6.r : 0,
+          top: 4.r,
+          bottom: 4.r,
+        ),
+        constraints: BoxConstraints(minHeight: 36.r),
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                notice.message,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppStyle.white,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-          ),
-        ],
+            if (notice.actionLabel != null)
+              TextButton(
+                key: const ValueKey('floating_nav.notice.action'),
+                onPressed: notice.onAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppStyle.white,
+                  backgroundColor: AppStyle.white.withValues(alpha: 0.18),
+                  padding: EdgeInsets.symmetric(horizontal: 10.r),
+                  minimumSize: Size(0, 28.r),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: const StadiumBorder(),
+                ),
+                child: Text(
+                  notice.actionLabel!,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            if (notice.onDismiss != null)
+              IconButton(
+                key: const ValueKey('floating_nav.notice.dismiss'),
+                onPressed: notice.onDismiss,
+                icon: Icon(Remix.close_line, size: 18.r, color: AppStyle.white),
+                visualDensity: VisualDensity.compact,
+              ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Reports only [floor] as its intrinsic width, so the tab pill's
+/// [IntrinsicWidth] sizes to the tabs and a notice inside never widens a
+/// normal pill. Only a pill narrower than [floor] (one or two tabs) widens,
+/// so the message, action and cross still fit on one line.
+class _NoIntrinsicWidth extends SingleChildRenderObjectWidget {
+  final double floor;
+
+  const _NoIntrinsicWidth({required this.floor, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderNoIntrinsicWidth(floor);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderNoIntrinsicWidth renderObject,
+  ) => renderObject.floor = floor;
+}
+
+class _RenderNoIntrinsicWidth extends RenderProxyBox {
+  _RenderNoIntrinsicWidth(this._floor);
+
+  double _floor;
+  set floor(double value) {
+    if (value == _floor) return;
+    _floor = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _floor;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => _floor;
 }

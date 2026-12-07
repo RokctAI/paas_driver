@@ -23,6 +23,7 @@ import 'package:base_sdk/src/presentation/theme/theme.dart';
 
 import 'package:base_sdk/src/models/response/all_products_response.dart';
 import 'package:merchants_sdk/src/common/presentation/pages/shop/widgets/bonus_screen.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class ShopProductItem extends StatelessWidget {
   final Product product;
@@ -160,17 +161,9 @@ class ShopProductItem extends StatelessWidget {
                           ? AnimationButtonEffect(
                               child: InkWell(
                                 onTap: () {
-                                  AppHelpers.showCustomModalBottomSheet(
-                                    paddingTop: MediaQuery.paddingOf(
-                                      context,
-                                    ).top,
-                                    context: context,
-                                    modal: BonusScreen(
+                                  showAppSheet(context, (_) => BonusScreen(
                                       bonus: product.stock?.bonus,
-                                    ),
-                                    isDrag: true,
-                                    radius: 12,
-                                  );
+                                    ), scroll: false);
                                 },
                                 child: Container(
                                   width: 22.w,

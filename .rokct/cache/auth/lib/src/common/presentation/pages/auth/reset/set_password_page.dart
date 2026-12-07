@@ -19,7 +19,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/components/app_bars/app_bar_bottom_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/outline_bordered_text_field.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
@@ -31,6 +30,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 // importing it on its own is what lets a widget test mount this page.
 import 'package:auth_sdk/src/common/application/auth/reset_password/reset_password_provider.dart';
 import 'package:base_sdk/src/presentation/components/keyboard_dismisser.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class SetPasswordPage extends ConsumerWidget {
   const SetPasswordPage({super.key});
@@ -81,11 +81,9 @@ class SetPasswordPage extends ConsumerWidget {
                   children: [
                     Column(
                       children: [
-                        AppBarBottomSheet(
-                          title: AppHelpers.getTranslation(
+                        AppSheetHead(icon: Remix.lock_password_line, title: AppHelpers.getTranslation(
                             TrKeys.resetPassword,
-                          ),
-                        ),
+                          )),
                         40.verticalSpace,
                         OutlinedBorderTextField(
                           label: AppHelpers.getTranslation(

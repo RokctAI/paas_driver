@@ -52,6 +52,7 @@ import 'package:auth_sdk/src/common/presentation/pages/auth/registration/registr
 import 'package:auth_sdk/src/common/presentation/pages/auth/confirmation/register_confirmation_page.dart';
 import 'package:auth_sdk/src/common/services/platform_support.dart';
 import 'package:auth_sdk/src/common/services/session_profile.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// TrKeys-style key for the offline sign-up hand-off (same convention as
 /// [trPhoneVerificationNotAvailableOnDesktop]): backend translations can
@@ -452,9 +453,7 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
   /// online. The sheet replaces the details form.
   void _askForEmailCode(BuildContext context) {
     Navigator.pop(context);
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: RegisterConfirmationPage(
+    showAppSheet(context, (_) => RegisterConfirmationPage(
         verificationId: '',
         isEmailSignUp: true,
         userModel: UserModel(
@@ -462,9 +461,7 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
           lastname: state.lastName,
           email: state.email,
         ),
-      ),
-      themedSurface: true,
-    );
+      ), scroll: false);
   }
 
   /// Last step of the email sign-up, after the emailed code verified:

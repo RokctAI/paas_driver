@@ -43,6 +43,7 @@ import 'package:products_sdk/src/common/presentation/pages/product/widgets/w_pro
 import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:base_sdk/src/guide/guide_definition.dart';
 import 'package:base_sdk/src/guide/guide_host.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 const GuideDefinition productAddGuide = GuideDefinition(id: 'products.add', steps: [GuideStep(id: 'products.add.cart', anchor: 'products.add', title: 'Add to cart', body: 'Tap Add to put this product in your cart.')]);
 
@@ -338,16 +339,10 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
                                       AnimationButtonEffect(
                                         child: InkWell(
                                           onTap: () {
-                                            AppHelpers
-                                                .showCustomModalBottomSheet(
-                                              context: context,
-                                              modal: EmbeddedWidgets.I.bonusScreen(
+                                            showAppSheet(context, (_) => EmbeddedWidgets.I.bonusScreen(
                                                 bonus:
                                                     state.selectedStock?.bonus,
-                                              ),
-                                              isDrag: true,
-                                              radius: 12,
-                                            );
+                                              ), scroll: false);
                                           },
                                           child: Container(
                                             width: 22.w,

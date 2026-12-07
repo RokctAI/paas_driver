@@ -24,6 +24,7 @@ import 'package:products_sdk/src/manager/application/addons/addons_provider.dart
 import 'package:products_sdk/src/manager/application/addons/edit/edit_addon_provider.dart';
 import 'package:products_sdk/src/manager/application/addons/edit/units/edit_addon_units_provider.dart';
 import 'package:base_sdk/src/presentation/components/loading/loading_list.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class AddonsBody extends StatelessWidget {
   final RefreshController addonsController;
@@ -65,12 +66,10 @@ class AddonsBody extends StatelessWidget {
                       ref
                           .read(editAddonUnitsProvider.notifier)
                           .setAddonUnit(state.addons[index].unit);
-                      AppHelpers.showCustomModalBottomSheet(
-                        paddingTop: 60,
-                        context: context,
-                        modal: EditAddonModal(addon: state.addons[index]),
-                        themedSurface: true,
-                      );
+                      showAppSheet(
+                        context,
+                        (_) => EditAddonModal(addon: state.addons[index]),
+                        scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light));
                     },
                   ),
                 ),

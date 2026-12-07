@@ -29,6 +29,7 @@ import 'package:products_sdk/src/manager/application/foods/food_categories_provi
 import 'package:products_sdk/src/manager/application/foods/foods_provider.dart';
 import 'package:${package}/presentation/components/foods/editable_food_stock_item.dart';
 import 'package:${package}/presentation/components/foods/extras_item.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class CreateFoodStocksBody extends ConsumerStatefulWidget {
   const CreateFoodStocksBody({super.key});
@@ -74,13 +75,7 @@ class _CreateFoodStocksBodyState extends ConsumerState<CreateFoodStocksBody> {
                   itemBuilder: (context, index) => ExtrasItem(
                     extras: state.groups[index],
                     onTap: () {
-                      AppHelpers.showCustomModalBottomSheet(
-                        paddingTop: MediaQuery.paddingOf(context).top + 150,
-                        context: context,
-                        radius: 12,
-                        modal: CreateFoodEditExtrasModal(groupIndex: index),
-                        themedSurface: true,
-                      );
+                      showAppSheet(context, (_) => CreateFoodEditExtrasModal(groupIndex: index), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light));
                     },
                   ),
                 ),
@@ -105,17 +100,11 @@ class _CreateFoodStocksBodyState extends ConsumerState<CreateFoodStocksBody> {
                         onQuantityChange: (value) =>
                             event.setQuantity(value: value, index: index),
                         onAddonTap: (context) =>
-                            AppHelpers.showCustomModalBottomSheet(
-                          paddingTop: MediaQuery.paddingOf(context).top + 150,
-                          context: context,
-                          radius: 12,
-                          modal: CreateFoodAddonsModal(
+                            showAppSheet(context, (_) => CreateFoodAddonsModal(
                             stock: state.stocks[index],
                             onSave: (addons) =>
                                 event.setStockAddons(addons, index),
-                          ),
-                          themedSurface: true,
-                        ),
+                          ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                         onSkuChange: (value) {
                           event.setSku(value: value, index: index);
                         },

@@ -25,7 +25,6 @@ import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/components/app_bars/app_bar_bottom_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/keyboard_dismisser.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/outline_bordered_text_field.dart';
@@ -33,6 +32,8 @@ import 'package:auth_sdk/src/common/presentation/pages/auth/confirmation/registe
 import 'package:base_sdk/src/presentation/theme/theme.dart';
 import 'package:auth_sdk/src/common/application/auth/auth.dart';
 import 'package:auth_sdk/src/common/presentation/pages/auth/reset/reset_password_copy.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:remixicon/remixicon.dart';
 
 @RoutePage()
 class ResetPasswordPage extends ConsumerWidget {
@@ -64,15 +65,11 @@ class ResetPasswordPage extends ConsumerWidget {
     ref.listen(resetPasswordProvider, (previous, next) {
       if (previous!.isSuccess != next.isSuccess && next.isSuccess) {
         Navigator.pop(context);
-        AppHelpers.showCustomModalBottomSheet(
-          context: context,
-          modal: RegisterConfirmationPage(
+        showAppSheet(context, (_) => RegisterConfirmationPage(
             verificationId: next.verifyId,
             userModel: UserModel(email: state.email),
             isResetPassword: true,
-          ),
-          themedSurface: true,
-        );
+          ), scroll: false);
       }
     });
     return Directionality(
@@ -99,11 +96,9 @@ class ResetPasswordPage extends ConsumerWidget {
                   children: [
                     Column(
                       children: [
-                        AppBarBottomSheet(
-                          title: AppHelpers.getTranslation(
+                        AppSheetHead(icon: Remix.lock_password_line, title: AppHelpers.getTranslation(
                             TrKeys.resetPassword,
-                          ),
-                        ),
+                          )),
                         // Copy that matches the field below (phone / email
                         // / either) and what the backend sends for it.
                         Text(

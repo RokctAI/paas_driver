@@ -43,6 +43,7 @@ import 'package:products_sdk/src/manager/presentation/catalog/catalog_plane_flow
 import 'package:products_sdk/src/manager/presentation/catalog/product_detail_pane.dart';
 import 'package:products_sdk/src/manager/presentation/catalog/quick_stock_view.dart';
 import 'package:products_sdk/src/manager/presentation/catalog/stock_grammar.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The foods tab of the manager home shell (merchants_sdk's main_page.dart
 /// hosts it — this install path is that shell's import contract), rebuilt as
@@ -351,11 +352,10 @@ class _FoodsPageState extends ConsumerState<FoodsPage>
   /// (sheets overlay, never take planes — and the sheet fork keeps the
   /// sheet as the PHONE behaviour).
   void _openQuickStockSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppStyle.transparent,
-      builder: (sheetContext) => SizedBox(
+    showAppSheet(
+      context,
+      scroll: false,
+      (sheetContext) => SizedBox(
         height: MediaQuery.sizeOf(sheetContext).height * 0.85,
         child: QuickStockView(
           products: ref.read(foodsProvider).foods,
@@ -386,11 +386,6 @@ class _FoodsPageState extends ConsumerState<FoodsPage>
     } else {
       modal = const CreateExtrasGroupModal();
     }
-    AppHelpers.showCustomModalBottomSheet(
-      paddingTop: MediaQuery.paddingOf(context).top + 64,
-      context: context,
-      modal: modal,
-      themedSurface: true,
-    );
+    showAppSheet(context, (_) => modal, scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light));
   }
 }

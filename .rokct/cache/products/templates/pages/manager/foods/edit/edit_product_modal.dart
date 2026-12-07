@@ -21,8 +21,6 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/common/infrastructure/models/data/seller_product_data.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 
 class EditProductModal extends StatefulWidget {
   final SellerProductData product;
@@ -53,10 +51,8 @@ class _EditProductModalState extends State<EditProductModal>
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Column(
+    return Column(
         children: [
-          const ModalDrag(),
           Container(
             padding: REdgeInsets.all(6),
             height: 48.h,
@@ -100,7 +96,6 @@ class _EditProductModalState extends State<EditProductModal>
             ),
           ),
         ],
-      ),
-    );
+      );
   }
 }

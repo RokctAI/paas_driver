@@ -31,6 +31,7 @@ import 'package:base_sdk/src/presentation/components/text_fields/search_text_fie
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:orders_sdk/src/manager/application/order/shipping/user/order_user_provider.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 
 // planes: single one picker step of the new-order flow; its lists use 2-3 columns on tablets
@@ -162,11 +163,7 @@ class _SelectUserPageState extends ConsumerState<SelectUserPage> {
               Expanded(
                 child: CustomButton(
                   title: AppHelpers.getTranslation(TrKeys.addUser),
-                  onPressed: () => AppHelpers.showCustomModalBottomSheet(
-                    context: context,
-                    modal: const CreateUserModal(),
-                    themedSurface: true,
-                  ),
+                  onPressed: () => showAppSheet(context, (_) => const CreateUserModal(), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                 ),
               ),
             ],

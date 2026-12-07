@@ -25,8 +25,6 @@ import 'package:products_sdk/src/common/infrastructure/models/data/seller_extras
 import 'package:products_sdk/src/manager/application/extras/extras_provider.dart';
 import 'package:products_sdk/src/manager/application/extras/update/update_extras_group_provider.dart';
 import 'package:products_sdk/src/manager/utils/seller_form_helpers.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 
 class UpdateExtrasGroupModal extends ConsumerStatefulWidget {
@@ -55,52 +53,49 @@ class _UpdateExtrasGroupModalState
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
-        padding: REdgeInsets.symmetric(horizontal: 16),
-        child: Consumer(
-          builder: (context, ref, child) {
-            final state = ref.watch(updateExtrasGroupProvider);
-            final event = ref.read(updateExtrasGroupProvider.notifier);
-            return Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const ModalDrag(),
-                  TitleAndIcon(title: AppHelpers.getTranslation(TrKeys.edit)),
-                  24.verticalSpace,
-                  UnderlinedTextField(
-                    label: AppHelpers.getTranslation(TrKeys.title),
-                    inputType: TextInputType.text,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.done,
-                    onChanged: event.setTitle,
-                    validator: SellerFormValidators.emptyCheck,
-                    initialText: widget.group.translation?.title,
-                  ),
-                  36.verticalSpace,
-                  CustomButton(
-                    title: AppHelpers.getTranslation(TrKeys.save),
-                    isLoading: state.isLoading,
-                    onPressed: () {
-                      if (_formKey.currentState?.validate() ?? false) {
-                        event.updateExtrasGroup(
-                          groupId: widget.group.id,
-                          success: () {
-                            ref.read(extrasProvider.notifier).fetchGroups();
-                            context.router.popUntilRoot();
-                          },
-                        );
-                      }
-                    },
-                  ),
-                  20.verticalSpace,
-                ],
-              ),
-            );
-          },
-        ),
+    return Padding(
+      padding: REdgeInsets.symmetric(horizontal: 16),
+      child: Consumer(
+        builder: (context, ref, child) {
+          final state = ref.watch(updateExtrasGroupProvider);
+          final event = ref.read(updateExtrasGroupProvider.notifier);
+          return Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TitleAndIcon(title: AppHelpers.getTranslation(TrKeys.edit)),
+                24.verticalSpace,
+                UnderlinedTextField(
+                  label: AppHelpers.getTranslation(TrKeys.title),
+                  inputType: TextInputType.text,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.done,
+                  onChanged: event.setTitle,
+                  validator: SellerFormValidators.emptyCheck,
+                  initialText: widget.group.translation?.title,
+                ),
+                36.verticalSpace,
+                CustomButton(
+                  title: AppHelpers.getTranslation(TrKeys.save),
+                  isLoading: state.isLoading,
+                  onPressed: () {
+                    if (_formKey.currentState?.validate() ?? false) {
+                      event.updateExtrasGroup(
+                        groupId: widget.group.id,
+                        success: () {
+                          ref.read(extrasProvider.notifier).fetchGroups();
+                          context.router.popUntilRoot();
+                        },
+                      );
+                    }
+                  },
+                ),
+                20.verticalSpace,
+              ],
+            ),
+          );
+        },
       ),
     );
   }

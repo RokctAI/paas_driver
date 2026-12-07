@@ -16,12 +16,12 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:base_sdk/src/services/time_service.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/theme/theme.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class CustomTimePicker {
   static void getTimePicker(
@@ -85,55 +85,42 @@ class CustomTimePicker {
     bool showSaveButton = false,
     Function? saveButtonOnTap,
   }) {
-    showCupertinoModalPopup(
-      context: context,
-      builder: (_) => Container(
-        color: AppStyle.cardFor(Theme.of(context).brightness),
-        child: Material(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Visibility(
-                visible: showSaveButton,
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                    saveButtonOnTap!();
-                  },
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    margin: EdgeInsets.only(top: 20.h, right: 20.w),
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Text(
-                        AppHelpers.getTranslation(TrKeys.save),
-                        style: AppStyle.interSemi(
-                          size: 16,
-                          color: AppStyle.inkFor(Theme.of(context).brightness),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: 290.h,
-                child: CupertinoDatePicker(
-                  mode: CupertinoDatePickerMode.time,
-                  minuteInterval: 1,
-                  use24hFormat: AppConstants.use24Format,
-                  onDateTimeChanged: (value) {
-                    final String selectedDate = _dateToAmPm(
-                      hour: value.hour,
-                      minute: value.minute,
-                    );
-                    onTimeChanged(selectedDate);
-                  },
-                ),
-              ),
-            ],
+    showAppSheet(
+      context,
+      (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSheetHead(
+            icon: RemixIcons.time_line,
+            title: AppHelpers.getTranslation(TrKeys.selectTime),
           ),
-        ),
+          SizedBox(
+            height: 216,
+            child: CupertinoDatePicker(
+              mode: CupertinoDatePickerMode.time,
+              minuteInterval: 1,
+              use24hFormat: AppConstants.use24Format,
+              onDateTimeChanged: (value) {
+                final String selectedDate = _dateToAmPm(
+                  hour: value.hour,
+                  minute: value.minute,
+                );
+                onTimeChanged(selectedDate);
+              },
+            ),
+          ),
+          if (showSaveButton) ...[
+            const SizedBox(height: 16),
+            AppSheetButton(
+              AppHelpers.getTranslation(TrKeys.save),
+              onTap: () {
+                Navigator.pop(ctx);
+                saveButtonOnTap!();
+              },
+            ),
+          ],
+        ],
       ),
     );
   }

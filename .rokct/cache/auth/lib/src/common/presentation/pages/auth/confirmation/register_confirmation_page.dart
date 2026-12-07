@@ -24,7 +24,6 @@ import 'package:base_sdk/src/models/models.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/components/app_bars/app_bar_bottom_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/keyboard_dismisser.dart';
 import 'package:auth_sdk/src/common/presentation/pages/auth/reset/set_password_page.dart';
@@ -32,6 +31,8 @@ import 'package:sms_autofill/sms_autofill.dart';
 import 'package:base_sdk/src/presentation/theme/theme.dart';
 import 'package:auth_sdk/src/common/application/auth/auth.dart';
 import 'package:auth_sdk/src/common/presentation/pages/auth/register/register_page.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:remixicon/remixicon.dart';
 
 @RoutePage()
 class RegisterConfirmationPage extends ConsumerStatefulWidget {
@@ -126,18 +127,12 @@ class _RegisterConfirmationPageState
           return;
         }
         Navigator.pop(context);
-        AppHelpers.showCustomModalBottomSheet(
-          context: context,
-          modal: RegisterPage(isOnlyEmail: false),
-        );
+        showAppSheet(context, (_) => RegisterPage(isOnlyEmail: false), scroll: false);
       }
       if (previous.isResetPasswordSuccess != next.isResetPasswordSuccess &&
           next.isResetPasswordSuccess) {
         Navigator.pop(context);
-        AppHelpers.showCustomModalBottomSheet(
-          context: context,
-          modal: const SetPasswordPage(),
-        );
+        showAppSheet(context, (_) => const SetPasswordPage(), scroll: false);
       }
     });
     return Directionality(
@@ -163,9 +158,7 @@ class _RegisterConfirmationPageState
                     children: [
                       Column(
                         children: [
-                          AppBarBottomSheet(
-                            title: AppHelpers.getTranslation(TrKeys.enterOtp),
-                          ),
+                          AppSheetHead(icon: Remix.shield_check_line, title: AppHelpers.getTranslation(TrKeys.enterOtp)),
                           Text(
                             AppHelpers.getTranslation(TrKeys.sendOtp),
                             style: AppStyle.interRegular(

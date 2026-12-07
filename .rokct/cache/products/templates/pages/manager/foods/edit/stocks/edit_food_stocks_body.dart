@@ -30,6 +30,7 @@ import 'package:products_sdk/src/manager/application/foods/food_categories_provi
 import 'package:products_sdk/src/manager/application/foods/foods_provider.dart';
 import 'package:${package}/presentation/components/foods/editable_food_stock_item.dart';
 import 'package:${package}/presentation/components/foods/extras_item.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The STOCKS section of the approved edit form (frame 35b's right pane /
 /// 35d's second tab): the shipped stocks tab — extras-group chips (each
@@ -95,14 +96,7 @@ class _EditFoodStocksBodyState extends ConsumerState<EditFoodStocksBody> {
                           extras: state.groups[index],
                           onTap: () {
                             event.toggleCheckedGroup(index);
-                            AppHelpers.showCustomModalBottomSheet(
-                              paddingTop:
-                                  MediaQuery.paddingOf(context).top + 150,
-                              context: context,
-                              radius: 12,
-                              modal: EditGroupExtrasModal(groupIndex: index),
-                              themedSurface: true,
-                            );
+                            showAppSheet(context, (_) => EditGroupExtrasModal(groupIndex: index), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light));
                           },
                         ),
                       ),
@@ -142,17 +136,11 @@ class _EditFoodStocksBodyState extends ConsumerState<EditFoodStocksBody> {
                         onQuantityChange: (value) =>
                             event.setQuantity(value: value, index: index),
                         onAddonTap: (context) =>
-                            AppHelpers.showCustomModalBottomSheet(
-                          paddingTop: MediaQuery.paddingOf(context).top + 150,
-                          context: context,
-                          radius: 12,
-                          modal: EditFoodAddonsModal(
+                            showAppSheet(context, (_) => EditFoodAddonsModal(
                             stock: state.stocks[index],
                             onSave: (addons) =>
                                 event.setStockAddons(addons, index),
-                          ),
-                          themedSurface: true,
-                        ),
+                          ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                         onSkuChange: (value) =>
                             event.setSku(value: value, index: index),
                       );

@@ -32,6 +32,7 @@ import 'package:base_sdk/src/presentation/components/web_view.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/payment_method.dart';
 // [refork] removed host router import
 import 'package:base_sdk/src/presentation/theme/theme.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class RatingPage extends ConsumerStatefulWidget {
   final bool parcel;
@@ -243,9 +244,7 @@ class _RatingPageState extends ConsumerState<RatingPage> {
                     title: AppHelpers.getTranslation(TrKeys.save),
                     onPressed: () {
                       if (state.selectedIndex != -1) {
-                        AppHelpers.showCustomModalBottomSheet(
-                          context: context,
-                          modal: PaymentMethods(
+                        showAppSheet(context, (_) => PaymentMethods(
                             shopEnableCod:
                                 ref.watch(orderProvider).shopData?.enableCod ??
                                     true,
@@ -289,9 +288,7 @@ class _RatingPageState extends ConsumerState<RatingPage> {
                                     },
                                   );
                             },
-                          ),
-                          isDarkMode: Theme.of(context).brightness == Brightness.dark,
-                        );
+                          ), scroll: false);
                       } else {
                         if (widget.parcel) {
                           ref.read(parcelProvider.notifier).addReview(

@@ -25,8 +25,6 @@ import 'package:products_sdk/src/common/infrastructure/models/data/seller_extras
 import 'package:products_sdk/src/manager/application/extras/details/extras_group_details_provider.dart';
 import 'package:products_sdk/src/manager/application/extras/details/new_item/create_new_group_item_provider.dart';
 import 'package:products_sdk/src/manager/utils/seller_form_helpers.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 
 class CreateNewGroupItemModal extends StatefulWidget {
@@ -44,8 +42,7 @@ class _CreateNewGroupItemModalState extends State<CreateNewGroupItemModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
+    return Padding(
         padding: REdgeInsets.symmetric(horizontal: 16),
         child: Consumer(
           builder: (context, ref, child) {
@@ -56,7 +53,6 @@ class _CreateNewGroupItemModalState extends State<CreateNewGroupItemModal> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const ModalDrag(),
                   TitleAndIcon(
                       title: AppHelpers.getTranslation(TrKeys.addNewExtras)),
                   24.verticalSpace,
@@ -92,7 +88,6 @@ class _CreateNewGroupItemModalState extends State<CreateNewGroupItemModal> {
             );
           },
         ),
-      ),
-    );
+      );
   }
 }

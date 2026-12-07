@@ -25,7 +25,6 @@ import 'package:base_sdk/src/models/data/user.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/components/app_bars/app_bar_bottom_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/buttons/social_button.dart';
 import 'package:base_sdk/src/presentation/components/keyboard_dismisser.dart';
@@ -37,6 +36,7 @@ import 'package:auth_sdk/src/common/application/auth/auth.dart';
 import 'package:auth_sdk/src/common/presentation/pages/auth/confirmation/register_confirmation_page.dart';
 import 'package:auth_sdk/src/common/services/platform_support.dart';
 import 'package:auth_sdk/src/common/services/registration_config.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// TrKeys-style keys for the register form's terms line and the
 /// composition-gated date-of-birth field (same convention as
@@ -194,9 +194,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 children: [
                   Column(
                     children: [
-                      AppBarBottomSheet(
-                        title: AppHelpers.getTranslation(TrKeys.register),
-                      ),
+                      AppSheetHead(icon: Remix.user_add_line, title: AppHelpers.getTranslation(TrKeys.register)),
 
                       // Add segmented control for iOS
                       if (isIOS && widget.isOnlyEmail)
@@ -495,10 +493,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             // be asked for once the account exists.
                             event.sendCode(context, () {
                               Navigator.pop(context);
-                              AppHelpers.showCustomModalBottomSheet(
-                                context: context,
-                                modal: RegisterPage(isOnlyEmail: false),
-                              );
+                              showAppSheet(context, (_) => RegisterPage(isOnlyEmail: false), scroll: false);
                             });
                           } else {
                             if (currentSignUpType == SignUpType.phone) {
@@ -509,9 +504,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                             }
                             event.sendCodeToNumber(context, (s) {
                               Navigator.pop(context);
-                              AppHelpers.showCustomModalBottomSheet(
-                                context: context,
-                                modal: RegisterConfirmationPage(
+                              showAppSheet(context, (_) => RegisterConfirmationPage(
                                   verificationId: s,
                                   userModel: UserModel(
                                     firstname: state.firstName,
@@ -521,9 +514,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                     password: state.password,
                                     confirmPassword: state.confirmPassword,
                                   ),
-                                ),
-                                themedSurface: true,
-                              );
+                                ), scroll: false);
                             }, onOffline: () {
                               // Offline: skip the OTP step and go straight
                               // to the details form, exactly like the email
@@ -532,10 +523,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               // finishes locally and syncs (then phone-OTP
                               // verifies via PendingOtpGate) once online.
                               Navigator.pop(context);
-                              AppHelpers.showCustomModalBottomSheet(
-                                context: context,
-                                modal: RegisterPage(isOnlyEmail: false),
-                              );
+                              showAppSheet(context, (_) => RegisterPage(isOnlyEmail: false), scroll: false);
                             });
                           }
                         } else {

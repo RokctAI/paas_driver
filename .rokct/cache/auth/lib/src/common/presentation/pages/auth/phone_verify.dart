@@ -22,7 +22,6 @@ import 'package:base_sdk/src/models/data/user.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
-import 'package:base_sdk/src/presentation/components/app_bars/app_bar_bottom_sheet.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/keyboard_dismisser.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/outline_bordered_text_field.dart';
@@ -30,6 +29,8 @@ import 'package:auth_sdk/src/common/presentation/pages/auth/confirmation/registe
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:auth_sdk/src/common/application/auth/auth.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:remixicon/remixicon.dart';
 
 class PhoneVerify extends ConsumerWidget {
   const PhoneVerify({super.key});
@@ -78,9 +79,7 @@ class PhoneVerify extends ConsumerWidget {
                 children: [
                   Column(
                     children: [
-                      AppBarBottomSheet(
-                        title: AppHelpers.getTranslation(TrKeys.phoneNumber),
-                      ),
+                      AppSheetHead(icon: Remix.phone_line, title: AppHelpers.getTranslation(TrKeys.phoneNumber)),
                       if (AppConstants.signUpType == SignUpType.phone)
                         Directionality(
                           textDirection:
@@ -187,9 +186,7 @@ class PhoneVerify extends ConsumerWidget {
                         if (state.email.trim().isNotEmpty) {
                           event.sendCodeToNumber(context, (s) {
                             Navigator.pop(context);
-                            AppHelpers.showCustomModalBottomSheet(
-                              context: context,
-                              modal: RegisterConfirmationPage(
+                            showAppSheet(context, (_) => RegisterConfirmationPage(
                                 verificationId: s,
                                 editPhone: true,
                                 userModel: UserModel(
@@ -200,9 +197,7 @@ class PhoneVerify extends ConsumerWidget {
                                   password: state.password,
                                   confirmPassword: state.confirmPassword,
                                 ),
-                              ),
-                              themedSurface: true,
-                            );
+                              ), scroll: false);
                           });
                         }
                       },

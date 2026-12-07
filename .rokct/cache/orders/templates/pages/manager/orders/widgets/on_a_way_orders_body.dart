@@ -23,6 +23,7 @@ import 'package:base_sdk/src/presentation/components/loading/loading_list.dart';
 import 'package:${package}/presentation/components/orders/order_item.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/application/orders/on_a_way/on_a_way_orders_provider.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class OnAWayOrdersBody extends StatefulWidget {
   final ScrollController? scrollController;
@@ -81,16 +82,10 @@ class _OnAWayOrdersBodyState extends State<OnAWayOrdersBody> {
                       itemBuilder: (context, index) {
                         return OrderItem(
                           order: state.orders[index],
-                          onTap: () => AppHelpers.showCustomModalBottomSheet(
-                            paddingTop: MediaQuery.paddingOf(context).top + 60,
-                            context: context,
-                            radius: 12,
-                            modal: OrderDetailsModal(
+                          onTap: () => showAppSheet(context, (_) => OrderDetailsModal(
                               order: state.orders[index],
                               onAWayOrdersController: _refreshController,
-                            ),
-                            themedSurface: true,
-                          ),
+                            ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                         );
                       },
                     )

@@ -214,9 +214,12 @@ class _OrderHistoryPaneState extends ConsumerState<OrderHistoryPane> {
   Widget build(BuildContext context) {
     final state = ref.watch(orderProvider);
     final Widget list = state.isHistoryLoading
-        ? const Padding(
-            padding: EdgeInsets.only(top: 32),
-            child: Loading(),
+        // History cards as they will look (Ray, 2026-11-29).
+        ? ListView.builder(
+            padding: const EdgeInsets.only(top: 16),
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 3,
+            itemBuilder: (_, int i) => OrdersItemSkeleton(index: i),
           )
         : SmartRefresher(
             enablePullDown: true,

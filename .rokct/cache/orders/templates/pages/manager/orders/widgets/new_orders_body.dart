@@ -24,6 +24,7 @@ import 'package:${package}/presentation/components/orders/order_item.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/application/orders/appbar/home_appbar_provider.dart';
 import 'package:orders_sdk/src/manager/application/orders/new/new_orders_provider.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class NewOrdersBody extends StatelessWidget {
   final ScrollController? scrollController;
@@ -64,16 +65,10 @@ class NewOrdersBody extends StatelessWidget {
                       physics: const BouncingScrollPhysics(),
                       itemBuilder: (context, index) => OrderItem(
                         order: state.orders[index],
-                        onTap: () => AppHelpers.showCustomModalBottomSheet(
-                          paddingTop: MediaQuery.paddingOf(context).top + 60,
-                          context: context,
-                          radius: 12,
-                          modal: OrderDetailsModal(
+                        onTap: () => showAppSheet(context, (_) => OrderDetailsModal(
                             order: state.orders[index],
                             newOrdersController: state.refreshController,
-                          ),
-                          themedSurface: true,
-                        ),
+                          ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                       ),
                     )
                   : const NoOrders(),

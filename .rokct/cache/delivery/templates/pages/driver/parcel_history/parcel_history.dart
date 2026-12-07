@@ -97,9 +97,12 @@ class _ParcelHistoryPageState extends ConsumerState<ParcelHistoryPage> {
                 ),
               ),
               state.isHistoryLoading
-                  ? const Padding(
-                      padding: EdgeInsets.only(top: 32),
-                      child: Loading(),
+                  // Parcel cards as they will look (Ray, 2026-11-29).
+                  ? ListView.builder(
+                      padding: const EdgeInsets.only(top: 16),
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 3,
+                      itemBuilder: (_, int i) => ParcelItemSkeleton(index: i),
                     )
                   : Expanded(
                       child: SmartRefresher(

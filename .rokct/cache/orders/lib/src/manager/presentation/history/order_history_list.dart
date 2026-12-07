@@ -232,12 +232,13 @@ class OrderHistoryListState extends ConsumerState<OrderHistoryList> {
         const SizedBox(height: 8),
         Expanded(
           child: activeState.loading && activeState.orders.isEmpty
-              ? const Center(
-                  child: SizedBox(
-                    width: 22,
-                    height: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+              // Order cards as they will look, never a spinner (Ray,
+              // 2026-11-29).
+              ? ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 4,
+                  itemBuilder: (_, int i) => BoardCardSkeleton(index: i),
                 )
               : activeState.orders.isEmpty
               ? Center(

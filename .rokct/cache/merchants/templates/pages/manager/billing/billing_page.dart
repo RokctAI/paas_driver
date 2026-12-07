@@ -291,10 +291,7 @@ class _BillingPageState extends ConsumerState<BillingPage>
     if (!_paused) _setPaused(true);
     if (_addItemsPaneShown) return;
     final notifier = ref.read(posCartProvider.notifier);
-    AppHelpers.showCustomModalBottomSheet(
-      paddingTop: MediaQuery.paddingOf(context).top + 100,
-      context: context,
-      modal: PopScope(
+    showAppSheet(context, (_) => PopScope(
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) notifier.dismissUnknownBarcode();
         },
@@ -303,8 +300,7 @@ class _BillingPageState extends ConsumerState<BillingPage>
           onAddProduct: _addProductCallback(barcode),
           onScanAgain: _scanAgain,
         ),
-      ),
-    );
+      ), scroll: false);
   }
 
   /// "Scan again": forget the code and resume the camera.
@@ -1100,11 +1096,7 @@ class _BillingPageState extends ConsumerState<BillingPage>
 
   /// Chip 277's sheet: manual product search by name or barcode.
   void _openAddItemsSheet(BuildContext context) {
-    AppHelpers.showCustomModalBottomSheet(
-      paddingTop: MediaQuery.paddingOf(context).top + 100,
-      context: context,
-      modal: const _AddItemsSearch(),
-    );
+    showAppSheet(context, (_) => const _AddItemsSearch(), scroll: false);
   }
 
   /// "2" not "2.0", "0.75" as typed — quantities are decimal for weighed

@@ -28,6 +28,7 @@ import 'package:weather_sdk/src/common/presentation/widgets/temperature_badge.da
 import 'package:weather_sdk/src/common/presentation/widgets/weather_forecast_dialog.dart';
 import 'package:weather_sdk/src/common/presentation/widgets/weather_icon.dart';
 import 'package:weather_sdk/src/common/presentation/widgets/weather_inline_forecast.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// Adaptive weather entry widget, per Ray: "minimal if in small screen but
 /// interactive if in large screen. so no popups in small screens."
@@ -184,11 +185,11 @@ class _WeatherWidgetState extends ConsumerState<WeatherWidget> {
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
         onTap: () {
-          showDialog(
-            context: context,
-            barrierDismissible: true,
-            builder: (context) =>
-                WeatherForecastDialog(weatherState: weatherState),
+          showAppSheet(
+            context,
+            (context) => WeatherForecastDialog(weatherState: weatherState),
+            scroll: false,
+            look: AppSheetLook.fromAppStyle(Brightness.dark),
           );
         },
         child: Tooltip(

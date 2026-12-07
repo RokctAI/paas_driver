@@ -28,9 +28,8 @@ import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/manager/application/foods/create/details/category/add/add_category_provider.dart';
 import 'package:products_sdk/src/manager/application/foods/create/details/category/add_food_categories_provider.dart';
 import 'package:products_sdk/src/manager/utils/seller_form_helpers.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class AddCategoryModal extends StatefulWidget {
   const AddCategoryModal({super.key});
@@ -44,114 +43,109 @@ class _AddCategoryModalState extends State<AddCategoryModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
-        padding: REdgeInsets.symmetric(horizontal: 16),
-        child: Consumer(
-          builder: (context, ref, child) {
-            final state = ref.watch(addCategoryProvider);
-            final event = ref.read(addCategoryProvider.notifier);
-            return Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const ModalDrag(),
-                  TitleAndIcon(
-                    title: AppHelpers.getTranslation(TrKeys.addNewCategory),
-                  ),
-                  24.verticalSpace,
-                  Consumer(
-                    builder: (context, ref, child) {
-                      return UnderlinedTextField(
-                        textController: ref
-                            .watch(addFoodCategoriesProvider)
-                            .categorySubController,
-                        label:
-                            '${AppHelpers.getTranslation(TrKeys.subShopCategory)}*',
-                        suffixIcon: Icon(
-                          Remix.arrow_down_s_line,
-                          color: AppStyle.blackColor,
-                          size: 18.r,
-                        ),
-                        readOnly: true,
-                        validator: SellerFormValidators.emptyCheck,
-                        onTap: () => AppHelpers.showCustomModalBottomSheet(
-                          paddingTop: MediaQuery.paddingOf(context).top + 100.h,
-                          context: context,
-                          modal: const FoodCategoriesModal(isSubCategory: true),
-                          themedSurface: true,
-                        ),
-                      );
-                    },
-                  ),
-                  24.verticalSpace,
-                  UnderlinedTextField(
-                    label: AppHelpers.getTranslation(TrKeys.categoryName),
-                    inputType: TextInputType.text,
-                    textCapitalization: TextCapitalization.sentences,
-                    textInputAction: TextInputAction.next,
-                    onChanged: event.setTitle,
-                    validator: SellerFormValidators.emptyCheck,
-                  ),
-                  24.verticalSpace,
-                  UnderlinedTextField(
-                    label: AppHelpers.getTranslation(TrKeys.input),
-                    inputType: TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                    onChanged: event.setInput,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  ),
-                  36.verticalSpace,
-                  CustomButton(
-                    title: AppHelpers.getTranslation(TrKeys.save),
-                    isLoading: state.isLoading,
-                    onPressed: () {
-                      if (_formKey.currentState?.validate() ?? false) {
-                        event.createCategory(
-                          success: () {
-                            ref
-                                .read(addFoodCategoriesProvider.notifier)
-                                .updateCategories();
-                            Navigator.pop(context);
-                            AppHelpers.showAlertDialog(
-                              context: context,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    AppHelpers.getTranslation(
-                                      TrKeys.thanksForCategory,
-                                    ),
-                                    style: AppStyle.interNormal(),
-                                    textAlign: TextAlign.center,
+    return Padding(
+      padding: REdgeInsets.symmetric(horizontal: 16),
+      child: Consumer(
+        builder: (context, ref, child) {
+          final state = ref.watch(addCategoryProvider);
+          final event = ref.read(addCategoryProvider.notifier);
+          return Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TitleAndIcon(
+                  title: AppHelpers.getTranslation(TrKeys.addNewCategory),
+                ),
+                24.verticalSpace,
+                Consumer(
+                  builder: (context, ref, child) {
+                    return UnderlinedTextField(
+                      textController: ref
+                          .watch(addFoodCategoriesProvider)
+                          .categorySubController,
+                      label:
+                          '${AppHelpers.getTranslation(TrKeys.subShopCategory)}*',
+                      suffixIcon: Icon(
+                        Remix.arrow_down_s_line,
+                        color: AppStyle.blackColor,
+                        size: 18.r,
+                      ),
+                      readOnly: true,
+                      validator: SellerFormValidators.emptyCheck,
+                      onTap: () => showAppSheet(
+                        context,
+                        (_) => const FoodCategoriesModal(isSubCategory: true),
+                        scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
+                    );
+                  },
+                ),
+                24.verticalSpace,
+                UnderlinedTextField(
+                  label: AppHelpers.getTranslation(TrKeys.categoryName),
+                  inputType: TextInputType.text,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  onChanged: event.setTitle,
+                  validator: SellerFormValidators.emptyCheck,
+                ),
+                24.verticalSpace,
+                UnderlinedTextField(
+                  label: AppHelpers.getTranslation(TrKeys.input),
+                  inputType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                  onChanged: event.setInput,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                36.verticalSpace,
+                CustomButton(
+                  title: AppHelpers.getTranslation(TrKeys.save),
+                  isLoading: state.isLoading,
+                  onPressed: () {
+                    if (_formKey.currentState?.validate() ?? false) {
+                      event.createCategory(
+                        success: () {
+                          ref
+                              .read(addFoodCategoriesProvider.notifier)
+                              .updateCategories();
+                          Navigator.pop(context);
+                          AppHelpers.showAlertDialog(
+                            context: context,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  AppHelpers.getTranslation(
+                                    TrKeys.thanksForCategory,
                                   ),
-                                  16.verticalSpace,
-                                  if (AppHelpers.getAppPhone() != null)
-                                    CustomButton(
-                                      title: AppHelpers.getAppPhone() ?? "",
-                                      onPressed: () {
-                                        final Uri launchUri = Uri(
-                                          scheme: 'tel',
-                                          path: AppHelpers.getAppPhone(),
-                                        );
-                                        launchUrl(launchUri);
-                                      },
-                                    ),
-                                ],
-                              ),
-                            );
-                          },
-                        );
-                      }
-                    },
-                  ),
-                  20.verticalSpace,
-                ],
-              ),
-            );
-          },
-        ),
+                                  style: AppStyle.interNormal(),
+                                  textAlign: TextAlign.center,
+                                ),
+                                16.verticalSpace,
+                                if (AppHelpers.getAppPhone() != null)
+                                  CustomButton(
+                                    title: AppHelpers.getAppPhone() ?? "",
+                                    onPressed: () {
+                                      final Uri launchUri = Uri(
+                                        scheme: 'tel',
+                                        path: AppHelpers.getAppPhone(),
+                                      );
+                                      launchUrl(launchUri);
+                                    },
+                                  ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    }
+                  },
+                ),
+                20.verticalSpace,
+              ],
+            ),
+          );
+        },
       ),
     );
   }

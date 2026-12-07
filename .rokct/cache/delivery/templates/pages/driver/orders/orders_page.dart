@@ -220,7 +220,14 @@ class _OrdersPageState extends ConsumerState<OrdersPage>
                       Expanded(
                         child: TabBarView(controller: _tabController, children: [
                           state.isActiveLoading
-                              ? const Loading()
+                              // Order cards as they will look (Ray, 2026-11-29).
+                              ? ListView.builder(
+                                  padding: EdgeInsets.only(top: 30.h),
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: 3,
+                                  itemBuilder: (_, int i) =>
+                                      OrdersItemSkeleton(index: i),
+                                )
                               : SmartRefresher(
                                   enablePullDown: true,
                                   enablePullUp: true,
@@ -263,7 +270,14 @@ class _OrdersPageState extends ConsumerState<OrdersPage>
                                       : _resultEmpty(),
                                 ),
                           state.isAvailableLoading
-                              ? const Loading()
+                              // Order cards as they will look (Ray, 2026-11-29).
+                              ? ListView.builder(
+                                  padding: EdgeInsets.only(top: 30.h),
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: 3,
+                                  itemBuilder: (_, int i) =>
+                                      OrdersItemSkeleton(index: i),
+                                )
                               : SmartRefresher(
                                   enablePullDown: true,
                                   enablePullUp: true,

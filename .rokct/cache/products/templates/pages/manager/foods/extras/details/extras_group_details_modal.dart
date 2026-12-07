@@ -29,8 +29,6 @@ import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/common/infrastructure/models/data/seller_extras_group.dart';
 import 'package:products_sdk/src/manager/application/extras/details/extras_group_details_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/underlined_text_field.dart';
 import 'package:${package}/presentation/pages/main/widgets/buttons_bouncing_effect.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
@@ -59,19 +57,13 @@ class _ExtrasGroupDetailsModalState
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
+    return Padding(
         padding: REdgeInsets.symmetric(horizontal: 16),
         child: Column(
           children: [
-            const ModalDrag(),
             ButtonsBouncingEffect(
               child: GestureDetector(
-                onTap: () => AppHelpers.showCustomModalBottomSheet(
-                  context: context,
-                  modal: CreateNewGroupItemModal(group: widget.group),
-                  themedSurface: true,
-                ),
+                onTap: () => showAppSheet(context, (_) => CreateNewGroupItemModal(group: widget.group), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -97,13 +89,9 @@ class _ExtrasGroupDetailsModalState
               label: '',
               readOnly: true,
               initialText: widget.group.translation?.title,
-              onTap: () => AppHelpers.showCustomModalBottomSheet(
-                context: context,
-                modal: UpdateExtrasGroupModal(group: widget.group),
-                themedSurface: true,
-              ),
+              onTap: () => showAppSheet(context, (_) => UpdateExtrasGroupModal(group: widget.group), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
               suffixIcon:
-                  // Shop ids are shop_name docname strings, never ints.
+                  
                   widget.group.shopId ==
                       LocalStorage.getShopJson()?['id']?.toString()
                   ? GestureDetector(
@@ -143,14 +131,10 @@ class _ExtrasGroupDetailsModalState
                               GroupDetailExtrasItem(
                                 extras: state.extras[index],
                                 onEditTap: () =>
-                                    AppHelpers.showCustomModalBottomSheet(
-                                      context: context,
-                                      modal: EditExtrasItemModal(
+                                    showAppSheet(context, (_) => EditExtrasItemModal(
                                         group: widget.group,
                                         extras: state.extras[index],
-                                      ),
-                                      themedSurface: true,
-                                    ),
+                                      ), scroll: false, look: AppSheetLook.fromAppStyle(Brightness.light)),
                                 onDeleteTap: () =>
                                     showAppSheet<void>(
                                       context,
@@ -165,7 +149,6 @@ class _ExtrasGroupDetailsModalState
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 }

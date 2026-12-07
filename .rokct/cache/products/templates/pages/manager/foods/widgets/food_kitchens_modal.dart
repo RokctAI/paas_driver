@@ -22,8 +22,6 @@ import 'package:base_sdk/src/presentation/components/title_icon.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:kitchen_sdk/src/manager/application/kitchens/kitchen_picker_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:${package}/presentation/components/foods/food_kitchen_item.dart';
 
 /// One kitchen picker modal for both the create- and edit-product forms.
@@ -52,43 +50,40 @@ class _FoodKitchensModalState extends ConsumerState<FoodKitchensModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: Padding(
-        padding: REdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          children: [
-            const ModalDrag(),
-            TitleAndIcon(
-              title: AppHelpers.getTranslation(TrKeys.kitchens),
-              titleSize: 16,
+    return Padding(
+      padding: REdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        children: [
+          TitleAndIcon(
+            title: AppHelpers.getTranslation(TrKeys.kitchens),
+            titleSize: 16,
+          ),
+          24.verticalSpace,
+          Expanded(
+            child: Consumer(
+              builder: (context, ref, child) {
+                final state = ref.watch(kitchenPickerProvider);
+                final event = ref.read(kitchenPickerProvider.notifier);
+                return ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  itemCount: state.kitchens.length,
+                  itemBuilder: (context, index) => FoodKitchenItem(
+                    kitchen: state.kitchens[index],
+                    onTap: () => event.setActiveIndex(index),
+                    isSelected: state.activeIndex == index,
+                  ),
+                );
+              },
             ),
-            24.verticalSpace,
-            Expanded(
-              child: Consumer(
-                builder: (context, ref, child) {
-                  final state = ref.watch(kitchenPickerProvider);
-                  final event = ref.read(kitchenPickerProvider.notifier);
-                  return ListView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    itemCount: state.kitchens.length,
-                    itemBuilder: (context, index) => FoodKitchenItem(
-                      kitchen: state.kitchens[index],
-                      onTap: () => event.setActiveIndex(index),
-                      isSelected: state.activeIndex == index,
-                    ),
-                  );
-                },
-              ),
-            ),
-            24.verticalSpace,
-            CustomButton(
-              title: AppHelpers.getTranslation(TrKeys.close),
-              onPressed: context.maybePop,
-            ),
-            20.verticalSpace,
-          ],
-        ),
+          ),
+          24.verticalSpace,
+          CustomButton(
+            title: AppHelpers.getTranslation(TrKeys.close),
+            onPressed: context.maybePop,
+          ),
+          20.verticalSpace,
+        ],
       ),
     );
   }

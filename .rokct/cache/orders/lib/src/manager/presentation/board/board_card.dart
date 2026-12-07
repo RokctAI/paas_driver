@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:intl/intl.dart';
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
@@ -398,6 +399,76 @@ class BoardOrderCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A [BoardCard] while the column loads, block for block (Ray, 2026-11-29:
+/// shimmers show the blocks as they will be when data loads): the still
+/// card frame, and inside it the avatar, name and number lines, the
+/// divider, three info rows (date, total, payment), the type chip and the
+/// clock line, shimmering.
+class BoardCardSkeleton extends StatelessWidget {
+  /// Varies the line widths so neighbouring cards differ like real ones.
+  final int index;
+
+  const BoardCardSkeleton({super.key, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final Brightness b = Theme.of(context).brightness;
+    Widget info(double w) => Padding(
+          padding: const EdgeInsets.only(bottom: 5),
+          child: Row(children: [
+            const SkeletonBox(width: 14, height: 14, radius: 4),
+            const SizedBox(width: 7),
+            SkeletonText(width: w, fontSize: 12),
+          ]),
+        );
+    return Container(
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(b),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppStyle.subtleStrokeFor(b)),
+      ),
+      padding: const EdgeInsets.all(11),
+      margin: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+      child: Skeleton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              const SkeletonBox.circle(size: 34),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SkeletonText(width: skeletonWidth(index, 80, 40), fontSize: 12.5),
+                  const SkeletonText(width: 44, fontSize: 11.5),
+                ],
+              ),
+            ]),
+            const SizedBox(height: 8),
+            const SkeletonBox(height: 1, radius: 0),
+            const SizedBox(height: 9),
+            info(skeletonWidth(index, 56, 20)),
+            info(skeletonWidth(index + 1, 52, 24)),
+            info(36),
+            const SizedBox(height: 4),
+            // The order-type bar (Delivery / Dine in, progress, icon).
+            const SkeletonBox(height: 30, radius: 15),
+            const SizedBox(height: 8),
+            // The clock line: elapsed on the left, the time span right.
+            const Row(children: [
+              SkeletonBox.circle(size: 12),
+              SizedBox(width: 6),
+              SkeletonText(width: 22, fontSize: 12),
+              Spacer(),
+              SkeletonText(width: 96, fontSize: 11),
+            ]),
+          ],
+        ),
       ),
     );
   }

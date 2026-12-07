@@ -1126,6 +1126,10 @@ class TrKeys {
   static const String sendFeedback = 'send_feedback';
   static const String rateInStore = 'rate_us_in_the_store';
   static const String whatsNewIn = 'whats_new_in';
+  static const String newVersionAvailable = 'new_version_available';
+  static const String youHaveVersion = 'you_have_version';
+  static const String downloading = 'downloading';
+  static const String downloadFailed = 'download_failed_try_again';
   static const String onlineHelper = 'online.helper';
   static const String onlyGradeRLessonsSoFar = 'only_grade_r_lessons_so_far';
   static const String openSettings = 'open_settings';

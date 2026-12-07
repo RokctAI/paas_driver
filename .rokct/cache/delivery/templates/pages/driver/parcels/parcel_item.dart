@@ -21,6 +21,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:${package}/presentation/pages/parcel/parcel_order.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 class ParcelItem extends StatelessWidget {
@@ -109,6 +110,43 @@ class ParcelItem extends StatelessWidget {
                 ),
               ],
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A [ParcelItem] while the list loads (Ray, 2026-11-29): the still card
+/// with the id, the two address lines, then price and date, shimmering.
+class ParcelItemSkeleton extends StatelessWidget {
+  final int index;
+
+  const ParcelItemSkeleton({super.key, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.all(16.r),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(Theme.of(context).brightness),
+        borderRadius: BorderRadius.all(Radius.circular(10.r)),
+      ),
+      child: Skeleton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SkeletonText(width: 70, fontSize: 16),
+            16.verticalSpace,
+            SkeletonText(width: skeletonWidth(index, 190, 40), fontSize: 16),
+            16.verticalSpace,
+            SkeletonText(width: skeletonWidth(index + 1, 180, 40), fontSize: 16),
+            16.verticalSpace,
+            const SkeletonText(width: 56, fontSize: 16),
+            6.verticalSpace,
+            const SkeletonText(width: 80, fontSize: 12),
           ],
         ),
       ),

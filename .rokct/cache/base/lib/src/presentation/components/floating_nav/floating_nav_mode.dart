@@ -240,9 +240,9 @@ class FloatingNavTabsMode extends FloatingNavMode {
     this.notice,
   });
 
-  /// A short notice strip attached to the TOP of the pill (see
-  /// [FloatingNavNotice]). Null, the default, draws nothing, so every
-  /// existing host renders exactly as before.
+  /// A one-line notice INSIDE the pill, above the tabs (see
+  /// [FloatingNavNotice]). The pill grows up only, never sideways. Null,
+  /// the default, draws nothing, so every host renders as before.
   final FloatingNavNotice? notice;
 
   /// Whether the pill has anything after its back segment: tabs, trailing
@@ -252,10 +252,11 @@ class FloatingNavTabsMode extends FloatingNavMode {
       tabs.isNotEmpty || trailing.isNotEmpty || profile != null;
 }
 
-/// A compact notice strip that sits on top of the tab pill, like the
-/// "Approaching limit / View usage" strip above a chat composer (Ray,
-/// 2026-11-14). One line of [message], an optional [actionLabel] button
-/// and, when [onDismiss] is set, a close cross.
+/// A one-line notice inside the floating nav: in the tab pill above the
+/// tabs, or at the top of the chat box (Ray, 2026-12-06). Warnings take ONE
+/// line: a short [message] with its number ("Storage 86% full"), an
+/// optional [actionLabel] button and, when [onDismiss] is set, a close
+/// cross. A longer message ends in an ellipsis; it never wraps.
 ///
 /// The page decides when to pass one, the same way it passes
 /// [FloatingNavTabsMode.currentIndex]; the bar stores nothing. A page that
@@ -543,5 +544,10 @@ class FloatingNavControlsMode extends FloatingNavMode {
     this.reactionsEnabled = true,
     this.reactionsLabel = '',
     this.panel,
+    this.notice,
   });
+
+  /// A one-line notice at the top of the chat box, inside it (see
+  /// [FloatingNavNotice]). Null, the default, draws nothing.
+  final FloatingNavNotice? notice;
 }

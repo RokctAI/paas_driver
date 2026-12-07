@@ -146,12 +146,13 @@ class BoardOrderColumn extends StatelessWidget {
                     ),
                   ),
                   child: isLoading && orders.isEmpty
-                      ? const Center(
-                          child: SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
+                      // Cards as they will look, never a spinner (Ray,
+                      // 2026-11-29).
+                      ? ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: const EdgeInsets.only(top: 2),
+                          itemCount: 3,
+                          itemBuilder: (_, int i) => BoardCardSkeleton(index: i),
                         )
                       : orders.isEmpty && !showDropSlot
                       ? _empty()

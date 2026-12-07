@@ -24,8 +24,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/manager/application/foods/create/details/create_food_details_provider.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// Opened by the merchants_sdk home shell's FAB when the foods tab is on
 /// "foods" — `CreateProductModal` at this install path is main_page.dart's
@@ -47,12 +46,7 @@ class CreateProductModal extends ConsumerStatefulWidget {
     if (planes > 1) {
       return ProductEditPage.openCreate(context, barcode: barcode);
     }
-    AppHelpers.showCustomModalBottomSheet(
-      paddingTop: MediaQuery.paddingOf(context).top + 64,
-      context: context,
-      modal: CreateProductModal(barcode: barcode),
-      themedSurface: true,
-    );
+    showAppSheet(context, (_) => CreateProductModal(barcode: barcode), scroll: false);
     return Future<void>.value();
   }
 
@@ -87,11 +81,8 @@ class _CreateProductModalState extends ConsumerState<CreateProductModal>
     // themed: the sheet is opened with themedSurface, and the form's
     // fields (UnderlinedTextField) already draw in theme ink - the white
     // fill left them white-on-white in the dark app.
-    return ModalWrap(
-      themed: true,
-      body: Column(
+    return Column(
         children: [
-          const ModalDrag(),
           IgnorePointer(
             child: Container(
               padding: REdgeInsets.all(6),
@@ -142,7 +133,6 @@ class _CreateProductModalState extends ConsumerState<CreateProductModal>
             ),
           ),
         ],
-      ),
-    );
+      );
   }
 }

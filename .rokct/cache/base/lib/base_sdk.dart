@@ -41,6 +41,7 @@ export 'src/presentation/theme/app_theme.dart';
 
 // Shared presentation components (generic, no feature-SDK logic — ADR-005)
 export 'src/presentation/components/app_sheet.dart';
+export 'src/presentation/components/new_version_sheet.dart';
 export 'src/presentation/components/glance_card.dart';
 export 'src/presentation/components/expandable_content.dart';
 export 'src/presentation/components/blur_wrap.dart';
@@ -121,6 +122,7 @@ export 'src/presentation/pages/profile/widgets/profile_theme_toggle.dart';
 // Kernel services
 export 'src/services/app_connectivity.dart';
 export 'src/services/minimum_build.dart';
+export 'src/services/new_version.dart';
 export 'src/services/load_silence.dart';
 export 'src/services/app_ui_keys.dart';
 export 'src/services/route_memory.dart';

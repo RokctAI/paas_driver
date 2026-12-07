@@ -25,8 +25,6 @@ import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
 import 'image_dialog.dart';
 import 'price_information.dart';
 import 'package:base_sdk/src/presentation/components/helper/common_image.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_drag.dart';
-import 'package:base_sdk/src/presentation/components/helper/modal_wrap.dart';
 import 'package:${package}/presentation/components/orders/order_product_item.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/loading.dart';
@@ -78,8 +76,7 @@ class _OrderDetailsModalState extends ConsumerState<OrderDetailsModal> {
 
   @override
   Widget build(BuildContext context) {
-    return ModalWrap(
-      body: SingleChildScrollView(
+    return SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Padding(
           padding: REdgeInsets.symmetric(horizontal: 16),
@@ -95,7 +92,6 @@ class _OrderDetailsModalState extends ConsumerState<OrderDetailsModal> {
                       state.order?.status == OrderStatus.canceled.name);
               return Column(
                 children: [
-                  const ModalDrag(),
                   Container(
                     decoration: BoxDecoration(
                       color: AppStyle.white,
@@ -506,19 +502,19 @@ class _OrderDetailsModalState extends ConsumerState<OrderDetailsModal> {
                     order: state.order,
                     isHistoryOrder: widget.isHistoryOrder,
                   ),
-                  // Ray's amendment on approving frame 38a (2026-08-30
-                  // 12:23Z): "receipt reprint action in the order detail
-                  // (wired to the till receipt path)". A finished order
-                  // has no status-change button, so this is the one
-                  // action the history detail carries — and it appears
-                  // only when the host has actually wired a printer.
+                  
+                  
+                  
+                  
+                  
+                  
                   if (isHistoryOrder)
                     _ReceiptReprintAction(order: state.order ?? widget.order),
-                  // Section 43 — the customer turned up for an order she
-                  // placed for delivery. Directly under the price block,
-                  // because the fee's fate is the thing being decided;
-                  // it renders NOTHING unless this is a delivery order
-                  // still waiting to be handed over.
+                  
+                  
+                  
+                  
+                  
                   if (!isHistoryOrder && state.order != null)
                     CollectInPersonSection(
                       order: state.order!,
@@ -705,8 +701,7 @@ class _OrderDetailsModalState extends ConsumerState<OrderDetailsModal> {
             },
           ),
         ),
-      ),
-    );
+      );
   }
 }
 
