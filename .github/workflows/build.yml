@@ -10,7 +10,7 @@ concurrency:
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, 'build_*' ]
     paths-ignore:
       - '**.md'
   workflow_dispatch:
