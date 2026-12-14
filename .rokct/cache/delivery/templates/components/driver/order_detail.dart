@@ -24,7 +24,7 @@ import 'package:${package}/presentation/pages/home/widgets/foods_page.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/order_detail.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'image_dialog.dart';
@@ -69,11 +69,7 @@ class OrderDetail extends StatelessWidget {
                   CustomButton(
                     title: AppHelpers.getTranslation(TrKeys.orderInformation),
                     onPressed: () {
-                      DriverSheet.show(
-                        context,
-                        surface: true,
-                        modal: FoodsPage(order: order),
-                      );
+                      showAppSheet<void>(context, (_) => FoodsPage(order: order), scroll: false);
                     },
                     background: AppStyle.transparent,
                     // Both were the PINNED AppStyle.black (textColor by way
@@ -275,10 +271,7 @@ class OrderDetail extends StatelessWidget {
                   if (order.afterDeliveredImage != null)
                     GestureDetector(
                       onTap: () {
-                        AppHelpers.showAlertDialog(
-                          context: context,
-                          child: ImageDialog(img: order.afterDeliveredImage),
-                        );
+                        showAppSheet<void>(context, (_) => ImageDialog(img: order.afterDeliveredImage));
                       },
                       child: Container(
                         margin: EdgeInsets.only(top: 8.h),

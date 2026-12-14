@@ -28,7 +28,7 @@ import 'package:base_sdk/src/presentation/components/title_icon.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:delivery_sdk/src/driver/application/home/home_provider.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class RateCustomer extends StatefulWidget {
   final OrderDetailData? order;
@@ -122,14 +122,11 @@ class _RateCustomerState extends State<RateCustomer> {
   Widget _addComment(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        DriverSheet.show(
-          context,
-          modal: AddComment(
+        showAppSheet<void>(context, (_) => AddComment(
             onChange: (s) {
               note = s;
             },
-          ),
-        );
+          ), scroll: false);
       },
       child: Container(
         decoration: BoxDecoration(

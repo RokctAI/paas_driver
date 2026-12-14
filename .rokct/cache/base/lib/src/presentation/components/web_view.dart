@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:base_sdk/src/presentation/theme/theme.dart';
@@ -128,7 +129,7 @@ class _WebViewPageState extends State<WebViewPage> {
           ),
           // Loading indicator shows while content is loading
           if (isLoading)
-            Center(child: CircularProgressIndicator(color: AppStyle.primary)),
+            const Positioned.fill(child: Loading()),
         ],
       ),
     );

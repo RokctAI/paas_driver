@@ -19,7 +19,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/order_detail.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 import 'package:base_sdk/src/presentation/components/helper/shimmer.dart';
 import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
@@ -59,16 +59,11 @@ class OrdersItem extends StatelessWidget {
           onOpen!(order);
           return;
         }
-        DriverSheet.show(
-          context,
-          paddingTop: MediaQuery.paddingOf(context).top,
-          radius: 12,
-          modal: OrderDetail(
+        showAppSheet<void>(context, (_) => OrderDetail(
             isOrder: isOrder,
             order: order,
             isActiveButton: isActiveButton,
-          ),
-        );
+          ), scroll: false);
       },
       child: Container(
         width: double.infinity,

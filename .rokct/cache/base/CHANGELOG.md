@@ -1,3 +1,61 @@
+## 1.131.4
+
+* fix(android): glance-appwidget is held at 1.1.1. home_widget asks for 1.+, which now resolves to an alpha that needs compileSdk 37 and broke the Radio release build.
+
+## 1.131.3
+
+* fix(update): the update download's one-line notice fills like the limit chips as the file arrives, and shows in the chat box too, not only in the tab pill (Ray 2026-12-12).
+* fix(update): the finished APK is kept. Coming back from Android's "allow installs" page opens the installer by itself (once), and the nav shows "Update ready 1.2.x · Install" to retry without downloading again (Ray 2026-12-12: "when I went back nothing happened").
+* fix(update): old update files (app-vX.apk in the app's cache) are deleted on the next cold start, so installed versions don't pile up.
+* test(update): the new-version check is covered for cold start, resume, the 30-minute throttle and never opening two sheets.
+
+## 1.131.2
+
+* fix(update): the new-version check also runs when the app comes back to the foreground (at most every 30 minutes), not only on a cold start, so an app kept in the background still gets offered the next release (Ray 2026-12-12: v1.2.27 never showed on v1.2.26).
+
+## 1.131.1
+
+* fix(profile): the photo is picked at most 1080px and cropped to 720px, so the crop tick confirms quickly; the phone number is typed and saved (unverified) instead of opening an OTP sheet that could not finish (Ray 2026-12-12).
+
+## 1.130.2
+
+* fix(update): the update sheet drops the "([abc1234](url))" commit links the release generator writes after each note, and shows other markdown links as plain text (Ray 2026-12-11).
+
+## 1.130.1
+
+* fix(nav): the profile entry leaves a 2px gap between its ring and the picture, so the active ring shows even on a brand-coloured avatar (Ray 2026-12-09).
+
+## 1.130.0
+
+* fix(update): closing the "New version" sheet no longer stops or loses the download. `NewVersionDownload` keeps it running, and the floating nav shows it on one line ("Downloading 1.2.20 · 42%" with Cancel) until it ends (Ray 2026-12-09, no render needed per Ray).
+* fix(update): release notes drop the generator boilerplate (the Release heading, Authors line, `---` rules, the <details> block and HTML) and unwrap *italics*.
+
+## 1.129.0
+
+* fix(profile): `ProfileMetaRow.onlineCheck` lets an app make the profile Online dot ask its own server. Sticks sets it to the engine, so the profile dot and the floating-nav connection dot agree (Ray 2026-12-09: one was green, one red).
+
+## 1.128.0
+
+* feat(gateway): `PlatformGateway.call` takes an optional `baseUrl` to reach another server than `AppConstants.baseUrl`. The Sticks app's baseUrl is the engine (`/sticks-engine`), which has no gateway, so its hub calls (Link your workspace) answered 404 and showed "can't reach server".
+
+## 1.127.0
+
+* fix(connectors): the Connectors card is opt-in (Ray 2026-12-08: "any app? even customer app?"). Base no longer adds it by default, so customer and driver apps never show it. A business SDK calls `ConnectorsSection.register()` at bootstrap. Exported: `ConnectorsSection`, `ConnectorsPage`, `EmailConnector`.
+
+## 1.126.0
+
+* feat(connectors): the shared Connectors screen (Ray approved the render 2026-12-08). One curated list that every module and Sticks share; today it holds Email (`api.connectors.email.*` in core Pulsar: status, connect with email + password and servers only when not found, disconnect). A base default profile section `base.connectors` (order 990, needs the account facade) opens `ConnectorsPage`; an SDK can register its own `base.connectors` section first to show its own page. New TrKeys `connectors*`, `connector*` (EN, AF).
+
+## 1.125.0
+
+* refactor(sheets): `AppHelpers.showAlertDialog` is deleted too; its callers (no-connection page and dialog, view map, profile page) call `showAppSheet`.
+
+* refactor(sheets): the old modal shells are gone; every sheet opens through `showAppSheet` (app_sheet.dart). Deleted: `AppHelpers.showCustomModalBottomSheet`, `AppHelpers.showCustomModalBottomDragSheet` (and their private `_anchorSheetToEnd`, `_sheetMaxHeight`, `_ThemedSheetSurface`), `ModalWrap`, `ModalDrag`, `AppBarBottomSheet`. `FilterScreen` returns its content alone (no frosted `ModalWrap`, no `ModalDrag`) for `showAppSheet`. Breaking for callers of the deleted names: agent 1.114.0 / lms 1.90.0, delivery 1.38.0 and corporate polaris/revenue move off them first.
+
+## 1.124.0
+
+* feat(links): `IncomingLinks` (exported) hands links that open the app to the SDK that owns them. An SDK calls `IncomingLinks.listen(action, onLink)`; the action is a custom scheme's host (`usesticks://link-workspace`) or an https link's first path segment. A link that cold-started the app is held until its listener arrives. `IncomingLinks.registerScheme(scheme)` registers a custom scheme for the Windows user (HKCU, no admin). The app template's `main()` calls `IncomingLinks.start()` first. New dependency: `app_links: ^7.0.0`. Android scheme filters stay with the owning SDK (an `<activity-alias>` to `.MainActivity` in its manifest `host_integration`). Windows: a link opened while the app already runs starts a second window until the runner forwards it (`SendAppLinkToInstance` in `windows/runner/main.cpp`).
+
 ## 1.123.0
 
 - feat: the delete-account sheet, the edit-profile phone and date sheets, the iOS time picker (was a Cupertino popup) and AppHelpers.openDialog open through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals).

@@ -55,10 +55,7 @@ class _LanguagePageState extends ConsumerState<LanguageScreen> {
       child: KeyboardDismisser(
         child: Container(
           decoration: BoxDecoration(
-            // AppHelpers.showCustomModalBottomSheet paints the sheet route
-            // transparent and expects the sheet to bring its own surface,
-            // so the isDarkMode flag the caller passes never reaches this
-            // paint. Resolve the surface from the inherited theme at build
+            // Resolve the surface from the inherited theme at build
             // time (dark: the theme's dark surface; light: the soft page
             // grey), not from AppStyle's app-wide isDark static: a static
             // registers no dependency, so a live mode flip left the open

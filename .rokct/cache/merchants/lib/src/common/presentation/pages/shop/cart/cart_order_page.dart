@@ -18,6 +18,7 @@ import 'dart:ui';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
@@ -164,9 +165,7 @@ class _ShopOrderState extends ConsumerState<CartOrderPage> {
                                         TrKeys.clearAll,
                                       ),
                                       onRightTap: () {
-                                        AppHelpers.showAlertDialog(
-                                          context: context,
-                                          child: CartClearDialog(
+                                        showAppSheet<void>(context, (_) => CartClearDialog(
                                             cancel: () {
                                               Navigator.pop(context);
                                             },
@@ -177,9 +176,7 @@ class _ShopOrderState extends ConsumerState<CartOrderPage> {
                                                   )
                                                   .deleteCart(context);
                                             },
-                                          ),
-                                          radius: 10,
-                                        );
+                                          ));
                                       },
                                     ),
                                     24.verticalSpace,
@@ -377,9 +374,7 @@ class _ShopOrderState extends ConsumerState<CartOrderPage> {
                       }
                     }
                     if (check) {
-                      AppHelpers.showAlertDialog(
-                        context: context,
-                        child: CheckStatusDialog(
+                      showAppSheet<void>(context, (_) => CheckStatusDialog(
                           cancel: () {
                             Navigator.pop(context);
                           },
@@ -403,8 +398,7 @@ class _ShopOrderState extends ConsumerState<CartOrderPage> {
                               AppRoutes.I.pushOrderRoute(context);
                             }
                           },
-                        ),
-                      );
+                        ));
                     } else if (!checkProduct) {
                       AppHelpers.showCheckTopSnackBarInfo(
                         context,

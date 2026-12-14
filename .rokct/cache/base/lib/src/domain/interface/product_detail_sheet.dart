@@ -36,7 +36,7 @@ import 'package:base_sdk/src/models/data/product_data.dart';
 ///
 /// [build] returns the sheet's content rather than showing it, because the
 /// caller owns presentation — it supplies the [controller] from whichever
-/// modal host it used (`AppHelpers.showCustomModalBottomDragSheet`).
+/// sheet it opened (a `DraggableScrollableSheet` inside `showAppSheet`).
 abstract class ProductDetailSheet {
   Widget build(
     BuildContext context, {

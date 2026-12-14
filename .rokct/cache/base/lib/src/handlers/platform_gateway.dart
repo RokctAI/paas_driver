@@ -66,18 +66,21 @@ class PlatformGateway {
   /// [tenant] with the full knobs the repositories need:
   /// [requireAuth] mirrors `HttpService.client`'s flag (guest endpoints
   /// pass false), and [options] carries per-request headers such as the
-  /// idempotency key.
+  /// idempotency key. [baseUrl] sends the call to another server than
+  /// `AppConstants.baseUrl` (e.g. the hub, when an app's baseUrl is a
+  /// Sticks engine that has no gateway).
   Future<dynamic> call(
     String cmd, {
     Map<String, dynamic>? payload,
     bool requireAuth = true,
     Options? options,
+    String? baseUrl,
   }) async {
     // Resolved lazily per call (same as the repositories' `dioHttp` use),
     // so test harnesses that swap the registered HttpService keep working.
     final client = dioHttp.client(requireAuth: requireAuth);
     final response = await client.post(
-      kPlatformGatewayPath,
+      baseUrl == null ? kPlatformGatewayPath : '$baseUrl$kPlatformGatewayPath',
       data: {
         'cmd': cmd,
         if (payload != null) 'payload': payload,

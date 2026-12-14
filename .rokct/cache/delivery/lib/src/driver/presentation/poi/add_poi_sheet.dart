@@ -73,7 +73,7 @@ import 'package:delivery_sdk/src/driver/application/poi/poi_provider.dart';
 import 'package:delivery_sdk/src/driver/application/poi/poi_state.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_poi.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/driver_question_sheet.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class AddPoiSheet extends ConsumerStatefulWidget {
   const AddPoiSheet({super.key, this.shop, this.onFiled});
@@ -95,10 +95,7 @@ class AddPoiSheet extends ConsumerStatefulWidget {
     String? shop,
     void Function(DriverPoi point)? onFiled,
   }) {
-    DriverSheet.show(
-      context,
-      modal: AddPoiSheet(shop: shop, onFiled: onFiled),
-    );
+    showAppSheet<void>(context, (_) => AddPoiSheet(shop: shop, onFiled: onFiled), scroll: false);
   }
 
   @override

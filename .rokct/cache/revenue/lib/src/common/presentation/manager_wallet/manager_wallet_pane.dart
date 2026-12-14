@@ -32,6 +32,7 @@
 // back — because the flow is identical for both actors.
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
@@ -229,9 +230,7 @@ class _ManagerWithdrawActionState extends ConsumerState<ManagerWithdrawAction> {
   /// Frame 49n. Not an error card: nothing has failed, and the primary
   /// action is Add a bank account rather than Retry or Close.
   void _openNoBankAccountSheet() {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: NoBankAccountSheet(
+    showAppSheet<void>(context, (_) => NoBankAccountSheet(
         available: _balance,
         onDismiss: () => Navigator.pop(context),
         onAddBankAccount: () async {
@@ -241,16 +240,13 @@ class _ManagerWithdrawActionState extends ConsumerState<ManagerWithdrawAction> {
           ref.read(managerWalletProvider(_scope).notifier).adoptAccount(saved);
           _openWithdrawSheet();
         },
-      ),
-    );
+      ), scroll: false);
   }
 
   void _openWithdrawSheet() {
     final balanceBefore = _balance;
     final notifier = ref.read(managerWalletProvider(_scope).notifier);
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: Consumer(
+    showAppSheet<void>(context, (_) => Consumer(
         builder: (context, ref, _) {
           final state = ref.watch(managerWalletProvider(_scope));
           return WithdrawSheet(
@@ -278,8 +274,7 @@ class _ManagerWithdrawActionState extends ConsumerState<ManagerWithdrawAction> {
             },
           );
         },
-      ),
-    );
+      ), scroll: false);
   }
 
   /// Frame 49r, reused: what he had, what has left, what is there now.
@@ -288,16 +283,13 @@ class _ManagerWithdrawActionState extends ConsumerState<ManagerWithdrawAction> {
     required num amount,
     required num newBalance,
   }) {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: PayoutSentSheet(
+    showAppSheet<void>(context, (_) => PayoutSentSheet(
         balanceBefore: balanceBefore,
         amount: amount,
         newBalance: newBalance,
         account: ref.read(managerWalletProvider(_scope)).selectedAccount,
         onDone: () => Navigator.pop(context),
-      ),
-    );
+      ), scroll: false);
   }
 
   @override

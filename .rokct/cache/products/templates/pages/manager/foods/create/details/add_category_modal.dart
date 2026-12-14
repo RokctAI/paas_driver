@@ -109,9 +109,7 @@ class _AddCategoryModalState extends State<AddCategoryModal> {
                               .read(addFoodCategoriesProvider.notifier)
                               .updateCategories();
                           Navigator.pop(context);
-                          AppHelpers.showAlertDialog(
-                            context: context,
-                            child: Column(
+                          showAppSheet<void>(context, (_) => Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
@@ -134,8 +132,7 @@ class _AddCategoryModalState extends State<AddCategoryModal> {
                                     },
                                   ),
                               ],
-                            ),
-                          );
+                            ));
                         },
                       );
                     }

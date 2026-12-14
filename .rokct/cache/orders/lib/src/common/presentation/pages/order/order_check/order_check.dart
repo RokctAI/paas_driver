@@ -382,9 +382,7 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
   }
 
   _checkShopOrder() {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: Column(
+    showAppSheet<void>(context, (_) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -440,8 +438,7 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
             ],
           ),
         ],
-      ),
-    );
+      ));
   }
 
   @override
@@ -595,12 +592,9 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
                   },
                   showImage: state.orderData?.afterDeliveredImage != null
                       ? () {
-                          AppHelpers.showAlertDialog(
-                            context: context,
-                            child: ImageDialog(
+                          showAppSheet<void>(context, (_) => ImageDialog(
                               img: state.orderData?.afterDeliveredImage,
-                            ),
-                          );
+                            ));
                         }
                       : null,
                 ),

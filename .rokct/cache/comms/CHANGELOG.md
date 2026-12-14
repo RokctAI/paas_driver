@@ -1,3 +1,9 @@
+## 1.24.1
+
+- The driver and manager notification lists and Add card call `showAppSheet` (base_sdk 1.125.0 deletes `AppHelpers.showAlertDialog`).
+
+- chore: the Languages sheet test opens it through `showAppSheet`; the old helper's wide-window END-anchor test is gone with the helper (base_sdk 1.125.0).
+
 ## 1.24.0
 
 - feat: the manager notification's order sheet open through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals).

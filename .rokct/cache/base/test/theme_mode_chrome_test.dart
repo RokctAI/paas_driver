@@ -31,7 +31,6 @@ import 'package:remixicon/remixicon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
-import 'package:base_sdk/src/presentation/components/app_bars/app_bar_bottom_sheet.dart';
 import 'package:base_sdk/src/presentation/components/app_bars/custom_app_bar.dart';
 import 'package:base_sdk/src/presentation/components/badges/alert_dialog.dart';
 import 'package:base_sdk/src/presentation/components/buttons/button_item.dart';
@@ -52,14 +51,6 @@ class _CustomAppBarRegion extends StatelessWidget {
         bottomPadding: 12,
         child: Text('Orders'),
       );
-}
-
-class _BottomSheetBarRegion extends StatelessWidget {
-  const _BottomSheetBarRegion();
-
-  @override
-  Widget build(BuildContext context) =>
-      const AppBarBottomSheet(title: 'Pick a size');
 }
 
 class _ComingSoonRegion extends StatelessWidget {
@@ -121,24 +112,6 @@ void main() {
       expected: AppStyle.cardFor,
       reason: "the app bar kept the previous mode's ground, so its "
           'default-ink title sat on the wrong polarity',
-    );
-  });
-
-  testWidgets("the bottom-sheet app bar restyles its title and back glyph",
-      (WidgetTester tester) async {
-    await expectRestylesOnFlip(
-      tester,
-      child: const _BottomSheetBarRegion(),
-      read: (t) => textInk(t, 'Pick a size'),
-      expected: AppStyle.inkFor,
-      reason: "the sheet bar's title kept the previous mode's ink",
-    );
-    await expectRestylesOnFlip(
-      tester,
-      child: const _BottomSheetBarRegion(),
-      read: (t) => iconInk(t, Remix.arrow_left_line),
-      expected: AppStyle.inkFor,
-      reason: "the sheet bar's back glyph kept the previous mode's ink",
     );
   });
 

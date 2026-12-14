@@ -25,12 +25,9 @@
 #
 # Why dart actions instead of routes: comms_sdk declares no top-level
 # routes (its manifest routes are app_type-scoped notification lists), and
-# the language picker is an embedded widget presented as a modal bottom
-# sheet by host screens (auth's LoginPage and marketplace's profile both
-# call AppHelpers.showCustomModalBottomSheet with
-# EmbeddedWidgets.I.languageScreen). The step below opens the sheet through
-# the exact same helper, constructing this SDK's own LanguageScreen, so the
-# still shows the sheet exactly as users get it.
+# the language picker is an embedded widget presented in the shared sheet
+# (showAppSheet). The step below opens it the same way, constructing this
+# SDK's own LanguageScreen.
 #
 # NOT toured (no comms-owned, universally reachable screen backing them):
 # the FAQ/policy/terms/notification-list payloads the demo fixtures
@@ -42,8 +39,7 @@
 # Format: RokctAI/shared-workflows scripts/tour/README.md
 sdk: comms
 imports:
-  - "import 'package:base_sdk/src/services/app_helpers.dart';"
-  - "import 'package:base_sdk/src/services/local_storage.dart';"
+  - "import 'package:base_sdk/src/presentation/components/app_sheet.dart';"
   - "import 'package:comms_sdk/src/common/presentation/pages/setting/language_page.dart';"
 steps:
   - key: comms_language
@@ -53,22 +49,21 @@ steps:
     screenshot: true
     settle: 6
     dart: |
-      // Open the language sheet the way the app's own screens do: the same
-      // AppHelpers.showCustomModalBottomSheet call auth's login page and
-      // marketplace's profile use for EmbeddedWidgets.I.languageScreen.
+      // Open the language sheet the way the app's own screens open sheets:
+      // in the shared sheet (showAppSheet).
       // LanguageScreen is comms_sdk's own widget; in demo builds its list
       // comes from the api.language.get_languages demo fixture. The sheet follows
       // the theme the tour is running in (the shells set it in setup), so
       // the still never captures a light sheet inside a dark tour.
       final BuildContext sheetContext =
           tester.element(find.byType(Navigator).first);
-      AppHelpers.showCustomModalBottomSheet(
-        context: sheetContext,
-        modal: LanguageScreen(
+      showAppSheet<void>(
+        sheetContext,
+        (_) => LanguageScreen(
           onSave: () =>
               Navigator.of(sheetContext, rootNavigator: true).pop(),
         ),
-        isDarkMode: LocalStorage.getAppThemeMode(),
+        scroll: false,
       );
   # Action-only step: closes the sheet so the tour resumes on the screen it
   # came from. No still is captured here.

@@ -271,12 +271,17 @@ class FloatingNavNotice {
   /// keeps the neutral bar colour.
   final bool warning;
 
+  /// How full a limit is (0 to 1), for storage and credits: the chip fills
+  /// from the left like a battery (Ray, 2026-12-11). Null for other notices.
+  final double? fill;
+
   const FloatingNavNotice({
     required this.message,
     this.actionLabel,
     this.onAction,
     this.onDismiss,
     this.warning = true,
+    this.fill,
   });
 }
 

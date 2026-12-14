@@ -156,9 +156,7 @@ class ShopPageAvatar extends StatelessWidget {
   }
 
   checkOtherShop(BuildContext context) {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: Column(
+    showAppSheet<void>(context, (_) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -205,8 +203,7 @@ class ShopPageAvatar extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
+      ));
   }
 
   Widget groupOrderButton(BuildContext context) {

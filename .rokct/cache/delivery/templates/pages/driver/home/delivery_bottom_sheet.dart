@@ -35,7 +35,7 @@ import 'package:delivery_sdk/src/driver/infrastructure/services/courier_helpers.
 import 'package:delivery_sdk/src/driver/presentation/home/driver_root_nav.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/cash_collection_sheet.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/delivery_status_rail.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class DeliverBottomSheetScreen extends StatefulWidget {
   final OrderDetailData order;
@@ -87,12 +87,9 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
           recipientAgeVerified: recipientAgeVerified,
         );
     Navigator.pop(context);
-    DriverSheet.show(
-      context,
-      modal: RateCustomer(
+    showAppSheet<void>(context, (_) => RateCustomer(
         order: widget.order,
-      ),
-    );
+      ), scroll: false);
   }
 
   /// 18+ orders only (cash-collection dialog precedent): the courier
@@ -101,9 +98,7 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
   /// recorded - no ID image or document data is ever captured or
   /// stored. Cancel leaves the order un-finished.
   void _showAgeVerificationDialog(BuildContext context, WidgetRef ref) {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: StatefulBuilder(
+    showAppSheet<void>(context, (_) => StatefulBuilder(
         builder: (dialogContext, setState) {
           return Container(
             decoration: BoxDecoration(
@@ -152,8 +147,7 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
             ),
           );
         },
-      ),
-    );
+      ));
   }
 
   /// Cash orders only: after the proof-of-delivery photo, confirm how much
@@ -174,12 +168,7 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
   /// shipped ones, untouched.
   void _showCashCollectionDialog(
       BuildContext context, WidgetRef ref, bool canConvertToCredit) {
-    // CashCollectionSheet paints its own opaque, theme-aware, top-rounded
-    // root, so the shared DriverSheetSurface is not applied.
-    DriverSheet.show(
-      context,
-      surface: false,
-      modal: CashCollectionSheet(
+    showAppSheet<void>(context, (_) => CashCollectionSheet(
         orderId: widget.order.id,
         expected: widget.order.totalPrice ?? 0,
         customerName: widget.order.user?.firstname,
@@ -205,8 +194,7 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
                 },
               );
         },
-      ),
-    );
+      ), scroll: false);
   }
 
   @override
@@ -346,12 +334,9 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
                                     title: AppHelpers.getTranslation(
                                         TrKeys.orderInformation),
                                     onPressed: () {
-                                      DriverSheet.show(
-                                        context,
-                                        modal: FoodsPage(
+                                      showAppSheet<void>(context, (_) => FoodsPage(
                                           order: widget.order,
-                                        ),
-                                      );
+                                        ), scroll: false);
                                     },
                                     background: AppStyle.transparent,
                                     borderColor: AppStyle.textPrimary,
@@ -369,9 +354,7 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
                                   TrKeys.iDeliveredTheOrder),
                           onPressed: () {
                             if (ref.watch(homeProvider).isGoRestaurant) {
-                              AppHelpers.showAlertDialog(
-                                  context: context,
-                                  child: ApproveOrderDialog(
+                              showAppSheet<void>(context, (_) => ApproveOrderDialog(
                                     order: widget.order,
                                   ));
                             } else {
@@ -415,9 +398,7 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
                           textColor: Colors.white,
                           background: AppStyle.red,
                           onPressed: () {
-                            AppHelpers.showAlertDialog(
-                              context: context,
-                              child: StatefulBuilder(
+                            showAppSheet<void>(context, (_) => StatefulBuilder(
                                 builder: (context, setState) {
                                   return Container(
                                     decoration: BoxDecoration(
@@ -514,8 +495,7 @@ class _DeliverBottomSheetScreenState extends State<DeliverBottomSheetScreen> {
                                     ),
                                   );
                                 },
-                              ),
-                            );
+                              ));
                           },
                         ),
                       ],

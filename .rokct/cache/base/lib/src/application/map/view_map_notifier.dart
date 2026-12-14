@@ -27,6 +27,7 @@ import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/domain/interface/shops.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:base_sdk/src/presentation/components/add_address.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/application/map/view_map_state.dart';
 import 'package:base_sdk/src/handlers/api_result.dart';
 
@@ -49,7 +50,7 @@ class ViewMapNotifier extends StateNotifier<ViewMapState> {
     AddressData? data = LocalStorage.getAddressSelected();
     if (data?.location?.latitude == null) {
       state = state.copyWith(isSetAddress: false);
-      AppHelpers.showAlertDialog(context: context, child: const AddAddress());
+      showAppSheet<void>(context, (_) => const AddAddress());
     } else {
       state = state.copyWith(isSetAddress: true);
     }

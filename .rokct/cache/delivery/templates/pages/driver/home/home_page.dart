@@ -19,6 +19,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:comms_sdk/comms_sdk.dart' show PushPermissionService;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -398,10 +399,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> attachOrder(OrderDetailData? push) async {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: PushOrder(pushModel: push ?? OrderDetailData(), isActive: false),
-    );
+    showAppSheet<void>(context, (_) => PushOrder(pushModel: push ?? OrderDetailData(), isActive: false));
     final ImageCropperForMarker image = ImageCropperForMarker();
     ref
         .read(homeProvider.notifier)
@@ -442,10 +440,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> newOrder(OrderDetailData? push) async {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: PushOrder(pushModel: push ?? OrderDetailData(), isActive: true),
-    );
+    showAppSheet<void>(context, (_) => PushOrder(pushModel: push ?? OrderDetailData(), isActive: true));
   }
 
   @override

@@ -14,6 +14,7 @@
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
@@ -91,9 +92,7 @@ class _DriverWalletPageState extends ConsumerState<DriverWalletPage> {
       ref.watch(driverWalletProvider).balance ?? WalletBalanceCache.cached;
 
   void _openWithdraw(num balance) {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: Consumer(
+    showAppSheet<void>(context, (_) => Consumer(
         builder: (context, ref, _) {
           final withdraw = ref.watch(withdrawProvider);
           // The SAME sheet and the SAME notifier the income page opens —
@@ -119,8 +118,7 @@ class _DriverWalletPageState extends ConsumerState<DriverWalletPage> {
             },
           );
         },
-      ),
-    );
+      ), scroll: false);
   }
 
   /// delivery_sdk's deposit route. The path is the contract between the

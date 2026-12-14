@@ -59,7 +59,13 @@ class ProfileMetaRow extends StatelessWidget {
   /// front of their network paths.
   static Future<bool> _online() => DemoSession.demoActive
       ? Future<bool>.value(true)
-      : AppConnectivity.backendAvailability();
+      : (onlineCheck ?? AppConnectivity.backendAvailability)();
+
+  /// An app whose real server is not the Pulsar backend (Sticks talks to
+  /// its engine) sets this so the dot asks the same server as the rest of
+  /// the app; otherwise the profile dot and the app's own connection dot
+  /// can disagree (Ray, 2026-12-09: one green, one red).
+  static Future<bool> Function()? onlineCheck;
 
   @override
   Widget build(BuildContext context) {

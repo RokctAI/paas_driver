@@ -24,6 +24,7 @@ import 'guide_anchor.dart';
 import 'guide_definition.dart';
 import 'guide_progress.dart';
 import 'guide_store.dart';
+import '../presentation/components/bubble_border.dart';
 
 /// The guides the running app shows. SDKs register their definitions during
 /// DI; [wrap] nests one [GuideHost] per registered guide around the app
@@ -258,14 +259,23 @@ class _CoachMarkState extends State<_CoachMark> {
             Positioned(
               left: 16,
               right: 16,
-              top: placeBelow ? hole!.bottom + _gap : null,
-              bottom: placeBelow ? null : size.height - hole!.top + _gap,
+              top: placeBelow ? hole!.bottom + _gap - _arrowHeight : null,
+              bottom: placeBelow ? null : size.height - hole!.top + _gap - _arrowHeight,
+              // Bubble and arrow are one shape, so its fill and shadow run
+              // round both with no seam (Ray 2026-12-07: "drawn as two
+              // pieces not as one").
               child: Material(
+                key: const ValueKey('guide.arrow'),
                 color: card,
                 elevation: 6,
-                borderRadius: BorderRadius.circular(12),
+                shape: BubbleBorder(
+                    side: placeBelow ? BubbleSide.top : BubbleSide.bottom,
+                    at: arrowX - 16,
+                    radius: 12,
+                    pointHalf: _arrowHalf,
+                    pointLength: _arrowHeight),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(16, placeBelow ? 16 + _arrowHeight : 16, 16, placeBelow ? 16 : 16 + _arrowHeight),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -300,23 +310,6 @@ class _CoachMarkState extends State<_CoachMark> {
                 ),
               ),
             ),
-          // Drawn after the bubble, so the bubble's shadow can't lay a dark
-          // line across the arrow's base (Ray, 2026-11-08: "there is a little
-          // gap in between"); its base runs into the bubble to join it.
-          if (rect != null)
-            Positioned(
-              left: arrowX - _arrowHalf,
-              width: _arrowHalf * 2,
-              top: placeBelow ? hole!.bottom + _gap - _arrowHeight : null,
-              bottom: placeBelow ? null : size.height - hole!.top + _gap - _arrowHeight,
-              height: _arrowHeight + _arrowOverlap,
-              child: IgnorePointer(
-                child: CustomPaint(
-                  key: const ValueKey('guide.arrow'),
-                  painter: _ArrowPainter(color: card, up: placeBelow),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -331,8 +324,6 @@ const double _gap = 14;
 const double _arrowHalf = 10;
 const double _arrowHeight = 10;
 
-/// How far the arrow's base reaches into the bubble.
-const double _arrowOverlap = 3;
 
 /// Dims the screen except a rounded hole around the anchor, and rings the
 /// hole so it reads as "this one".
@@ -367,36 +358,3 @@ class _SpotlightPainter extends CustomPainter {
   bool shouldRepaint(_SpotlightPainter old) => old.hole != hole || old.ring != ring;
 }
 
-/// The bubble's pointer: a small triangle in the bubble's colour, tip toward
-/// the anchor ([up] when the bubble sits below it).
-class _ArrowPainter extends CustomPainter {
-  final Color color;
-  final bool up;
-  const _ArrowPainter({required this.color, required this.up});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // The triangle is [_arrowHeight] tall; the rest of the box, on the
-    // bubble's side, is a strip that lies on the bubble and joins the two.
-    final w = size.width, h = size.height, a = _arrowHeight;
-    final path = up
-        ? (Path()
-          ..moveTo(0, a)
-          ..lineTo(w / 2, 0)
-          ..lineTo(w, a)
-          ..lineTo(w, h)
-          ..lineTo(0, h)
-          ..close())
-        : (Path()
-          ..moveTo(0, h - a)
-          ..lineTo(w / 2, h)
-          ..lineTo(w, h - a)
-          ..lineTo(w, 0)
-          ..lineTo(0, 0)
-          ..close());
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_ArrowPainter old) => old.color != color || old.up != up;
-}

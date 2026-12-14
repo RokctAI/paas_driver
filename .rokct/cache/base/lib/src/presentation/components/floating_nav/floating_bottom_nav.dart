@@ -12,6 +12,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:remixicon/remixicon.dart';
@@ -22,7 +24,10 @@ import '../../../application/floating/floating_provider.dart';
 import '../../../constants/app_constants.dart';
 import '../../adaptive/breakpoints.dart';
 import '../../theme/app_style.dart';
+import '../../../services/app_helpers.dart';
+import '../../../services/tr_keys.dart';
 import '../blur_wrap.dart';
+import '../new_version_sheet.dart' show NewVersionDownload;
 import '../user_avatar.dart';
 import 'bottom_navigator_item.dart';
 import 'floating_nav_mode.dart';
@@ -108,6 +113,54 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
   /// same emoji every time. Session-scoped by design — it follows the bar,
   /// and a bar that isn't on screen has nothing to remember.
   String? _lastReaction;
+
+  // The update download's progress lives in the tab pill while it runs
+  // (Ray, 2026-12-09: "modal can close, progress needs to stay in floating
+  // nav"), so the bar redraws as it moves.
+  @override
+  void initState() {
+    super.initState();
+    NewVersionDownload.progress.addListener(_downloadMoved);
+    NewVersionDownload.ready.addListener(_downloadMoved);
+  }
+
+  @override
+  void dispose() {
+    NewVersionDownload.progress.removeListener(_downloadMoved);
+    NewVersionDownload.ready.removeListener(_downloadMoved);
+    super.dispose();
+  }
+
+  void _downloadMoved() {
+    if (mounted) setState(() {});
+  }
+
+  /// One line, as every nav notice: "Downloading 1.2.20 · 42%" and Cancel.
+  FloatingNavNotice? _downloadNotice() {
+    final p = NewVersionDownload.progress.value;
+    final t = AppHelpers.getTranslation;
+    final v = NewVersionDownload.version;
+    // Downloaded but not installed yet (Android asked to allow installs, or
+    // the installer was closed): one tap installs the kept file.
+    if (p == null && NewVersionDownload.ready.value != null) {
+      return FloatingNavNotice(
+        message: '${t(TrKeys.updateReady)}${v == null ? '' : ' $v'}',
+        actionLabel: t(TrKeys.install),
+        onAction: () => unawaited(NewVersionDownload.install()),
+        warning: false,
+      );
+    }
+    if (p == null) return null;
+    return FloatingNavNotice(
+      message: '${t(TrKeys.downloading)}${v == null ? '' : ' $v'} · ${(p * 100).round()}%',
+      actionLabel: t(TrKeys.cancel),
+      onAction: NewVersionDownload.cancel,
+      warning: false,
+      // The chip fills like the limit notices (Ray, 2026-12-12: use the
+      // warning element), so the bar moves visibly as the file arrives.
+      fill: p,
+    );
+  }
 
   @override
   void didUpdateWidget(covariant FloatingBottomNav oldWidget) {
@@ -231,52 +284,52 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
     // A notice sits INSIDE the pill, on one line above the tabs (Ray,
     // 2026-12-06). The pill grows UP only: it keeps the tabs' own width,
     // because the notice reports no intrinsic width of its own.
-    final notice = mode.notice;
+    final notice = mode.notice ?? _downloadNotice();
     final tabsRow = Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          // The leading back segment — PopButton's chevron + label + brand
-          // dash moved inside the pill, split from the tabs by a hairline.
-          // Rendered only when the page passes [FloatingNavTabsMode.back]
-          // (i.e. when it can pop); the page then draws no back button of
-          // its own. The bar's one navigation exception — it never carries
-          // the active indicator (see FloatingNavBack).
-          if (mode.back != null) ...[
-            _BackSegment(back: mode.back!),
-            // The hairline splits back from the tabs. A back-only pill —
-            // empty tabs, no trailing actions: the no-tab-set apps'
-            // pushed routes — has nothing to split from, so it draws none.
-            if (mode.hasEntries)
-              Container(
-                width: 1,
-                height: 26.r,
-                margin: EdgeInsets.symmetric(horizontal: 4.r),
-                color: AppStyle.white.withValues(alpha: 0.16),
-              ),
-          ],
-          for (var i = 0; i < mode.tabs.length; i++)
-            BottomNavigatorItem(
-              selectItem: () {
-                ref.read(floatingProvider.notifier).changeScrolling(false);
-                mode.onSelect(i);
-              },
-              index: i,
-              currentIndex: mode.currentIndex,
-              isScrolling: isScrolling,
-              selectIcon: mode.tabs[i].selectIcon,
-              unSelectIcon: mode.tabs[i].unSelectIcon,
-              label: mode.tabs[i].label,
-              marker: mode.tabs[i].marker,
-              indicator: mode.indicator,
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        // The leading back segment — PopButton's chevron + label + brand
+        // dash moved inside the pill, split from the tabs by a hairline.
+        // Rendered only when the page passes [FloatingNavTabsMode.back]
+        // (i.e. when it can pop); the page then draws no back button of
+        // its own. The bar's one navigation exception — it never carries
+        // the active indicator (see FloatingNavBack).
+        if (mode.back != null) ...[
+          _BackSegment(back: mode.back!),
+          // The hairline splits back from the tabs. A back-only pill —
+          // empty tabs, no trailing actions: the no-tab-set apps'
+          // pushed routes — has nothing to split from, so it draws none.
+          if (mode.hasEntries)
+            Container(
+              width: 1,
+              height: 26.r,
+              margin: EdgeInsets.symmetric(horizontal: 4.r),
+              color: AppStyle.white.withValues(alpha: 0.16),
             ),
-          if (mode.profile != null) _ProfileEntry(profile: mode.profile!),
-          // Not destinations: these invoke a mode rather than moving the
-          // viewer, so they never carry the active indicator.
-          for (final action in mode.trailing)
-            _NavActionButton(action: action, compact: true),
         ],
-      );
+        for (var i = 0; i < mode.tabs.length; i++)
+          BottomNavigatorItem(
+            selectItem: () {
+              ref.read(floatingProvider.notifier).changeScrolling(false);
+              mode.onSelect(i);
+            },
+            index: i,
+            currentIndex: mode.currentIndex,
+            isScrolling: isScrolling,
+            selectIcon: mode.tabs[i].selectIcon,
+            unSelectIcon: mode.tabs[i].unSelectIcon,
+            label: mode.tabs[i].label,
+            marker: mode.tabs[i].marker,
+            indicator: mode.indicator,
+          ),
+        if (mode.profile != null) _ProfileEntry(profile: mode.profile!),
+        // Not destinations: these invoke a mode rather than moving the
+        // viewer, so they never carry the active indicator.
+        for (final action in mode.trailing)
+          _NavActionButton(action: action, compact: true),
+      ],
+    );
     final pill = _Housing(
       radius: notice == null ? 100.r : 30.r,
       // With a companion the pill and the button beside it scale down
@@ -518,7 +571,9 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
     return _ComposerBlock(
       input: mode.input,
       panel: mode.panel,
-      notice: mode.notice,
+      // The chat box shows the update download too (Ray, 2026-12-12: not
+      // sure it was still updating once the sheet closed in chat).
+      notice: mode.notice ?? (mode.input != null ? _downloadNotice() : null),
       leading: reactionsButton,
       leadingActions: mode.leadingActions,
       target: mode.target,
@@ -792,6 +847,9 @@ class _ComposerBlockState extends State<_ComposerBlock> {
   final TextEditingController _own = TextEditingController();
   final FocusNode _focus = FocusNode();
   bool _hasText = false;
+  bool _focused = false;
+  // One field moving between the closed and open layouts keeps its focus.
+  final GlobalKey _fieldKey = GlobalKey();
 
   /// The caller's controller when it passes one (a draft kept per chat),
   /// else the bar's own.
@@ -807,9 +865,11 @@ class _ComposerBlockState extends State<_ComposerBlock> {
     super.initState();
     _controller.addListener(_textChanged);
     _hasText = _controller.text.trim().isNotEmpty;
-    _focus.addListener(
-      () => widget.input?.onFocusChanged?.call(_focus.hasFocus),
-    );
+    _focus.addListener(() {
+      if (_focus.hasFocus != _focused)
+        setState(() => _focused = _focus.hasFocus);
+      widget.input?.onFocusChanged?.call(_focus.hasFocus);
+    });
   }
 
   @override
@@ -830,6 +890,10 @@ class _ComposerBlockState extends State<_ComposerBlock> {
     _focus.dispose();
     super.dispose();
   }
+
+  /// Closed: nothing typed, not focused, nothing risen above the field.
+  bool get _collapsed =>
+      !_focused && !_hasText && widget.panel == null && widget.input != null;
 
   void _submit() {
     final text = _controller.text.trim();
@@ -915,75 +979,141 @@ class _ComposerBlockState extends State<_ComposerBlock> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          if (input != null && !input.enabled)
-                            Padding(
-                              padding: EdgeInsets.only(right: 8.r),
-                              child: Icon(
-                                Remix.lock_line,
-                                size: 17.r,
-                                color: AppStyle.white.withOpacity(0.42),
+                      // Closed (Ray 2026-12-07): not tapped and nothing
+                      // typed, the leading buttons hide and the placeholder
+                      // shares one row with the right-hand buttons. A tap
+                      // opens it: the field takes the upper row and the
+                      // leading buttons come back below.
+                      if (_collapsed)
+                        Row(
+                          children: [
+                            if (input != null && !input.enabled)
+                              Padding(
+                                padding: EdgeInsets.only(right: 8.r),
+                                child: Icon(
+                                  Remix.lock_line,
+                                  size: 17.r,
+                                  color: AppStyle.white.withOpacity(0.42),
+                                ),
                               ),
-                            ),
-                          Expanded(
-                            child: TextField(
-                              controller: _controller,
-                              focusNode: _focus,
-                              enabled: enabled,
-                              minLines: 1,
-                              maxLines: 4,
-                              textInputAction: TextInputAction.send,
-                              onSubmitted: (_) => _submit(),
-                              style: TextStyle(
-                                fontSize: 15.sp,
-                                color: AppStyle.white,
-                              ),
-                              cursorColor: AppStyle.primary,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                contentPadding: EdgeInsets.zero,
-                                hintText: input?.placeholder ?? '',
-                                hintStyle: TextStyle(
+                            Expanded(
+                              child: TextField(
+                                key: _fieldKey,
+                                controller: _controller,
+                                focusNode: _focus,
+                                enabled: enabled,
+                                minLines: 1,
+                                maxLines: 4,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) => _submit(),
+                                style: TextStyle(
                                   fontSize: 15.sp,
-                                  color: AppStyle.white.withOpacity(0.45),
+                                  color: AppStyle.white,
+                                ),
+                                cursorColor: AppStyle.primary,
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: EdgeInsets.zero,
+                                  hintText: input?.placeholder ?? '',
+                                  hintStyle: TextStyle(
+                                    fontSize: 15.sp,
+                                    color: AppStyle.white.withOpacity(0.45),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 14.h),
-                      Row(
-                        children: [
-                          if (widget.leading != null) widget.leading!,
-                          if (widget.target != null) ...[
-                            SizedBox(width: 8.r),
-                            _TargetChip(target: widget.target!),
+                            for (final action in widget.actions)
+                              _NavActionButton(action: action, compact: true),
+                            // Send joins the control row rather than sitting
+                            // inside the text, so the block keeps clean lines.
+                            if (enabled && _hasText)
+                              _NavActionButton(
+                                compact: true,
+                                action: FloatingNavAction(
+                                  icon: Remix.arrow_up_line,
+                                  label: input.placeholder,
+                                  active: true,
+                                  onTap: _submit,
+                                ),
+                              ),
                           ],
-                          for (final action in widget.leadingActions)
-                            _NavActionButton(action: action, compact: true),
-                          const Spacer(),
-                          for (final action in widget.actions)
-                            _NavActionButton(action: action, compact: true),
-                          // Send joins the control row rather than sitting
-                          // inside the text, so the block keeps clean lines.
-                          if (enabled && _hasText)
-                            _NavActionButton(
-                              compact: true,
-                              action: FloatingNavAction(
-                                icon: Remix.arrow_up_line,
-                                label: input.placeholder,
-                                active: true,
-                                onTap: _submit,
+                        )
+                      else ...[
+                        Row(
+                          children: [
+                            if (input != null && !input.enabled)
+                              Padding(
+                                padding: EdgeInsets.only(right: 8.r),
+                                child: Icon(
+                                  Remix.lock_line,
+                                  size: 17.r,
+                                  color: AppStyle.white.withOpacity(0.42),
+                                ),
+                              ),
+                            Expanded(
+                              child: TextField(
+                                key: _fieldKey,
+                                controller: _controller,
+                                focusNode: _focus,
+                                enabled: enabled,
+                                minLines: 1,
+                                maxLines: 4,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) => _submit(),
+                                style: TextStyle(
+                                  fontSize: 15.sp,
+                                  color: AppStyle.white,
+                                ),
+                                cursorColor: AppStyle.primary,
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: EdgeInsets.zero,
+                                  hintText: input?.placeholder ?? '',
+                                  hintStyle: TextStyle(
+                                    fontSize: 15.sp,
+                                    color: AppStyle.white.withOpacity(0.45),
+                                  ),
+                                ),
                               ),
                             ),
-                        ],
-                      ),
+                          ],
+                        ),
+                        SizedBox(height: 14.h),
+                        Row(
+                          children: [
+                            if (widget.leading != null) widget.leading!,
+                            if (widget.target != null) ...[
+                              SizedBox(width: 8.r),
+                              _TargetChip(target: widget.target!),
+                            ],
+                            for (final action in widget.leadingActions)
+                              _NavActionButton(action: action, compact: true),
+                            const Spacer(),
+                            for (final action in widget.actions)
+                              _NavActionButton(action: action, compact: true),
+                            // Send joins the control row rather than sitting
+                            // inside the text, so the block keeps clean lines.
+                            if (enabled && _hasText)
+                              _NavActionButton(
+                                compact: true,
+                                action: FloatingNavAction(
+                                  icon: Remix.arrow_up_line,
+                                  label: input.placeholder,
+                                  active: true,
+                                  onTap: _submit,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1098,24 +1228,29 @@ class _NavActionButton extends StatelessWidget {
       color: fill,
       shape: text != null
           ? StadiumBorder(
-              side: action.color != null || action.danger || action.active || compact
+              side:
+                  action.color != null ||
+                      action.danger ||
+                      action.active ||
+                      compact
                   ? BorderSide.none
                   : BorderSide(color: AppStyle.white.withOpacity(0.22)),
             )
-          : action.color != null ||
-              action.danger ||
-              action.active ||
-              compact
+          : action.color != null || action.danger || action.active || compact
           ? const CircleBorder()
           : CircleBorder(
               side: BorderSide(color: AppStyle.white.withOpacity(0.22)),
             ),
       child: InkWell(
-        customBorder: text != null ? const StadiumBorder() : const CircleBorder(),
+        customBorder: text != null
+            ? const StadiumBorder()
+            : const CircleBorder(),
         onTap: enabled ? action.onTap : null,
         onLongPress: enabled ? (onLongPress ?? action.onLongPress) : null,
         child: Padding(
-          padding: text != null ? EdgeInsets.symmetric(horizontal: 12.r, vertical: 9.r) : EdgeInsets.all(9.r),
+          padding: text != null
+              ? EdgeInsets.symmetric(horizontal: 12.r, vertical: 9.r)
+              : EdgeInsets.all(9.r),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -1130,7 +1265,9 @@ class _NavActionButton extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.w600,
-                        color: enabled ? AppStyle.white : AppStyle.white.withOpacity(0.38),
+                        color: enabled
+                            ? AppStyle.white
+                            : AppStyle.white.withOpacity(0.38),
                       ),
                     ),
                   ),
@@ -1304,7 +1441,11 @@ class _ProfileEntry extends StatelessWidget {
                   width: 2.r,
                 ),
               ),
-              child: UserAvatar(user: profile.user, size: 36.r),
+              // A 2px gap of pill colour between ring and picture, so the
+              // ring reads even when the picture is the brand colour too
+              // (Ray, 2026-12-09: the Sticks profile looked unlit).
+              alignment: Alignment.center,
+              child: UserAvatar(user: profile.user, size: 32.r),
             ),
           ),
         ),
@@ -1384,11 +1525,23 @@ class FloatingNavNoticeStrip extends StatelessWidget {
 
   const FloatingNavNoticeStrip({super.key, required this.notice});
 
+  /// Whether the solid fill reaches past [at] (0 to 1 across the chip), so
+  /// what sits there is drawn white on the fill.
+  bool _over(double at) => notice.fill != null && notice.fill! >= at;
+
   @override
   Widget build(BuildContext context) {
-    final tint = notice.warning
-        ? const Color(0xFFB45309) // amber 700: white ink at 5:1
-        : AppStyle.bottomNavigationBarColor;
+    // The chip look (Ray, 2026-12-11, render approved): a light surface
+    // inside the nav, like a reply quote. A warning shows an amber icon on
+    // the left and its action in amber; the text stays dark.
+    const amber = Color(0xFFB45309); // amber 700
+    const ink = Color(0xFF1A1A1A);
+    // A limit turns from amber to red as it nears full (Ray 2026-12-11).
+    final accent = !notice.warning
+        ? ink
+        : notice.fill == null
+            ? amber
+            : Color.lerp(amber, const Color(0xFFB91C1C), ((notice.fill! - 0.8) / 0.15).clamp(0.0, 1.0))!;
     // The nav floats over the page outside any Scaffold, so the notice
     // brings its own Material: without it the buttons throw "No Material
     // widget found".
@@ -1399,23 +1552,38 @@ class FloatingNavNoticeStrip extends StatelessWidget {
         padding: EdgeInsetsDirectional.only(
           start: 12.r,
           end: notice.onDismiss == null ? 6.r : 0,
-          top: 4.r,
-          bottom: 4.r,
+          top: 2.r,
+          bottom: 2.r,
         ),
-        constraints: BoxConstraints(minHeight: 36.r),
+        constraints: BoxConstraints(minHeight: 40.r),
         decoration: BoxDecoration(
-          color: tint.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(20.r),
+          color: AppStyle.white.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(14.r),
+          gradient: notice.fill == null
+              ? null
+              : LinearGradient(
+                  // A solid fill up to the level (amber, red near full), then
+                  // a lighter band just past it, as if it tried to fill
+                  // further (Ray 2026-12-11).
+                  colors: [accent, accent, _filled(accent, 0.35), _filled(accent, 0.35), AppStyle.white, AppStyle.white],
+                  stops: [0, _f(notice.fill!), _f(notice.fill!), _f(notice.fill! + 0.02), _f(notice.fill! + 0.02), 1],
+                ),
         ),
         child: Row(
           children: [
+            if (notice.warning) ...[
+              Icon(Remix.error_warning_line, size: 18.r, color: _over(0.05) ? AppStyle.white : accent),
+              SizedBox(width: 8.r),
+            ],
             Expanded(
               child: Text(
                 notice.message,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                // A notice with no button or close reads centred (Ray 2026-12-11).
+                textAlign: notice.actionLabel == null && notice.onDismiss == null ? TextAlign.center : TextAlign.start,
                 style: TextStyle(
-                  color: AppStyle.white,
+                  color: _over(0.5) ? AppStyle.white : ink,
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1426,10 +1594,9 @@ class FloatingNavNoticeStrip extends StatelessWidget {
                 key: const ValueKey('floating_nav.notice.action'),
                 onPressed: notice.onAction,
                 style: TextButton.styleFrom(
-                  foregroundColor: AppStyle.white,
-                  backgroundColor: AppStyle.white.withValues(alpha: 0.18),
-                  padding: EdgeInsets.symmetric(horizontal: 10.r),
-                  minimumSize: Size(0, 28.r),
+                  foregroundColor: _over(0.9) ? AppStyle.white : accent,
+                  padding: EdgeInsets.symmetric(horizontal: 8.r),
+                  minimumSize: Size(0, 32.r),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: const StadiumBorder(),
                 ),
@@ -1437,8 +1604,8 @@ class FloatingNavNoticeStrip extends StatelessWidget {
                   notice.actionLabel!,
                   maxLines: 1,
                   style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -1446,7 +1613,7 @@ class FloatingNavNoticeStrip extends StatelessWidget {
               IconButton(
                 key: const ValueKey('floating_nav.notice.dismiss'),
                 onPressed: notice.onDismiss,
-                icon: Icon(Remix.close_line, size: 18.r, color: AppStyle.white),
+                icon: Icon(Remix.close_line, size: 18.r, color: _over(0.95) ? AppStyle.white : ink),
                 visualDensity: VisualDensity.compact,
               ),
           ],
@@ -1455,6 +1622,10 @@ class FloatingNavNoticeStrip extends StatelessWidget {
     );
   }
 }
+
+/// The battery fill: the accent lightly over white, opaque.
+Color _filled(Color accent, double a) => Color.alphaBlend(accent.withValues(alpha: a), AppStyle.white);
+double _f(double v) => v.clamp(0.0, 1.0);
 
 /// Reports only [floor] as its intrinsic width, so the tab pill's
 /// [IntrinsicWidth] sizes to the tabs and a notice inside never widens a

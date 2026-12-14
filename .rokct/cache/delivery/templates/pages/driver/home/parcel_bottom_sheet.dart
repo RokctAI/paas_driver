@@ -28,7 +28,7 @@ import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:${package}/presentation/component/maps_list.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'package:${package}/presentation/pages/home/widgets/approve_dialog.dart';
@@ -50,10 +50,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
           context: context,
           parcelId: parcel?.id,
         );
-    DriverSheet.show(
-      context,
-      modal: RateCustomer(parcel: parcel),
-    );
+    showAppSheet<void>(context, (_) => RateCustomer(parcel: parcel), scroll: false);
   }
 
   /// COD parcels only: confirm the cash actually received from the
@@ -65,9 +62,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
       text: (parcel?.codAmount ?? 0).toString(),
     );
     final cashFormKey = GlobalKey<FormState>();
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: StatefulBuilder(
+    showAppSheet<void>(context, (_) => StatefulBuilder(
         builder: (dialogContext, setState) {
           return Container(
             decoration: BoxDecoration(
@@ -129,8 +124,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
+      ));
   }
 
   @override
@@ -488,10 +482,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
                             ),
                       onPressed: () {
                         if (ref.watch(homeProvider).isGoRestaurant) {
-                          AppHelpers.showAlertDialog(
-                            context: context,
-                            child: ApproveOrderDialog(parcel: parcel),
-                          );
+                          showAppSheet<void>(context, (_) => ApproveOrderDialog(parcel: parcel));
                         } else if (_hasCodToCollect) {
                           // COD parcels confirm the collected cash before
                           // the parcel is finished.

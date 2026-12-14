@@ -21,6 +21,7 @@ import 'package:base_sdk/src/application/app_widget/app_provider.dart';
 import 'package:base_sdk/src/presentation/adaptive/breakpoints.dart';
 import 'package:base_sdk/src/di/injection.dart';
 import 'package:base_sdk/src/domain/interface/settings.dart';
+import 'package:base_sdk/src/services/app_error_reporter.dart';
 import 'package:base_sdk/src/services/app_ui_keys.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/route_memory.dart';
@@ -54,6 +55,7 @@ class AppWidget extends ConsumerWidget {
     if (!_remembered) {
       _remembered = true;
       RouteMemory.attach(_appRouter);
+      AppErrorReporter.screen = () => _appRouter.topMatch.name;
     }
     // WATCH, not refresh. Refreshing the provider read the state once and
     // subscribed to nothing, so this MaterialApp never rebuilt when the theme
@@ -86,7 +88,9 @@ class AppWidget extends ConsumerWidget {
                 // BuildContext (e.g. comms' DesktopNotificationPoller)
                 // surface SnackBars — see base_sdk AppUiKeys.
                 scaffoldMessengerKey: AppUiKeys.scaffoldMessenger,
-                routerDelegate: _appRouter.delegate(),
+                routerDelegate: _appRouter.delegate(
+                  navigatorObservers: () => [AppErrorReporter.newObserver()],
+                ),
                 routeInformationParser: _appRouter.defaultRouteParser(),
                 locale: Locale(state.activeLanguage?.locale ?? 'en'),
                 // AppBarTheme.systemOverlayStyle: without it every Material

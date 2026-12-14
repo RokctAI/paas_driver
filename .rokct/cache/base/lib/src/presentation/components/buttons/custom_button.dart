@@ -14,6 +14,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:base_sdk/src/presentation/theme/theme.dart';
@@ -68,14 +69,8 @@ class CustomButton extends StatelessWidget {
         ),
         onPressed: isLoading ? null : onPressed,
         child: isLoading
-            ? SizedBox(
-                width: 20.r,
-                height: 20.r,
-                child: CircularProgressIndicator(
-                  color: textColor,
-                  strokeWidth: 2.r,
-                ),
-              )
+            // A shimmer bar in the button while the action runs (no spinners, Ray).
+            ? SizedBox(width: 80.r, height: 12.r, child: const Loading())
             : Row(
                 // min: a button laid out with unbounded width (a fixed
                 // `weight` straight in a Row) must not throw on the

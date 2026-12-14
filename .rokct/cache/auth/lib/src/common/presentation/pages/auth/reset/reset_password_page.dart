@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import '../phone_check.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -129,7 +130,7 @@ class ResetPasswordPage extends ConsumerWidget {
                               },
                               validator: (s) {
                                 if (AppConstants.isNumberLengthAlwaysSame &&
-                                    (s?.isValidNumber() ?? true)) {
+                                    !phoneIsValid(s)) {
                                   return AppHelpers.getTranslation(
                                     TrKeys.phoneNumberIsNotValid,
                                   );

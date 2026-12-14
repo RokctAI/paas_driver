@@ -14,6 +14,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -48,14 +49,7 @@ class ResendButton extends StatelessWidget {
       onPressed: onPressed,
       child: isTimeExpired
           ? isResending
-              ? SizedBox(
-                  width: 10.r,
-                  height: 10.r,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.r,
-                    color: AppStyle.white,
-                  ),
-                )
+              ? SizedBox(width: 40.r, height: 10.r, child: const Loading())
               : Icon(iconData, color: AppStyle.white, size: 20)
           : Text(
               title,

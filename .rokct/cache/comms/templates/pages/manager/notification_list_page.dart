@@ -124,10 +124,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
       return false;
     }
     if (!mounted) return false;
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: Text('${notification.body ?? notification.title}'),
-    );
+    showAppSheet<void>(context, (_) => Text('${notification.body ?? notification.title}'));
     return false;
   }
 

@@ -23,7 +23,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:delivery_sdk/src/driver/application/order/order_provider.dart';
 import 'package:delivery_sdk/src/driver/presentation/home/driver_root_nav.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
@@ -93,11 +93,7 @@ class _OrderHistoryPageState extends ConsumerState<OrderHistoryPage> {
           children: [
             GestureDetector(
               onTap: () {
-                DriverSheet.show(
-                  context,
-                  paddingTop: MediaQuery.paddingOf(context).top,
-                  modal: const FilterScreen(),
-                );
+                showAppSheet<void>(context, (_) => const FilterScreen(), scroll: false);
               },
               child: Container(
                 decoration: BoxDecoration(

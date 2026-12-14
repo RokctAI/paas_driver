@@ -15,6 +15,7 @@
 import 'package:intl/intl.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -371,12 +372,9 @@ class _OrderDetailsModalState extends ConsumerState<OrderDetailsModal> {
                       state.order?.afterDeliveredImage != null)
                     GestureDetector(
                       onTap: () {
-                        AppHelpers.showAlertDialog(
-                          context: context,
-                          child: ImageDialog(
+                        showAppSheet<void>(context, (_) => ImageDialog(
                             img: state.order?.afterDeliveredImage,
-                          ),
-                        );
+                          ));
                       },
                       child: Container(
                         margin: EdgeInsets.only(top: 8.h),

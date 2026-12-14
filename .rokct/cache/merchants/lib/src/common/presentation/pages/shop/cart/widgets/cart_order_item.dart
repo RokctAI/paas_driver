@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -408,9 +409,7 @@ class CartOrderItem extends StatelessWidget {
                         builder: (context, provider, child) {
                           return IconButton(
                             onPressed: () {
-                              AppHelpers.showAlertDialog(
-                                context: context,
-                                child: NoteProduct(
+                              showAppSheet<void>(context, (_) => NoteProduct(
                                   isSave: cartTwo == null,
                                   comment: cartTwo?.note,
                                   onTap: (s) {
@@ -421,8 +420,7 @@ class CartOrderItem extends StatelessWidget {
                                           note: s,
                                         );
                                   },
-                                ),
-                              );
+                                ));
                             },
                             icon: Icon(
                               Remix.edit_box_line,

@@ -1117,6 +1117,20 @@ class TrKeys {
   static const String oneMoreWorkedExample = 'want_one_more_worked_example';
   static const String oneTrackOnlyExplainer = 'you_take_one_maths_track_not_both';
   static const String online = 'online';
+  // Shared connectors (Ray 2026-12-07/08): one list for every module and Sticks.
+  static const String connectors = 'connectors';
+  static const String connectorsSub = 'connectors_connect_once';
+  static const String connectorsCardSub = 'connectors_card_sub';
+  static const String connectorConnected = 'connector_connected';
+  static const String connectorAvailable = 'connector_available';
+  static const String connectorConnect = 'connector_connect';
+  static const String connectorDisconnect = 'connector_disconnect';
+  static const String connectorAnyMailbox = 'connector_any_mailbox';
+  static const String connectorEmailAddress = 'connector_email_address';
+  static const String connectorIncomingServer = 'connector_incoming_server';
+  static const String connectorOutgoingServer = 'connector_outgoing_server';
+  static const String connectorPasswordStaysHere = 'connector_password_stays_here';
+  static const String connectorCouldNotConnect = 'connector_could_not_connect';
   static const String rateThisApp = 'rate_this_app';
   /// Profile footer link to the licence notices.
   static const String licences = 'licences';
@@ -1126,9 +1140,12 @@ class TrKeys {
   static const String sendFeedback = 'send_feedback';
   static const String rateInStore = 'rate_us_in_the_store';
   static const String whatsNewIn = 'whats_new_in';
+  static const String whatsNew = 'whats_new';
   static const String newVersionAvailable = 'new_version_available';
   static const String youHaveVersion = 'you_have_version';
   static const String downloading = 'downloading';
+  static const String updateReady = 'update_ready';
+  static const String install = 'install';
   static const String downloadFailed = 'download_failed_try_again';
   static const String onlineHelper = 'online.helper';
   static const String onlyGradeRLessonsSoFar = 'only_grade_r_lessons_so_far';

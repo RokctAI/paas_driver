@@ -25,7 +25,7 @@ import 'package:delivery_sdk/src/driver/presentation/deposit/bank_deposit_sheet.
 import 'package:delivery_sdk/src/driver/presentation/deposit/deposit_grammar.dart';
 import 'package:delivery_sdk/src/driver/presentation/deposit/deposit_method_sheet.dart';
 import 'package:delivery_sdk/src/driver/presentation/deposit/deposit_status_page.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The three surfaces of the driver's top-up, in order (frames 49g → 49h
 /// → 49i), started from any "Top up" the driver app draws: the wallet
@@ -64,10 +64,7 @@ abstract final class DriverDepositFlow {
     // emptier answer.
     if (destination == null) return;
 
-    DriverSheet.show(
-      context,
-      surface: false,
-      modal: DepositMethodSheet(
+    showAppSheet<void>(context, (_) => DepositMethodSheet(
         balance: state.balance,
         bankDepositsAccepted: destination.accepting,
         onCard: () {
@@ -84,8 +81,7 @@ abstract final class DriverDepositFlow {
             pickSlip: pickSlip,
           );
         },
-      ),
-    );
+      ), scroll: false);
   }
 
   /// The card branch. Guarded: a composition without wallet_sdk's route
@@ -129,10 +125,7 @@ abstract final class DriverDepositFlow {
         .join(' ');
     final reference = suggestedReference(fullName, now ?? DateTime.now());
 
-    DriverSheet.show(
-      context,
-      surface: false,
-      modal: Consumer(
+    showAppSheet<void>(context, (_) => Consumer(
         builder: (sheetContext, ref, _) {
           final submitting = ref.watch(depositProvider).isSubmitting;
           return BankDepositSheet(
@@ -159,7 +152,6 @@ abstract final class DriverDepositFlow {
             },
           );
         },
-      ),
-    );
+      ), scroll: false);
   }
 }

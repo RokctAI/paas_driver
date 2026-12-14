@@ -40,6 +40,7 @@
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -118,9 +119,7 @@ class _SyncIssuesPageState extends ConsumerState<SyncIssuesPage> {
   }
 
   void _confirmDiscard(SyncIssue issue) {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: Column(
+    showAppSheet<void>(context, (_) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -157,8 +156,7 @@ class _SyncIssuesPageState extends ConsumerState<SyncIssuesPage> {
             ],
           ),
         ],
-      ),
-    );
+      ));
   }
 
   @override

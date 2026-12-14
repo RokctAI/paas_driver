@@ -35,7 +35,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:delivery_sdk/src/driver/application/poi/poi_provider.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_poi.dart';
 import 'package:delivery_sdk/src/driver/presentation/poi/add_poi_sheet.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class PoiSelectorRow extends ConsumerStatefulWidget {
   const PoiSelectorRow({super.key, this.shop});
@@ -62,7 +62,7 @@ class _PoiSelectorRowState extends ConsumerState<PoiSelectorRow> {
   }
 
   void _openList() {
-    DriverSheet.show(context, modal: _PoiPickerSheet(shop: widget.shop));
+    showAppSheet<void>(context, (_) => _PoiPickerSheet(shop: widget.shop), scroll: false);
   }
 
   @override

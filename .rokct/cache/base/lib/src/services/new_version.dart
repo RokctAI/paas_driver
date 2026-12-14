@@ -162,7 +162,34 @@ abstract class NewVersionCheck {
     }
     final url = file ?? (page.startsWith('https://') ? page : null);
     if (url == null) return null;
-    return NewVersion(version: tag, current: _clean(current), url: url, notes: '${release['body'] ?? ''}'.trim());
+    return NewVersion(version: tag, current: _clean(current), url: url, notes: readableNotes('${release['body'] ?? ''}'));
+  }
+
+  /// The release body as the person reads it (Ray, 2026-12-09: the notes
+  /// showed raw formatting): drops the generator's machinery (the
+  /// "Release vX" heading the sheet title already says, the Authors line,
+  /// `---` rules, the collapsed <details> block and any other HTML tag) and
+  /// unwraps single-star italics, which the sheet does not draw.
+  @visibleForTesting
+  static String readableNotes(String body) {
+    var t = body.replaceAll('\r\n', '\n');
+    t = t.replaceAll(RegExp(r'<details>[\s\S]*?</details>', caseSensitive: false), '');
+    t = t.replaceAll(RegExp(r'<[^>]+>'), '');
+    // Commit links the generator writes after each item, "([6c57cd2](url))",
+    // show as raw text: drop them (Ray 2026-12-11: a commit link is a real
+    // link or not there at all). Any other markdown link keeps only its text.
+    t = t.replaceAll(RegExp(r'\s*\(\[[0-9a-f]{7,40}\]\([^)]*\)\)'), '');
+    t = t.replaceAllMapped(RegExp(r'\[([^\]]+)\]\([^)]*\)'), (m) => m[1]!);
+    final out = <String>[];
+    for (final raw in t.split('\n')) {
+      final line = raw.trim();
+      if (RegExp(r'^#{1,6}\s+.*release\s+v?\d', caseSensitive: false).hasMatch(line)) continue;
+      if (RegExp(r'^(-{3,}|\*{3,}|_{3,})$').hasMatch(line)) continue;
+      if (RegExp(r'^\*\*authors?:\*\*', caseSensitive: false).hasMatch(line)) continue;
+      // *text* (not **bold**) becomes text.
+      out.add(raw.replaceAllMapped(RegExp(r'(?<!\*)\*(?!\*)([^*\n]+?)(?<!\*)\*(?!\*)'), (m) => m[1]!));
+    }
+    return out.join('\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
   }
 
   /// Compares dotted versions (`1.2.13` vs `1.2.9`); a build suffix after

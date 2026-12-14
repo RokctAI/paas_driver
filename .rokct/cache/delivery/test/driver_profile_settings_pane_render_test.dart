@@ -28,8 +28,8 @@
 // a detail in a `PlaneHost` plane - Row → Expanded → Planes → Builder -
 // straight under the MaterialApp. No Scaffold, no sheet, no Material at
 // all between the app and the detail's first widget. The sheet the phone
-// opens sits on the bottom-sheet route's Material (and on
-// `DriverSheetSurface`), which is why the same form was fine there.
+// opens sits on the shared sheet's Material (base_sdk `showAppSheet`),
+// which is why the same form was fine there.
 // Embedded, every IconButton and TextFormField in the form threw the
 // first error; Flutter replaces a widget that failed to build with an
 // `ErrorWidget`, whose render box asks for 100000 x 100000, and the
@@ -316,7 +316,7 @@ void main() {
 
   testWidgets('the sheet frame: the same row under a Material at phone '
       'width was never the problem', (tester) async {
-    // What showCustomModalBottomSheet's route gives the sheet: a Material
+    // What the shared sheet (showAppSheet) gives the form: a Material
     // (the BottomSheet's) above the form. The 1.21.5 header renders clean
     // there - the frame, not the form, was the difference.
     const size = Size(390, 844);
@@ -349,7 +349,7 @@ void main() {
         .where((line) => !line.trimLeft().startsWith('//'))
         .join('\n');
     final embedded = src.indexOf('if (widget.embedded) {');
-    final sheet = src.indexOf('return DriverSheetSurface(child: body);');
+    final sheet = src.indexOf('return body;');
 
     test('has an embedded branch before the sheet return', () {
       expect(embedded, isNot(-1));
@@ -368,10 +368,9 @@ void main() {
       );
     });
 
-    test('the sheet path keeps its own surface, no Material of its own', () {
-      // The bottom-sheet route already provides one; the sheet is what
-      // it always was.
-      expect(src.substring(sheet), startsWith('return DriverSheetSurface'));
+    test('the sheet path returns the bare form, no Material of its own', () {
+      // The shared sheet paints the paper and provides the Material.
+      expect(src.substring(sheet), startsWith('return body;'));
       expect('MaterialType.transparency'.allMatches(src), hasLength(1));
       expect(src.indexOf('MaterialType.transparency'), lessThan(sheet));
     });

@@ -40,7 +40,7 @@ import 'package:delivery_sdk/src/driver/application/profile/provider/profile_edi
 import 'package:delivery_sdk/src/driver/application/profile/provider/profile_image_provider.dart';
 import 'package:delivery_sdk/src/driver/application/profile/provider/profile_settings_provider.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/services/courier_constants.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// The driver's Profile settings form: the bottom sheet the profile opens
 /// on a phone (the default), or - [embedded] - the same form as the
@@ -398,13 +398,7 @@ class _EditProfileModalState extends ConsumerState<EditProfileModal> {
                     const Divider(),
                     GestureDetector(
                       onTap: () {
-                        // EditCar's root is already DriverSheetSurface.
-                        DriverSheet.show(
-                          context,
-                          modal: const EditCar(),
-                          surface: false,
-                          paddingTop: 120.h,
-                        );
+                        showAppSheet<void>(context, (_) => const EditCar(), scroll: false);
                       },
                       child: Container(
                         color: AppStyle.transparent,
@@ -493,9 +487,8 @@ class _EditProfileModalState extends ConsumerState<EditProfileModal> {
         ),
       );
     }
-    // The sheet route is transparent (DriverSheet.show, via AppHelpers);
-    // the opaque themed card is this widget's to paint, loader included.
-    return DriverSheetSurface(child: body);
+    // The shared sheet (showAppSheet) paints the themed paper.
+    return body;
   }
 
   /// Saved while embedded: pop the pane back to the profile's default

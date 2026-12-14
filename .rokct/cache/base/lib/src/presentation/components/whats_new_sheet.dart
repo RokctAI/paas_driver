@@ -34,7 +34,7 @@ class WhatsNewSheet extends StatelessWidget {
 
   /// Shows the note when this version has one the person has not seen.
   static Future<void> maybeShow(BuildContext context) async {
-    final note = await WhatsNew.due();
+    final note = await WhatsNew.due() ?? await WhatsNew.serverDue();
     if (note == null || !context.mounted) return;
     await show(context, note);
   }
@@ -53,7 +53,7 @@ class WhatsNewSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppSheetHead(icon: RemixIcons.sparkling_line, title: '${t(TrKeys.whatsNewIn)} ${note.version}'),
+              AppSheetHead(icon: RemixIcons.sparkling_line, title: note.serverTitle == null ? '${t(TrKeys.whatsNewIn)} ${note.version}' : (note.serverTitle!.isEmpty ? t(TrKeys.whatsNew) : '${t(TrKeys.whatsNew)}: ${note.serverTitle}')),
               // Long notes scroll, but no scrollbar shows (Ray, 2026-11-27).
               Flexible(
                 child: ScrollConfiguration(

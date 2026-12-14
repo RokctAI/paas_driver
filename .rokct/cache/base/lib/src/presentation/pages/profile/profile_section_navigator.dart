@@ -52,7 +52,7 @@ import 'package:base_sdk/src/presentation/pages/profile/profile_section_registry
 /// ```dart
 /// onTap: () {
 ///   if (ProfileSectionNavigator.openEditProfile(context)) return;
-///   AppHelpers.showCustomModalBottomSheet(...); // the phone, as before
+///   showAppSheet(context, ...); // the phone, as before
 /// }
 /// ```
 ///

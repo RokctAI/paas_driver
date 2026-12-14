@@ -75,4 +75,30 @@ void main() {
     expect(NoteText.visibleLines('## Only\n'), isEmpty);
     expect(NoteText.visibleLines('Plain words.\n- A bullet'), ['Plain words.', '- A bullet']);
   });
+
+  group('server note', () {
+    String body(String id) => jsonEncode({'message': {'note': {'id': id, 'title': 'Quiet hours', 'notes': 'Pick quiet hours.'}}});
+    Future<WhatsNewNote?> due(String? raw, {List<Uri>? asked}) =>
+        WhatsNew.serverDue(hub: 'https://hub.example/', app: 'sticks', fetch: (u) async {
+          asked?.add(u);
+          return raw;
+        });
+
+    test('first id is only recorded, a new id shows once', () async {
+      final asked = <Uri>[];
+      expect(await due(body('a'), asked: asked), isNull);
+      expect(asked.single.toString(), 'https://hub.example/api/method/api.whats_new.server?app=sticks');
+      final n = await due(body('b'));
+      expect(n?.serverTitle, 'Quiet hours');
+      expect(n?.notes, 'Pick quiet hours.');
+      expect(await due(body('b')), isNull);
+    });
+
+    test('no note, bad body or no hub shows nothing', () async {
+      expect(await due(jsonEncode({'message': {'note': null}})), isNull);
+      expect(await due('not json'), isNull);
+      expect(await due(null), isNull);
+      expect(await WhatsNew.serverDue(hub: '', fetch: (_) async => body('x')), isNull);
+    });
+  });
 }

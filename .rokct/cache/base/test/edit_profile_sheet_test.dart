@@ -214,4 +214,19 @@ void main() {
     // Success pops the sheet route back to the host page.
     expect(find.text('open'), findsOneWidget);
   });
+
+  testWidgets('a typed phone number saves without an OTP step',
+      (tester) async {
+    await openSheet(tester);
+
+    await tester.enterText(
+        find.widgetWithText(TextFormField, '+27810000000'), '+27825550101');
+    await tester.ensureVisible(
+        find.text(AppHelpers.getTranslation(TrKeys.save)));
+    await tester.tap(find.text(AppHelpers.getTranslation(TrKeys.save)));
+    await tester.pumpAndSettle();
+
+    expect(userRepo.editCalls, hasLength(1));
+    expect(userRepo.editCalls.single?.phone, '+27825550101');
+  });
 }

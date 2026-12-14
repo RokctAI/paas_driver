@@ -23,7 +23,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:delivery_sdk/src/driver/application/parcel/parcel_provider.dart';
 import 'package:delivery_sdk/src/driver/presentation/home/driver_root_nav.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:${package}/presentation/pages/parcel/parcel_item.dart';
 
 import 'package:base_sdk/src/presentation/components/loading.dart';
@@ -178,11 +178,7 @@ class _ParcelHistoryPageState extends ConsumerState<ParcelHistoryPage> {
           children: [
             GestureDetector(
               onTap: () {
-                DriverSheet.show(
-                  context,
-                  paddingTop: MediaQuery.paddingOf(context).top,
-                  modal: const FilterScreen(parcel: true),
-                );
+                showAppSheet<void>(context, (_) => const FilterScreen(parcel: true), scroll: false);
               },
               child: Container(
                 decoration: BoxDecoration(

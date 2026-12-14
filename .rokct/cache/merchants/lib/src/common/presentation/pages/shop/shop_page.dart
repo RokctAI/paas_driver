@@ -98,10 +98,7 @@ class _ShopPageState extends ConsumerState<ShopPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (LocalStorage.getUser()?.id != widget.ownerId &&
           widget.cartId != null) {
-        AppHelpers.showAlertDialog(
-          context: context,
-          radius: 16,
-          child: Column(
+        showAppSheet<void>(context, (_) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -143,8 +140,7 @@ class _ShopPageState extends ConsumerState<ShopPage>
                 },
               ),
             ],
-          ),
-        );
+          ));
       }
       if (widget.shop == null) {
         ref.read(shopProvider.notifier)

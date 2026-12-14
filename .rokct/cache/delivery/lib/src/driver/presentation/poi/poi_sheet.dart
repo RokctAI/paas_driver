@@ -33,7 +33,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 
 import 'package:delivery_sdk/src/driver/application/poi/poi_provider.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_poi.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class PoiSheet extends ConsumerStatefulWidget {
   const PoiSheet({super.key, required this.point});
@@ -42,7 +42,7 @@ class PoiSheet extends ConsumerStatefulWidget {
 
   /// Opens the sheet for [point] and reads its sales history.
   static void open(BuildContext context, DriverPoi point) {
-    DriverSheet.show(context, modal: PoiSheet(point: point));
+    showAppSheet<void>(context, (_) => PoiSheet(point: point), scroll: false);
   }
 
   @override

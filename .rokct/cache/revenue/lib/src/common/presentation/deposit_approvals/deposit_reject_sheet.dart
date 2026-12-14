@@ -66,17 +66,9 @@ class _DepositRejectSheetState extends State<DepositRejectSheet> {
     return Container(
       key: const Key('depositRejectSheet'),
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppStyle.cardFor(Theme.of(context).brightness),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(16.r),
-          topRight: Radius.circular(16.r),
-        ),
-      ),
       padding: EdgeInsets.only(
-        left: 16.w,
-        right: 16.w,
-        top: 8.h,
+        left: 20,
+        right: 20,
         bottom: MediaQuery.viewInsetsOf(context).bottom +
             MediaQuery.paddingOf(context).bottom +
             16.h,
@@ -85,17 +77,6 @@ class _DepositRejectSheetState extends State<DepositRejectSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 100.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: AppStyle.strokeFor(Theme.of(context).brightness),
-                borderRadius: BorderRadius.circular(40.r),
-              ),
-            ),
-          ),
-          16.verticalSpace,
           Text(
             AppHelpers.getTranslation('reject_this_deposit'),
             style: AppStyle.interSemi(size: 16),

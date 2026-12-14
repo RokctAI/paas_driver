@@ -13,7 +13,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'dart:io';
-import 'package:base_sdk/src/navigation/embedded_widgets.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +46,7 @@ import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 /// `ProfileSectionRegistry.I.onEditProfile`) to the one shipped
 /// edit-own-details flow: drag handle, "Profile settings" title, avatar
 /// with the photo-change pencil, EMAIL (read-only once valid),
-/// FIRSTNAME | SURNAME, PHONE NUMBER (read-only, phone-verify flow),
+/// FIRSTNAME | SURNAME, PHONE NUMBER (typed, saved unverified),
 /// DATE OF BIRTH picker, GENDER dropdown, and Save — driven end to end
 /// by base_sdk's own [editProfileProvider]
 /// (EditProfileNotifier -> UserRepositoryFacade.editProfile -> the
@@ -58,9 +57,10 @@ import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 /// sheet chrome, light-only `bgGrey`@96% as shipped, now resolves the
 /// dark equivalent from the inherited theme's brightness; and the icon set is
 /// base_sdk's `remixicon` (the glyph is unchanged: `Remix.pencil_line`).
-/// Present it with `AppHelpers.showCustomModalBottomDragSheet(...,
-/// modal: (c) => EditProfileScreen(controller: c))` — the same call the
-/// customer app ships.
+/// Present it in the shared sheet: `showAppSheet(context, (_) =>
+/// DraggableScrollableSheet(expand: false, initialChildSize: .9,
+/// maxChildSize: .9, builder: (_, c) => EditProfileScreen(controller: c)),
+/// scroll: false)`.
 class EditProfileScreen extends ConsumerStatefulWidget {
   final ScrollController controller;
 
@@ -295,16 +295,16 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               ),
                               34.verticalSpace,
                               OutlinedBorderTextField(
-                                readOnly: true,
+                                // Typed and saved as is (unverified). The
+                                // OTP sheet blocked the save while no SMS
+                                // sender exists (Ray, 2026-12-12).
                                 label: AppHelpers.getTranslation(
                                   TrKeys.phoneNumber,
                                 ).toUpperCase(),
                                 hint: "+1 990 000 00 00",
                                 initialText: user?.phone ?? "",
-                                validation: AppValidators.isNotEmptyValidator,
-                                onTap: () {
-                                  showAppSheet(context, (_) => EmbeddedWidgets.I.phoneVerify(), scroll: false);
-                                },
+                                inputType: TextInputType.phone,
+                                onChanged: event.setPhone,
                               ),
                               34.verticalSpace,
                               OutlinedBorderTextField(

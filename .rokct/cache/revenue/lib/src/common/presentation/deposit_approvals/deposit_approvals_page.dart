@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
@@ -91,9 +92,7 @@ class _DepositApprovalsPageState extends ConsumerState<DepositApprovalsPage> {
   }
 
   void _openReject(DepositRequestRecord request) {
-    AppHelpers.showCustomModalBottomSheet(
-      context: context,
-      modal: Consumer(
+    showAppSheet<void>(context, (_) => Consumer(
         builder: (sheetContext, ref, _) {
           final resolving = ref.watch(depositApprovalsProvider).resolvingId;
           return DepositRejectSheet(
@@ -121,8 +120,7 @@ class _DepositApprovalsPageState extends ConsumerState<DepositApprovalsPage> {
             },
           );
         },
-      ),
-    );
+      ), scroll: false);
   }
 
   void _openSlip(DepositRequestRecord request) {

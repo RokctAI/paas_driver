@@ -17,6 +17,7 @@ import 'dart:ui';
 import 'package:base_sdk/src/navigation/app_routes.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -46,11 +47,7 @@ class _NoConnectionPageState extends ConsumerState<NoConnectionPage> {
   }
 
   void _showNoConnectionDialog() {
-    AppHelpers.showAlertDialog(
-      context: context,
-      isDismissible: false,
-      child: const NoConnectionDialog(),
-    );
+    showAppSheet<void>(context, (_) => const NoConnectionDialog(), dismissible: false);
   }
 
   @override
@@ -131,11 +128,7 @@ class NoConnectionDialog extends ConsumerWidget {
           // Reopen dialog after a short delay
           Future.delayed(const Duration(milliseconds: 500), () {
             if (context.mounted) {
-              AppHelpers.showAlertDialog(
-                context: context,
-                isDismissible: false,
-                child: const NoConnectionDialog(),
-              );
+              showAppSheet<void>(context, (_) => const NoConnectionDialog(), dismissible: false);
             }
           });
         }
@@ -147,11 +140,7 @@ class NoConnectionDialog extends ConsumerWidget {
         // Reopen dialog after a short delay
         Future.delayed(const Duration(milliseconds: 500), () {
           if (context.mounted) {
-            AppHelpers.showAlertDialog(
-              context: context,
-              isDismissible: false,
-              child: const NoConnectionDialog(),
-            );
+            showAppSheet<void>(context, (_) => const NoConnectionDialog(), dismissible: false);
           }
         });
       }

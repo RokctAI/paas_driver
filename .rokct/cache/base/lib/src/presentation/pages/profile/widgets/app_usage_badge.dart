@@ -15,6 +15,7 @@
 // lib/src/presentation/pages/profile/widgets/app_usage_badge.dart
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
 
@@ -175,14 +176,7 @@ class _AppUsageBadgeState extends State<AppUsageBadge> {
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: isLoading
-          ? SizedBox(
-              width: 16.r,
-              height: 16.r,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(AppStyle.primary),
-              ),
-            )
+          ? SizedBox(width: 60.r, height: 12.r, child: const Loading())
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [

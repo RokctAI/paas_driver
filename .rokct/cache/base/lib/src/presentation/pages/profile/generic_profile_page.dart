@@ -17,6 +17,7 @@ import 'dart:math' as math;
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:base_sdk/src/presentation/components/floating_nav/floating_nav_fold.dart';
@@ -380,9 +381,7 @@ class _GenericProfilePageState extends ConsumerState<GenericProfilePage> {
   /// keeps the name, email and picture for up to 30 days so the sign-in page
   /// can offer "Welcome back", unless "Remove from this device" is ticked.
   void _confirmLogout(void Function(BuildContext context) onLogout) {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: LogoutDialogBody(
+    showAppSheet<void>(context, (_) => LogoutDialogBody(
         onCancel: () => Navigator.of(context).pop(),
         onLogout: (removeFromDevice) async {
           // A demo or tour account is never kept: it is not the user's.
@@ -395,8 +394,7 @@ class _GenericProfilePageState extends ConsumerState<GenericProfilePage> {
           Navigator.of(context).pop();
           onLogout(context);
         },
-      ),
-    );
+      ));
   }
 }
 

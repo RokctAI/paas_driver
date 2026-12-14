@@ -1,3 +1,7 @@
+## 1.15.0
+
+- Withdraw, Payout sent, No bank account, Deposit reject and the driver income filter open in the shared sheet (`showAppSheet`): app paper, 24 top corners, the shared handle. Their own card shell and handle are gone.
+
 ## 1.14.14
 
 - feat(i18n): Afrikaans copy for 111 translation keys this SDK uses and English copy for 111, so both languages are complete. No behaviour change in English except proper wording where a key was humanized.

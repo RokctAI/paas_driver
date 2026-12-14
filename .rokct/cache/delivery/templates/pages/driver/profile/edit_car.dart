@@ -41,7 +41,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/services/courier_helpers.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 import 'package:base_sdk/src/presentation/components/loading.dart';
 class EditCar extends ConsumerStatefulWidget {
@@ -498,8 +498,7 @@ class _EditCarState extends ConsumerState<EditCar> {
         ],
       ),
     );
-    // Opened from the Profile settings sheet through the same transparent
-    // sheet route, so it paints the same opaque themed card.
-    return DriverSheetSurface(child: body);
+    // Opened in the shared sheet (showAppSheet), which paints the paper.
+    return body;
   }
 }

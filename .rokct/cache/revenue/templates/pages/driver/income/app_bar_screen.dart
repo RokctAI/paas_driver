@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:revenue_sdk/src/driver/application/statistics/statistics_notifier.dart';
@@ -66,11 +67,7 @@ class AbbBarScreen extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
-                  AppHelpers.showCustomModalBottomSheet(
-                      paddingTop: MediaQuery.paddingOf(context).top,
-                      context: context,
-                      radius: 12,
-                      modal: FilterScreen(
+                  showAppSheet<void>(context, (_) => FilterScreen(
                         isTabBar: false,
                         onChangeDay: (rangeDatePicker) {
                           event.fetchStatistics(
@@ -78,8 +75,7 @@ class AbbBarScreen extends StatelessWidget {
                             endTime: rangeDatePicker.first ?? DateTime.now(),
                           );
                         },
-                      ),
-                      isDarkMode: true);
+                      ), scroll: false);
                 },
                 child: Container(
                   padding: EdgeInsets.all(10.r),

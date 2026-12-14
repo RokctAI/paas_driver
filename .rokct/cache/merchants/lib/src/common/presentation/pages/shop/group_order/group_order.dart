@@ -17,6 +17,7 @@ import 'package:base_sdk/src/navigation/app_routes.dart';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -343,9 +344,7 @@ class _GroupOrderPageState extends ConsumerState<GroupOrderScreen> {
                               }
                             }
                             if (check) {
-                              AppHelpers.showAlertDialog(
-                                context: context,
-                                child: CheckStatusDialog(
+                              showAppSheet<void>(context, (_) => CheckStatusDialog(
                                   cancel: () {
                                     Navigator.pop(context);
                                   },
@@ -371,8 +370,7 @@ class _GroupOrderPageState extends ConsumerState<GroupOrderScreen> {
                                       AppRoutes.I.pushOrderRoute(context);
                                     }
                                   },
-                                ),
-                              );
+                                ));
                             } else if (!checkProduct) {
                               AppHelpers.showCheckTopSnackBarInfo(
                                 context,

@@ -115,9 +115,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
     required ShopOrderNotifier eventOrderShop,
     required ShopState shopState,
   }) {
-    AppHelpers.showAlertDialog(
-      context: context,
-      child: Column(
+    showAppSheet<void>(context, (_) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
@@ -179,8 +177,7 @@ class _ProductScreenState extends ConsumerState<ProductScreen> {
             ],
           ),
         ],
-      ),
-    );
+      ));
   }
 
   /// The page sits under its own GuideHost, so its coach-mark shows here only

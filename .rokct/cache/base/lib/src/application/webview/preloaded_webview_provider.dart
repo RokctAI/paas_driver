@@ -16,6 +16,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -257,7 +258,7 @@ class _WebViewPageState extends ConsumerState<WebViewPage> {
           ),
           // Loading indicator shows while content is loading
           if (isLoading)
-            Center(child: CircularProgressIndicator(color: AppStyle.primary)),
+            const Positioned.fill(child: Loading()),
         ],
       ),
     );

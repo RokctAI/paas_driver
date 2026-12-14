@@ -86,11 +86,21 @@ class EditProfileNotifier extends StateNotifier<EditProfileState> {
 
   Future<void> getPhoto() async {
     final ImagePicker picker = ImagePicker();
-    XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    // A full-size camera photo (12+ MP) made the crop confirm take
+    // seconds (Ray, 2026-12-12). A profile picture needs no more than this.
+    XFile? image = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1080,
+      maxHeight: 1080,
+      imageQuality: 85,
+    );
     if (image != null) {
       CroppedFile? croppedFile = await ImageCropper().cropImage(
         sourcePath: image.path,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        maxWidth: 720,
+        maxHeight: 720,
+        compressQuality: 85,
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Image Cropper',

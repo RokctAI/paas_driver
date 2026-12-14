@@ -15,7 +15,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:base_sdk/src/models/data/parcel_order.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 import 'package:intl/intl.dart' as intl;
 import 'package:base_sdk/src/services/app_helpers.dart';
@@ -40,16 +40,11 @@ class ParcelItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        DriverSheet.show(
-          context,
-          modal: ParcelOrderPage(
+        showAppSheet<void>(context, (_) => ParcelOrderPage(
             parcel: parcel,
             isOrder: isOrder,
             isSet: isSet,
-          ),
-          paddingTop: MediaQuery.paddingOf(context).top,
-          radius: 12,
-        );
+          ), scroll: false);
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 10.h),

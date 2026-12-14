@@ -1,6 +1,8 @@
 {
   "name": "delivery_sdk",
-  "version": "1.37.0",
+  "version": "1.38.1",
+  "_comment_version_1_38_1": "1.38.0 -> 1.38.1: AppHelpers.showAlertDialog callers use showAppSheet.",
+  "_comment_version_1_38_0": "1.37.0 -> 1.38.0: DriverSheet.show and DriverSheetSurface deleted; every driver sheet calls showAppSheet directly.",
   "_comment_version_1_37_0": "1.36.0 -> 1.37.0: driver sheets (DriverSheet.show) opens through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.",
   "_comment_version_1_36_0": "1.35.1 -> 1.36.0: Driver orders (active, available), order history, parcels and parcel history load as shimmering cards shaped like OrdersItem and ParcelItem instead of the three-bar Loading (Ray, 29 Nov 2026: shimmers show the blocks as they will be). Needs base_sdk 1.120.0 (Skeleton, core#1677). Bumped so the composer re-extracts the templates.",
   "_comment_version_1_35_1": "1.35.0 -> 1.35.1: the map app chooser (showMapsChooser) draws each map app's logo in the shared sheet's round slot again, as MapsList did. Needs base_sdk >= 1.118.3 (AppSheetOption leading and the drag handle inside the sheet).",

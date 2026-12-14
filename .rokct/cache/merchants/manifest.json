@@ -1,6 +1,7 @@
 {
   "name": "merchants_sdk",
-  "version": "1.42.0",
+  "version": "1.43.0",
+  "_comment_version_1_43_0": "1.42.0 -> 1.43.0: Every AppHelpers.showAlertDialog call opens showAppSheet directly; base_sdk 1.125.0 deletes showAlertDialog (no aliases). Same look.",
   "_comment_version_1_42_0": "1.41.0 -> 1.42.0: every sheet and question (shop, cart, group-order and manager restaurant/billing sheets) opens through base_sdk's shared app sheet (showAppSheet / askAppConfirm, app_sheet.dart) in the app's own light and dark colours; the old showCustomModalBottomSheet / showCustomModalBottomDragSheet calls, AlertDialogs and ModalWrap / ModalDrag shells are gone (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.",
   "_comment_version_1_41_0": "1.40.0 -> 1.41.0: the shop categories menu, POS quantity, delivery address, customer picker, quick-flow preset picker, logout modal and logout button use base_sdk app_sheet.dart. Needs base_sdk 1.118.2.",
   "_comment_version_1_40_0": "1.39.1 -> 1.40.0: the Manager restaurant hub Delete account row opens base_sdk's shared Delete account sheet (what goes with the account, hold to delete, Keep my account), so it requires base_sdk >= 1.117.0. The delete call itself is unchanged.",

@@ -81,7 +81,7 @@ import 'package:delivery_sdk/src/driver/application/profile/provider/profile_set
 import 'package:delivery_sdk/src/driver/application/home/home_provider.dart';
 import 'package:delivery_sdk/src/driver/presentation/home/driver_root_nav.dart';
 import 'package:delivery_sdk/src/driver/presentation/profile/driver_profile_sections.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 /// Registers the driver's profile content with base_sdk's
 /// [ProfileSectionRegistry]: the header pencil and top-row sign-out, the
@@ -144,23 +144,17 @@ void _openProfileSettings(BuildContext context) {
   // Plane widths: the form in the profile's detail pane (the last plane);
   // the seam answers false on a phone, so the sheet opens as before.
   if (ProfileSectionNavigator.openEditProfile(context)) return;
-  // EditProfileModal's root is already DriverSheetSurface, so no second surface.
   // The form is shorter than the sheet cap, so a content-sized sheet left a
   // gap that showed the profile menu behind it (a faded 'Profile settings'
   // row above the title). Fill the capped height; the parent's max still
   // wins when the sheet is shorter, so this never overflows.
   final double top = MediaQuery.paddingOf(context).top + 32.h;
-  DriverSheet.show(
-    context,
-    modal: ConstrainedBox(
+  showAppSheet<void>(context, (_) => ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: MediaQuery.sizeOf(context).height - top,
       ),
       child: const EditProfileModal(),
-    ),
-    surface: false,
-    paddingTop: top,
-  );
+    ), scroll: false);
 }
 
 void _signOut(BuildContext context) {
@@ -206,11 +200,7 @@ void _openIncome(BuildContext context) {
 }
 
 void _openLanguage(BuildContext context) {
-  DriverSheet.show(
-    context,
-    isDismissible: true,
-    isDrag: false,
-    modal: EmbeddedWidgets.I.languageScreen(
+  showAppSheet<void>(context, (_) => EmbeddedWidgets.I.languageScreen(
       onSave: () {
         Navigator.pop(context);
         ProviderScope.containerOf(
@@ -218,8 +208,7 @@ void _openLanguage(BuildContext context) {
           listen: false,
         ).read(appProvider.notifier).changeLocale(LocalStorage.getLanguage());
       },
-    ),
-  );
+    ), scroll: false, dismissible: false);
 }
 
 /// The shared Delete account sheet (base_sdk): what goes with the account,

@@ -120,10 +120,10 @@ class TranslationSeeder {
     }
   }
 
-  /// Sends every chunk of [rows] through [gateway] under [seedCmd]. Same
-  /// auth posture as the get_mobile_translations fetch: the splash runs
-  /// pre-login, so the endpoint is guest-reachable and insert-only
-  /// server-side.
+  /// Sends every chunk of [rows] through [gateway] under [seedCmd]. The
+  /// endpoint needs a signed-in session (insert-only server-side): a push
+  /// from the pre-login splash is refused and, since the fingerprint is only
+  /// stored on success, goes again on the next fetch once signed in.
   static Future<void> _pushChunks(
     PlatformGateway gateway,
     String seedCmd,

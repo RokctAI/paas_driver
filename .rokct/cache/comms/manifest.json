@@ -1,6 +1,7 @@
 {
   "name": "comms_sdk",
-  "version": "1.24.0",
+  "version": "1.24.1",
+  "_comment_version_1_24_1": "1.24.0 -> 1.24.1: the language tour step opens LanguageScreen through showAppSheet (base_sdk 1.125.0 deleted showCustomModalBottomSheet).",
   "_comment_version_1_24_0": "1.23.7 -> 1.24.0: the manager notification's order sheet open through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals).",
   "_comment_version_1_23_4": "1.23.3 -> 1.23.4: LocalNotifications.show takes optional group and groupTitle; with a group Android stacks the alerts under one heading (silent summary notification), iOS sets the thread id. Without them nothing changes.",
   "_comment_version_1_23_3": "1.23.2 -> 1.23.3: LocalNotifications uses the shell's res/drawable/notification_icon (launcher icon only as fallback) and posts on a new high-importance 'alerts' channel so alerts pop down (see CHANGELOG).",

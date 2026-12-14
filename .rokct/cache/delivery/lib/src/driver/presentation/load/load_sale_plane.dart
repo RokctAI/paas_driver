@@ -54,7 +54,7 @@ import 'package:delivery_sdk/src/driver/presentation/load/load_line_tiles.dart';
 import 'package:delivery_sdk/src/driver/presentation/load/load_missing_notice.dart';
 import 'package:delivery_sdk/src/driver/presentation/poi/poi_selector.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/driver_question_sheet.dart';
-import 'package:delivery_sdk/src/driver/presentation/widgets/driver_sheet_surface.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 class LoadSalePlane extends ConsumerStatefulWidget {
   const LoadSalePlane({super.key, this.loadOrder});
@@ -170,18 +170,13 @@ class _LoadSalePlaneState extends ConsumerState<LoadSalePlane> {
   /// carried the new remaining figures into the slice.
   void _showSold(DriverLoadSale sale) {
     final planeNavigator = Navigator.of(context);
-    DriverSheet.show(
-      context,
-      isDrag: false,
-      isDismissible: false,
-      modal: LoadSaleDoneSheet(
+    showAppSheet<void>(context, (_) => LoadSaleDoneSheet(
         sale: sale,
         onDone: (sheetContext) {
           Navigator.of(sheetContext).maybePop();
           planeNavigator.maybePop();
         },
-      ),
-    );
+      ), scroll: false, dismissible: false);
   }
 
   @override

@@ -1,3 +1,11 @@
+## 1.38.1
+
+- Driver home, delivery, parcel and order detail sheets call `showAppSheet` instead of `AppHelpers.showAlertDialog` (deleted in base_sdk 1.125.0).
+
+## 1.38.0
+
+- Every driver sheet opens straight through base_sdk `showAppSheet`. The `DriverSheet.show` wrapper and `DriverSheetSurface` are deleted (the shared sheet paints the same paper). Same look.
+
 ## 1.37.0
 
 - feat: driver sheets (DriverSheet.show) opens through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.
