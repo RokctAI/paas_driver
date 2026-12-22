@@ -105,8 +105,9 @@
         "android/app/src/main/kotlin/com/app/demo/SessionHandoffBridge.kt": "dce4b6c62147bfce895c9cae5570b8c2c756229700fcfa2cd3dd2d08b43a53e0",
         "android/app/src/main/res/drawable/splash_no_icon.xml": "158735d7d563198af387803ad38ceda355e37bbc65924d36a499f12a4850f969",
         "android/app/src/main/res/values-night/colors.xml": "7326730b7ad77f27409c3fac1737606fdaa3ba7733e738775f174d78fe18d4f3",
-        "android/app/src/main/res/xml/apk_paths.xml": "03e7bcad16a925d2818fd5dffc3e07fe8984ce20e0bf490eb5ca8cdf9aa44727",
-        "android/app/src/main/kotlin/com/app/demo/ApkInstallBridge.kt": "a05bd244481040a27b5137b1d325a50821f4b547ea1fcb5d1c9a14d6926d4287"
+        "android/app/src/main/res/xml/apk_paths.xml": "cbaedc75b46cb3dfe06be342fb6f399ce845ece637e91bba6c99329cc6ce5c80",
+        "android/app/src/main/kotlin/com/app/demo/ApkInstallBridge.kt": "b081fe2b86c6201273c19b5d4f7274e91f508e9a8b9f3b54eb53822250e2fcdf",
+        "android/app/src/main/kotlin/com/app/demo/UpdateWatchBridge.kt": "81bcd996c2dfe3ef824a5d7b68b593f2a7d57d0cf2462b217bed26ae2ad95256"
       },
       "routes": [
         {
@@ -803,7 +804,9 @@
         "assets/demo/comms/api.system.get_global_settings.json": "bd79ef4bf926cae6e9cf15c508f2aa30b0abc3af7bd98fbe5056ee8d18dee941",
         "assets/demo/comms/api.system.get_currencies.json": "cb70e135ab501697b3c14a767decf891e029f2195fea5f40ae70e00cd64ab95b",
         "assets/demo/comms/api.translation.get_mobile_translations.json": "ad9606c0d503b0c27150d2a0c0a82ddf44037a34619f27cbdd7a050d6f7a26fa",
-        "assets/demo/comms/api.language.get_languages.json": "6933ca5d43e6ce955b43f238b728f27e5444585699da1d722e60cae67a5bc16e"
+        "assets/demo/comms/api.language.get_languages.json": "6933ca5d43e6ce955b43f238b728f27e5444585699da1d722e60cae67a5bc16e",
+        "android/app/src/main/kotlin/com/app/demo/NotifyLook.kt": "1e4e0870de98fd142f3bd3d473c38463f11a866d74a87f55e132753d77f27d87",
+        "android/app/src/main/kotlin/com/app/demo/OnePressBridge.kt": "e2808bfd315aaa36389233163f24319fbb444a3202af7f2c68775ae63e1b4374"
       },
       "routes": [
         {
