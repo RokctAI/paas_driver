@@ -805,7 +805,8 @@
         "assets/demo/comms/api.system.get_currencies.json": "cb70e135ab501697b3c14a767decf891e029f2195fea5f40ae70e00cd64ab95b",
         "assets/demo/comms/api.translation.get_mobile_translations.json": "ad9606c0d503b0c27150d2a0c0a82ddf44037a34619f27cbdd7a050d6f7a26fa",
         "assets/demo/comms/api.language.get_languages.json": "6933ca5d43e6ce955b43f238b728f27e5444585699da1d722e60cae67a5bc16e",
-        "android/app/src/main/kotlin/com/app/demo/NotifyLook.kt": "1e4e0870de98fd142f3bd3d473c38463f11a866d74a87f55e132753d77f27d87"
+        "android/app/src/main/kotlin/com/app/demo/NotifyLook.kt": "1e4e0870de98fd142f3bd3d473c38463f11a866d74a87f55e132753d77f27d87",
+        "android/app/src/main/kotlin/com/app/demo/OnePressBridge.kt": "e2808bfd315aaa36389233163f24319fbb444a3202af7f2c68775ae63e1b4374"
       },
       "routes": [
         {
