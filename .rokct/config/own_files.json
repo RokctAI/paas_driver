@@ -1,0 +1,97 @@
+{
+  "_comment": "Native files the driver app keeps its own version of. Every compose compares the rest with the SDKs and stops on an old copy. How it works: The-Rokct-Protocol core/utils/flutter/composer/README.md.",
+  "files": {
+    "android/app/build.gradle": {
+      "template": "ea40ec5b47f98c1717d8cf89197ed8720c8bbd8d61bd01602aafe5bf01e6fff9",
+      "why": "Its own Firebase parts, in test builds too."
+    },
+    "android/app/src/main/AndroidManifest.xml": {
+      "template": "2b4780c1bfa6ddace629a2fc98cec94ca78be429ba8ca4fc7af56899ee2fd56c",
+      "why": "Holds the lines each composed SDK adds (permissions, activities, receivers) and the app's own entries."
+    },
+    "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+      "template": "0f8ba640389248ef1042f6ad5e1d227a9cb2289bd806d15deb84889096ecd7ce",
+      "why": "The driver app's own logo."
+    },
+    "android/app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+      "template": "12bc7f24da8e062aa53882dfa05f1d47cb89977e1e6f37dbc62354c2efd09550",
+      "why": "The driver app's own logo."
+    },
+    "android/app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+      "template": "e72cd68c4fc86130aa94f3cfa3e5a84afad6ff5a365b25a279ed56059cc3e26a",
+      "why": "The driver app's own logo."
+    },
+    "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+      "template": "b247895d5083646dfd6a8039e990a59d9cd2ee2476540d0b780e7f0be00f9b72",
+      "why": "The driver app's own logo."
+    },
+    "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+      "template": "ac28999aa0f66c0855654e8a0a462a8dcbf0255e0ece057ff63865007aa4513e",
+      "why": "The driver app's own logo."
+    },
+    "android/app/src/main/res/values-night-v31/styles.xml": {
+      "template": "7ce5809c52b67acecc67e0d61f0201d822ea8356f752dfc448e20f30f2946bb8",
+      "why": "The first moment of opening still shows Android's page with the app's icon. The SDK's quieter one changes what people see, so it waits for Ray (agent queue item 733)."
+    },
+    "android/app/src/main/res/values-night/styles.xml": {
+      "template": "b06773e7484b4abded4b8cd067dbfebb39fe85d3e5ff54042d720487acbfb339",
+      "why": "How the start page looks. The SDK's version covers the phone's bars, which people see, so it waits for Ray (agent queue item 733)."
+    },
+    "android/app/src/main/res/values-v31/styles.xml": {
+      "template": "5a93f0299ae45b72ffc58b593047773eb926dbd2b46b164e7426e8e65867d263",
+      "why": "The first moment of opening still shows Android's page with the app's icon. The SDK's quieter one changes what people see, so it waits for Ray (agent queue item 733)."
+    },
+    "android/app/src/main/res/values/strings.xml": {
+      "template": "d4161c550e4a6acefcbda86b5cc8d2701d7cc78dac66b3bca10a5ffd20c37623",
+      "why": "The driver app's own app name."
+    },
+    "ios/.gitignore": {
+      "template": "83a3f5f8be2050c5003fe361e2086d79ee0cfe7d3fc3be82504a940e897b9439",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Podfile": {
+      "template": "839b5d462e0fb36812235f1ba15da6b763b049caa59adb066f16ffad7223159d",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Podfile.lock": {
+      "template": "b6fc80acd78f6b7324f179314fe33d48f3b8b96669ac72246b478544900f4f2c",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner.xcodeproj/project.pbxproj": {
+      "template": "34f1ab7574820c1e145c0e0f93a6226a296b565a7d068e4fb5e3ce0d08c58c19",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/AppDelegate.swift": {
+      "template": "d00902a0dbdc2164257beecc44c5e08ede94aa28937ead23a434d1e4f99efe15",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+      "template": "e30deaa1fc4f632b2d75ee85989cda641f45056e6e997ed40dfd4246d33a5c62",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/Assets.xcassets/LaunchBackground.imageset/background.png": {
+      "template": "295fab9f50067c7ce1188e2dfda95ca2fddf0d4bff7c6e44de437ac1ef2642ba",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage.png": {
+      "template": "6232f04b8562a8faace7ebe3d0e3ecce31e6a73483d0a1a2e0cfc07732135557",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@2x.png": {
+      "template": "6232f04b8562a8faace7ebe3d0e3ecce31e6a73483d0a1a2e0cfc07732135557",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage@3x.png": {
+      "template": "6232f04b8562a8faace7ebe3d0e3ecce31e6a73483d0a1a2e0cfc07732135557",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/Info.plist": {
+      "template": "c22ccfceecf4f3d90ba495832ebfd31df4674855ffc851e626e4e24c6cfeac99",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    },
+    "ios/Runner/Runner.entitlements": {
+      "template": "aebada845ce0ff860fa6dafa58b310de50e905de485b9a161236216cb699c0a1",
+      "why": "The driver app's own iPhone project, a first copy from before the SDKs had one. No iPhone app is built from it yet: compare the whole folder before the first one."
+    }
+  }
+}
