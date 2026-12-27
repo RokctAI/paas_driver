@@ -6,7 +6,7 @@
       "why": "An older copy with another NDK and without the line that holds home_widget's glance back; nothing in it is only the driver's any more. Take the template over with the next change here."
     },
     "android/app/src/main/AndroidManifest.xml": {
-      "template": "19629db93cd5ae5ee63b254945675c1c6f141c3690dfcc38013330f8181bd486",
+      "template": "80d735684aebee5a6a2118d233aea3514682ea1628b1a1c1936986598680cb1b",
       "why": "Holds the lines each composed SDK adds (permissions, activities, receivers) and the app's own entries."
     },
     "android/app/src/main/res/mipmap-hdpi/ic_launcher.png": {
