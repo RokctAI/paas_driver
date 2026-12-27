@@ -195,7 +195,7 @@ dependencies {
     // Java 8+ API desugaring (required by flutter_local_notifications)
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
 
-    implementation platform('com.google.firebase:firebase-bom:32.7.2')
-    implementation 'com.google.firebase:firebase-analytics-ktx'
-    implementation("com.google.firebase:firebase-inappmessaging-display-ktx")
+    // No Firebase Analytics or In-App Messaging here (Ray, 2026-12-27): they
+    // tell Google who opens the app. Messages to the phone need neither; the
+    // Firebase plugins bring their own parts and versions.
 }
