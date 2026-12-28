@@ -40,8 +40,8 @@ class HomeNotifier extends StateNotifier<HomeState> {
   final ProductsRepositoryFacade _productsRepository;
   final BrandsRepositoryFacade _brandsRepository;
 
-  // Cache for preloaded category shops
-  final Map<String, List<ShopData>> _preloadedCategoryShops = {};
+  // The shops of each category that was opened
+  final Map<String, List<ShopData>> _categoryShops = {};
   final Map<String, int> _categoryTotalShops = {};
 
   // Keep track of navigation state to avoid showing loading screens
@@ -80,55 +80,9 @@ class HomeNotifier extends StateNotifier<HomeState> {
     );
   }
 
-  // Function to preload shops for a specific category
-  Future<void> _preloadShopsForCategory(String categoryId) async {
-    if (_preloadedCategoryShops.containsKey(categoryId)) {
-      // Already preloaded
-      return;
-    }
-
-    try {
-      final connected = await AppConnectivity.connectivity();
-      if (!connected) return;
-
-      final response = await _shopsRepository.getShopFilter(
-        categoryId: categoryId,
-        page: 1,
-      );
-
-      response.when(
-        success: (data) {
-          final shopsList = data.data ?? [];
-          _preloadedCategoryShops[categoryId] = shopsList;
-          _categoryTotalShops[categoryId] = data.meta?.total ?? 0;
-          debugPrint(
-            '✅ Preloaded ${shopsList.length} shops for category $categoryId',
-          );
-        },
-        failure: (_, __) {
-          // Silent failure for preloading
-          _preloadedCategoryShops[categoryId] =
-              []; // Store empty list to avoid retrying
-        },
-      );
-    } catch (e) {
-      debugPrint('Error preloading shops for category $categoryId: $e');
-      // Don't store in _preloadedCategoryShops so we might retry later
-    }
-  }
-
-  // Preload shops for all categories
-  Future<void> preloadAllCategoryShops() async {
-    for (final category in state.categories) {
-      if (category.id != null) {
-        _preloadShopsForCategory(category.id!);
-        // Add small delay to avoid overwhelming the server
-        await Future.delayed(const Duration(milliseconds: 100));
-      }
-    }
-  }
-
-  // Modified to use preloaded shops and handle navigation seamlessly
+  // A category's shops are asked for when it is tapped, not for every
+  // category when home opens (agent queue item 699). Until they come the home
+  // shows its loading look; a category opened before shows its last shops.
   void setSelectCategory(int index, BuildContext context) async {
     // If we're in the process of navigating to a shop, don't change state
     if (_isNavigatingToShop) return;
@@ -147,14 +101,14 @@ class HomeNotifier extends StateNotifier<HomeState> {
           ? state.categories[index].id
           : null;
 
-      // Check if we have preloaded shops for this category
-      final bool hasPreloadedShops = categoryId != null &&
-          _preloadedCategoryShops.containsKey(categoryId) &&
-          _preloadedCategoryShops[categoryId] != null;
+      // Check if this category was opened before
+      final bool hasKeptShops = categoryId != null &&
+          _categoryShops.containsKey(categoryId) &&
+          _categoryShops[categoryId] != null;
 
       // Check if there's only one shop and we can navigate directly
-      if (hasPreloadedShops &&
-          _preloadedCategoryShops[categoryId]!.length == 1) {
+      if (hasKeptShops &&
+          _categoryShops[categoryId]!.length == 1) {
         // We're going to navigate to a shop directly - don't show loading
         _isNavigatingToShop = true;
 
@@ -163,13 +117,13 @@ class HomeNotifier extends StateNotifier<HomeState> {
           selectIndexCategory: index,
           selectIndexSubCategory: -1,
           isSelectCategoryLoading: 1, // Already loaded
-          filterShops: _preloadedCategoryShops[categoryId]!,
+          filterShops: _categoryShops[categoryId]!,
           filterMarket: [],
           totalShops: _categoryTotalShops[categoryId] ?? 0,
         );
 
         // Get the shop and navigate
-        final shop = _preloadedCategoryShops[categoryId]!.first;
+        final shop = _categoryShops[categoryId]!.first;
         if (context.mounted) {
           // Navigation callback
           onComplete() {
@@ -188,36 +142,38 @@ class HomeNotifier extends StateNotifier<HomeState> {
         return;
       }
 
-      // Normal category selection - update UI to show loading
+      // Normal category selection: -1 is the loading look of both homes
       state = state.copyWith(
         selectIndexCategory: index,
         selectIndexSubCategory: -1,
-        isSelectCategoryLoading: index,
-        // If we have preloaded shops, use them immediately to prevent "No stores" flash
+        isSelectCategoryLoading: categoryId == null || hasKeptShops ? 1 : -1,
         filterShops:
-            hasPreloadedShops ? _preloadedCategoryShops[categoryId]! : [],
+            hasKeptShops ? _categoryShops[categoryId]! : [],
         filterMarket: [],
         totalShops:
-            hasPreloadedShops ? _categoryTotalShops[categoryId] ?? 0 : 0,
+            hasKeptShops ? _categoryTotalShops[categoryId] ?? 0 : 0,
       );
 
       if (index != -1 && categoryId != null) {
-        // Fetch shops for this category (even if preloaded, to ensure fresh data)
+        // Fetch shops for this category (also when it was opened before, for fresh data)
         final response = await _shopsRepository.getShopFilter(
           categoryId: categoryId,
           page: 1,
         );
+
+        // Another category was tapped, or this one closed, while it loaded
+        final bool stillOpen = state.selectIndexCategory == index;
 
         response.when(
           success: (data) {
             final shopsList = data.data ?? [];
 
             // Update cache
-            _preloadedCategoryShops[categoryId] = shopsList;
+            _categoryShops[categoryId] = shopsList;
             _categoryTotalShops[categoryId] = data.meta?.total ?? 0;
 
             // If we're not navigating directly to a shop, update the state
-            if (!_isNavigatingToShop) {
+            if (!_isNavigatingToShop && stillOpen) {
               // Update state with the shop list
               state = state.copyWith(
                 filterShops: shopsList,
@@ -226,7 +182,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
                 totalShops: data.meta?.total ?? 0,
               );
 
-              // If only one shop was found (and not preloaded earlier), navigate to it
+              // If only one shop was found (and not known before), navigate to it
               if (shopsList.length == 1) {
                 final shop = shopsList.first;
                 _isNavigatingToShop = true;
@@ -245,6 +201,7 @@ class HomeNotifier extends StateNotifier<HomeState> {
             }
           },
           failure: (failure, status) {
+            if (!stillOpen) return;
             // Update state to show error has completed
             state = state.copyWith(isSelectCategoryLoading: 1);
             AppHelpers.showCheckTopSnackBar(context, failure);
@@ -274,9 +231,6 @@ class HomeNotifier extends StateNotifier<HomeState> {
             isCategoryLoading: false,
             categories: data.data ?? [],
           );
-
-          // Start preloading shops for all categories
-          preloadAllCategoryShops();
         },
         failure: (failure, status) {
           state = state.copyWith(isCategoryLoading: false);
@@ -352,9 +306,9 @@ class HomeNotifier extends StateNotifier<HomeState> {
               ? (data.data ?? [])
               : [...state.filterShops, ...(data.data ?? [])];
 
-          // Update preloaded data if this is page 1
+          // Keep them if this is page 1
           if (shopRefreshIndex == 1 && subCategoryId == null) {
-            _preloadedCategoryShops[categoryId] = data.data ?? [];
+            _categoryShops[categoryId] = data.data ?? [];
             _categoryTotalShops[categoryId] = data.meta?.total ?? 0;
           }
 
@@ -446,23 +400,15 @@ class HomeNotifier extends StateNotifier<HomeState> {
             state = state.copyWith(categories: data.data ?? []);
             controller.refreshCompleted();
 
-            // Clear preloaded cache and start fresh on refresh
-            _preloadedCategoryShops.clear();
+            // Start fresh on refresh
+            _categoryShops.clear();
             _categoryTotalShops.clear();
-            preloadAllCategoryShops();
           } else {
             if (data.data?.isNotEmpty ?? false) {
               List<CategoryData> list = List.from(state.categories);
               list.addAll(data.data!);
               state = state.copyWith(categories: list);
               controller.loadComplete();
-
-              // Preload shops for new categories
-              for (final category in data.data ?? []) {
-                if (category.id != null) {
-                  _preloadShopsForCategory(category.id!);
-                }
-              }
             } else {
               categoryIndex--;
               controller.loadNoData();

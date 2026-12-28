@@ -122,12 +122,14 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
     super.initState();
     NewVersionDownload.progress.addListener(_downloadMoved);
     NewVersionDownload.ready.addListener(_downloadMoved);
+    NewVersionDownload.failed.addListener(_downloadMoved);
   }
 
   @override
   void dispose() {
     NewVersionDownload.progress.removeListener(_downloadMoved);
     NewVersionDownload.ready.removeListener(_downloadMoved);
+    NewVersionDownload.failed.removeListener(_downloadMoved);
     super.dispose();
   }
 
@@ -147,6 +149,18 @@ class _FloatingBottomNavState extends ConsumerState<FloatingBottomNav> {
         message: '${t(TrKeys.updateReady)}${v == null ? '' : ' $v'}',
         actionLabel: t(TrKeys.install),
         onAction: () => unawaited(NewVersionDownload.install()),
+        warning: false,
+      );
+    }
+    // The download stopped (no network for too long, the server failed):
+    // say so where the progress was, with Try again, instead of the line
+    // just vanishing (Ray 2026-12-18: "when I come back I won't find it").
+    if (p == null && NewVersionDownload.failed.value) {
+      return FloatingNavNotice(
+        message: '${t(TrKeys.updateDownloadStopped)}${v == null ? '' : ' $v'}',
+        actionLabel: t(TrKeys.updateTryAgain),
+        onAction: () => unawaited(NewVersionDownload.retry()),
+        onDismiss: () => NewVersionDownload.failed.value = false,
         warning: false,
       );
     }
@@ -1525,10 +1539,6 @@ class FloatingNavNoticeStrip extends StatelessWidget {
 
   const FloatingNavNoticeStrip({super.key, required this.notice});
 
-  /// Whether the solid fill reaches past [at] (0 to 1 across the chip), so
-  /// what sits there is drawn white on the fill.
-  bool _over(double at) => notice.fill != null && notice.fill! >= at;
-
   @override
   Widget build(BuildContext context) {
     // The chip look (Ray, 2026-12-11, render approved): a light surface
@@ -1536,9 +1546,13 @@ class FloatingNavNoticeStrip extends StatelessWidget {
     // the left and its action in amber; the text stays dark.
     const amber = Color(0xFFB45309); // amber 700
     const ink = Color(0xFF1A1A1A);
+    // A plain notice's fill (the update download) is ink on a light page;
+    // on a dark page ink would melt into the nav around the chip, so it
+    // fills a mid grey there that still carries white text (Ray 2026-12-18).
+    final dark = Theme.of(context).brightness == Brightness.dark;
     // A limit turns from amber to red as it nears full (Ray 2026-12-11).
     final accent = !notice.warning
-        ? ink
+        ? (notice.fill != null && dark ? const Color(0xFF52525B) : ink)
         : notice.fill == null
             ? amber
             : Color.lerp(amber, const Color(0xFFB91C1C), ((notice.fill! - 0.8) / 0.15).clamp(0.0, 1.0))!;
@@ -1549,12 +1563,6 @@ class FloatingNavNoticeStrip extends StatelessWidget {
       type: MaterialType.transparency,
       child: Container(
         key: const ValueKey('floating_nav.notice'),
-        padding: EdgeInsetsDirectional.only(
-          start: 12.r,
-          end: notice.onDismiss == null ? 6.r : 0,
-          top: 2.r,
-          bottom: 2.r,
-        ),
         constraints: BoxConstraints(minHeight: 40.r),
         decoration: BoxDecoration(
           color: AppStyle.white.withValues(alpha: 0.92),
@@ -1569,56 +1577,100 @@ class FloatingNavNoticeStrip extends StatelessWidget {
                   stops: [0, _f(notice.fill!), _f(notice.fill!), _f(notice.fill! + 0.02), _f(notice.fill! + 0.02), 1],
                 ),
         ),
-        child: Row(
-          children: [
-            if (notice.warning) ...[
-              Icon(Remix.error_warning_line, size: 18.r, color: _over(0.05) ? AppStyle.white : accent),
-              SizedBox(width: 8.r),
-            ],
-            Expanded(
-              child: Text(
-                notice.message,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                // A notice with no button or close reads centred (Ray 2026-12-11).
-                textAlign: notice.actionLabel == null && notice.onDismiss == null ? TextAlign.center : TextAlign.start,
-                style: TextStyle(
-                  color: _over(0.5) ? AppStyle.white : ink,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+        // Whatever lies over the solid fill is drawn white, cut exactly at
+        // the fill's edge, so a word half over the fill stays readable at
+        // every level (Ray 2026-12-18: in dark mode "Downloading" vanished
+        // into the dark fill until 55%). The mask spans the whole chip, the
+        // same box the fill's gradient spans, so the two edges meet.
+        child: _OnFill(
+          fill: notice.fill,
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: 12.r,
+              end: notice.onDismiss == null ? 6.r : 0,
+              top: 2.r,
+              bottom: 2.r,
             ),
-            if (notice.actionLabel != null)
-              TextButton(
-                key: const ValueKey('floating_nav.notice.action'),
-                onPressed: notice.onAction,
-                style: TextButton.styleFrom(
-                  foregroundColor: _over(0.9) ? AppStyle.white : accent,
-                  padding: EdgeInsets.symmetric(horizontal: 8.r),
-                  minimumSize: Size(0, 32.r),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: const StadiumBorder(),
-                ),
-                child: Text(
-                  notice.actionLabel!,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w700,
+            child: Row(
+              children: [
+                if (notice.warning) ...[
+                  Icon(Remix.error_warning_line, size: 18.r, color: accent),
+                  SizedBox(width: 8.r),
+                ],
+                Expanded(
+                  child: Text(
+                    notice.message,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    // A notice with no button or close reads centred (Ray 2026-12-11).
+                    textAlign: notice.actionLabel == null && notice.onDismiss == null ? TextAlign.center : TextAlign.start,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            if (notice.onDismiss != null)
-              IconButton(
-                key: const ValueKey('floating_nav.notice.dismiss'),
-                onPressed: notice.onDismiss,
-                icon: Icon(Remix.close_line, size: 18.r, color: _over(0.95) ? AppStyle.white : ink),
-                visualDensity: VisualDensity.compact,
-              ),
-          ],
+                if (notice.actionLabel != null)
+                  TextButton(
+                    key: const ValueKey('floating_nav.notice.action'),
+                    onPressed: notice.onAction,
+                    style: TextButton.styleFrom(
+                      foregroundColor: notice.warning ? accent : ink,
+                      padding: EdgeInsets.symmetric(horizontal: 8.r),
+                      minimumSize: Size(0, 32.r),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(
+                      notice.actionLabel!,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                if (notice.onDismiss != null)
+                  IconButton(
+                    key: const ValueKey('floating_nav.notice.dismiss'),
+                    onPressed: notice.onDismiss,
+                    icon: Icon(Remix.close_line, size: 18.r, color: ink),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Paints [child] white wherever it lies over the first [fill] of its width
+/// and leaves it as it is beyond, with a hard edge at [fill]. Null or zero
+/// [fill] draws [child] untouched. Left to right in every language, as the
+/// fill itself is.
+class _OnFill extends StatelessWidget {
+  final double? fill;
+  final Widget child;
+
+  const _OnFill({required this.fill, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final f = fill;
+    if (f == null || f <= 0) return child;
+    return ShaderMask(
+      // srcATop keeps the child's own shape and alpha and lays the mask's
+      // colour over it: white over the fill, nothing (so the child's own
+      // colour) past it.
+      blendMode: BlendMode.srcATop,
+      shaderCallback: (bounds) => LinearGradient(
+        colors: const [AppStyle.white, AppStyle.white, Color(0x00FFFFFF), Color(0x00FFFFFF)],
+        stops: [0, _f(f), _f(f), 1],
+      ).createShader(bounds),
+      child: child,
     );
   }
 }

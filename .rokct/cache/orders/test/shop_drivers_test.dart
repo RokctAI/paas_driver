@@ -30,6 +30,7 @@
 //     driver picker is refetched when it comes back.
 
 import 'package:base_sdk/src/handlers/api_result.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/presentation/components/lists/list_language.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:flutter/material.dart';
@@ -46,6 +47,7 @@ import 'package:orders_sdk/src/manager/domain/interface/shop_loads.dart';
 import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
 import 'package:orders_sdk/src/manager/presentation/drivers/shop_drivers_body.dart';
 import 'package:orders_sdk/src/manager/presentation/loads/issue_load_body.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// One roster row exactly as `list_shop_drivers` spells it.
@@ -409,10 +411,10 @@ void main() {
       tester,
     ) async {
       final roster = await pumpRoster(tester, rows: [_driverJson()]);
-      await tester.tap(find.byIcon(Icons.person_remove_alt_1));
+      await tester.tap(find.byIcon(Remix.user_minus_line));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(AppSheetHead), findsOneWidget);
       // The confirmation names what stops working.
       expect(find.textContaining('no longer be issued a load'), findsOneWidget);
       await tester.tap(find.text('Cancel'));
@@ -423,9 +425,9 @@ void main() {
 
     testWidgets('confirming removes the driver and says so', (tester) async {
       final roster = await pumpRoster(tester, rows: [_driverJson()]);
-      await tester.tap(find.byIcon(Icons.person_remove_alt_1));
+      await tester.tap(find.byIcon(Remix.user_minus_line));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Remove driver'));
+      await tester.tap(find.widgetWithText(AppSheetButton, 'Remove driver'));
       await tester.pumpAndSettle();
 
       expect(roster.removed, ['thabo@shop']);
@@ -439,9 +441,9 @@ void main() {
         rows: [_driverJson()],
         writesSucceed: false,
       );
-      await tester.tap(find.byIcon(Icons.person_remove_alt_1));
+      await tester.tap(find.byIcon(Remix.user_minus_line));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Remove driver'));
+      await tester.tap(find.widgetWithText(AppSheetButton, 'Remove driver'));
       await tester.pumpAndSettle();
 
       expect(roster.removed, ['thabo@shop']);

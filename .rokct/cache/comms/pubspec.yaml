@@ -1,6 +1,6 @@
 name: comms_sdk
 description: "comms_sdk - extracted from paas_customer (refork 2026-07-11)."
-version: 1.24.1
+version: 1.35.0
 publish_to: 'none'
 environment:
   sdk: '>=3.10.0 <4.0.0'
@@ -27,6 +27,8 @@ dependencies:
   google_fonts: ^6.3.3
   jiffy: ^6.2.2 # notification-row relative times (the shipped Jiffy fromNow, chip 704)
   remixicon: ^1.4.1
+  path_provider: ^2.1.2 # ChatReadAloud plays each piece from a file (base_sdk's pin)
+  url_launcher: ^6.3.0 # AppMarkdown opens the links in a message (base_sdk's pin)
   shared_preferences: ^2.5.2 # PushMessageDispatcher's background queue (base_sdk's pin)
 dev_dependencies:
   flutter_test:

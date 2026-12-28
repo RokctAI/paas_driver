@@ -360,7 +360,7 @@ void main() {
             order: order,
             onConverted: onConverted,
             connectivity: () async => online,
-            clock: () => DateTime.parse('2026-08-30T14:37:00'),
+            clock: () => DateTime.parse('2026-08-30T14:37:00Z'),
           ),
         ),
       );

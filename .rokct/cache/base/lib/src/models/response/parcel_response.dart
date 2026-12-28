@@ -16,6 +16,7 @@
 import 'package:base_sdk/src/models/data/links.dart';
 import 'package:base_sdk/src/models/data/meta.dart';
 import 'package:base_sdk/src/models/data/translation.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ParcelTypeResponse {
   List<TypeModel>? data;
@@ -145,10 +146,10 @@ class TypeModel {
         pricePerKm: json["price_per_km"],
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : StoredTime.moment(json["updated_at"]),
         options: json["options"] == null
             ? []
             : List<Option>.from(
@@ -169,8 +170,8 @@ class TypeModel {
         "max_g": maxG,
         "price": price,
         "price_per_km": pricePerKm,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "options": options == null
             ? []
             : List<dynamic>.from(options!.map((x) => x.toJson())),
@@ -202,10 +203,10 @@ class Option {
         id: json["id"]?.toString(),
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : StoredTime.moment(json["updated_at"]),
         translation: json["translation"] == null
             ? null
             : Translation.fromJson(json["translation"]),
@@ -213,8 +214,8 @@ class Option {
 
   Map<String, dynamic> toJson() => {
         "id": id,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "translation": translation?.toJson(),
       };
 }

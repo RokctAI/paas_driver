@@ -14,6 +14,7 @@
 
 
 import 'package:base_sdk/src/models/data/take_data.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class TagResponse {
   TagResponse({
@@ -52,14 +53,14 @@ class PriceModel {
 
   factory PriceModel.fromJson(Map<String, dynamic> json) => PriceModel(
         timestamp:
-            DateTime.tryParse(json["timestamp"])?.toLocal() ?? DateTime.now(),
+            StoredTime.moment(json["timestamp"]) ?? DateTime.now(),
         status: json["status"],
         message: json["message"],
         data: Data.fromJson(json["data"]),
       );
 
   Map<String, dynamic> toJson() => {
-        "timestamp": timestamp.toIso8601String(),
+        "timestamp": timestamp.toUtc().toIso8601String(),
         "status": status,
         "message": message,
         "data": data.toJson(),

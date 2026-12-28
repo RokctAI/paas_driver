@@ -96,16 +96,16 @@ class _ParcelHistoryPageState extends ConsumerState<ParcelHistoryPage> {
                   ],
                 ),
               ),
-              state.isHistoryLoading
-                  // Parcel cards as they will look (Ray, 2026-11-29).
-                  ? ListView.builder(
-                      padding: const EdgeInsets.only(top: 16),
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 3,
-                      itemBuilder: (_, int i) => ParcelItemSkeleton(index: i),
-                    )
-                  : Expanded(
-                      child: SmartRefresher(
+              Expanded(
+                child: state.isHistoryLoading
+                    // Parcel cards as they will look (Ray, 2026-11-29).
+                    ? ListView.builder(
+                        padding: const EdgeInsets.only(top: 16),
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: 3,
+                        itemBuilder: (_, int i) => ParcelItemSkeleton(index: i),
+                      )
+                    : SmartRefresher(
                         enablePullDown: true,
                         enablePullUp: true,
                         onRefresh: () {
@@ -142,7 +142,7 @@ class _ParcelHistoryPageState extends ConsumerState<ParcelHistoryPage> {
                           },
                         ),
                       ),
-                    ),
+              ),
             ],
           ),
           // Driver root tab pill: this page sits under the Jobs tab, so the

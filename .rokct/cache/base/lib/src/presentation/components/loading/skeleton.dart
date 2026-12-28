@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
 
 import 'package:base_sdk/src/presentation/components/loading.dart'
     show AppShimmer;
@@ -69,6 +70,44 @@ class SkeletonBox extends StatelessWidget {
         color: AppStyle.cardFor(Theme.of(context).brightness),
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: circle ? null : BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
+/// The small one, for a pressed button, a row's action or a corner of a card
+/// that waits: a bar the shape of a short label, shimmering in the colour of
+/// the text around it, so it reads on a coloured button too. Never a spinner
+/// (Ray, 2026-12-22: "no spinners, shimmers only").
+class ShimmerMark extends StatelessWidget {
+  final double width;
+  final double height;
+
+  /// The bar's colour; the surrounding text's (or icon's) when left out.
+  final Color? color;
+
+  const ShimmerMark({super.key, this.width = 40, this.height = 10, this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color c = color ??
+        DefaultTextStyle.of(context).style.color ??
+        IconTheme.of(context).color ??
+        Theme.of(context).colorScheme.onSurface;
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Shimmer.fromColors(
+        baseColor: c.withValues(alpha: 0.35),
+        highlightColor: c.withValues(alpha: 0.9),
+        child: Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(height / 2),
+          ),
+        ),
       ),
     );
   }

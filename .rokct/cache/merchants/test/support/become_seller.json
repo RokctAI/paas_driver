@@ -1,0 +1,16 @@
+{
+  "shop_name": "Bakery",
+  "phone": "+27820000000",
+  "description": "Bread and cakes",
+  "tax": 5.0,
+  "price": 20.0,
+  "price_per_km": 3.5,
+  "delivery_time_type": "minute",
+  "delivery_time_from": "30",
+  "delivery_time_to": "60",
+  "documents": ["/files/id.pdf"],
+  "address": "1 Main Road, Musina",
+  "location": {"latitude": -22.34, "longitude": 30.04},
+  "logo": "/files/logo.png",
+  "cover_photo": "/files/shop.png"
+}

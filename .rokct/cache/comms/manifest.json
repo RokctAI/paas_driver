@@ -1,6 +1,12 @@
 {
   "name": "comms_sdk",
-  "version": "1.24.1",
+  "version": "1.35.0",
+  "_comment_version_1_33_0": "1.32.0 -> 1.33.0 (built by Claude Duet, 2026-12-28; Ray: 'What does open do'): the pages of rooms between businesses say what Open does, that it shares nothing by itself, and Close this again; errors there and on Automations go through base_sdk's ErrorPresenter.words. Needs base_sdk >= 1.146.0. Five new text keys rooms_own_* (EN, AF). No cmd or install changed.",
+  "_comment_version_1_26_2": "1.26.1 -> 1.26.2: (queue item 303): the demo answers for api.faq.get_faqs and api.page.get_page follow the shapes the app reads since 26 Sept, so the help, terms and privacy pages have text in demo mode. No screen, cmd or install changed. Fixed by Claude Duet.",
+  "_comment_version_1_26_1": "1.26.0 -> 1.26.1 (queue item 301): templates/pages/manager/notification_list_page.dart, an import had landed inside another one (its 'as sdk;' was cut off), so the Manager app has not built since 7 Dec. No screen, cmd or install changed. Fixed by Claude Duet.",
+  "_comment_version_1_26_0": "1.25.1 -> 1.26.0 (queue item 314, Ray 2026-12-22: \"Can only move if you think other apps can use it. Existing or idea\", \"Bible I think will use it\"): one press moves here from the Sticks app, beside blind mode. New OnePress, BlindOnePressScreen and OnePressPage (lib/src/common/presentation/blind/one_press*.dart, exported), BlindModeSetting keeps the setup step (onePressPending), words one_press_* (EN, AF) name no app, and templates/android/.../OnePressBridge.kt (installed; channel rokct.comms_sdk/one_press, registered by base_sdk MainActivity OPTIONAL_BRIDGES, base_sdk >= 1.134.2). Off until an app sets onePressSwitchedOn; no permission, manifest entry or screen for any app from this SDK. The ASSIST entry stays in each app (presentation/blind/AGENTS.md). Built by Claude Duet.",
+  "_comment_version_1_25_1": "1.25.0 -> 1.25.1 (queue item 301): PolicyReader.load returns PolicyText, not PolicyPage. corporate_sdk's screen is also called PolicyPage and an app's main.dart imports both, so the Polaris and Minilauncher builds of 21 Dec stopped with 'PolicyPage' is imported from both. No screen, cmd or install changed. Fixed by Claude Duet.",
+  "_comment_version_1_25_0": "1.24.1 -> 1.25.0 (Ray 2026-12-20: \"Can that look be the standard all app use?\", \"Every SDK has jurisdiction\"): one notification look for every app. New NotifyLook (lib/src/common/notify_look.dart, exported) and its native half templates/android/.../NotifyLook.kt (installed; channel rokct.comms_sdk/notify_look, registered by base_sdk MainActivity OPTIONAL_BRIDGES, base_sdk >= 1.134.1). On Android 11+ LocalNotifications.show and scheduleNotification draw each notice as a conversation (MessagingStyle with a long-lived shortcut carrying the app's own launcher icon), so the app's logo shows large with its small icon at the corner and the header reads '<title> · <app> · now', as the Sticks' own notifications and base_sdk's update notice do. agent_sdk's SticksNotifyBridge uses the same NotifyLook. Older phones, other platforms and shells without the bridge keep the plain notice with the same words. What notices say and when they fire is unchanged. No cmd, payload or route changed.",
   "_comment_version_1_24_1": "1.24.0 -> 1.24.1: the language tour step opens LanguageScreen through showAppSheet (base_sdk 1.125.0 deleted showCustomModalBottomSheet).",
   "_comment_version_1_24_0": "1.23.7 -> 1.24.0: the manager notification's order sheet open through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals).",
   "_comment_version_1_23_4": "1.23.3 -> 1.23.4: LocalNotifications.show takes optional group and groupTitle; with a group Android stacks the alerts under one heading (silent summary notification), iOS sets the thread id. Without them nothing changes.",
@@ -18,17 +24,34 @@
   "_comment_version_1_15_3": "LanguageScreen resolves its sheet surface against AppStyle.isDark (dark: surfaceDark, light: bgGrey - the pair base_sdk's EditProfileScreen uses) and draws its title in AppStyle.textPrimary. The isDarkMode flag passed to AppHelpers.showCustomModalBottomSheet never reaches the sheet paint (the helper paints the route transparent and the modal brings its own surface), so 1.15.2's tour-side isDarkMode change alone still captured a light sheet over a dark page (guided tour run 34112448075, 16-comms_language.png). Also drops the sheet's own 30%-of-window height cap, which clipped the Save button below the fold on the tablet leg where the sheet is END-anchored; the helper's own window-height constraint still bounds it and the list still scrolls.",
   "_comment_requires": "comms_sdk >= 1.17.0 requires base_sdk >= 1.73.0 (DemoFixtures / DemoGatewayInterceptor serve its demo). comms_sdk >= 1.14.0 requires base_sdk >= 1.54.0 (SettingsRepository.getLanguages now calls api.language.get_languages, whose bare frappe get_list response and int-valued Check fields only parse under base_sdk 1.54.0's LanguagesResponse/LanguageData). comms_sdk >= 1.13.0 requires base_sdk >= 1.46.0 (the STANDARD LIST LANGUAGE - ListFilterTabBar/ListCountPill/ListScreenHeader and ListDetailFlow/ListPlaneColumns from approved design strip section 38, which the manager notification list is drawn in). The composer manifest schema has no machine-readable minimum-version field, so this is the declaration.",
   "_comment_push_permission_service": "1.15.0 adds src/common/services/push_permission_service.dart (exported as PushPermissionService) - the single guarded entry point for the OS notification-permission prompt. comms_sdk owns push, so the guard around FirebaseMessaging.requestPermission belongs here rather than re-typed at each shell call site. It carries both halves of the fleet guard idiom from the comms-firebase-fcm-boot hook below (platform allowlist android/iOS/macOS + never web, and a fail-open try/catch that debugPrints instead of propagating) and adds in-flight de-duplication: the platform channel throws [firebase_messaging/unknown] \"A request for permissions is already running\" when asked twice at once, which is what a second sign-in in one process does (guided tour run 33476454451, both paas_manager legs). A concurrent caller JOINS the pending request; the FIRST request is never suppressed, so a single sign-in on a real device behaves exactly as before. Pending state is cleared in a finally so a denied or failed request cannot latch the guard. PURELY ADDITIVE - no manifest key, cmd, payload or existing Dart API changed, so every consumer keeps compiling untouched; shells adopt it by swapping their raw FirebaseMessaging.instance.requestPermission call for PushPermissionService.request().",
-  "_comment_platform_permissions": "comms_sdk owns push: POST_NOTIFICATIONS is required on Android 13+ before any FCM notification can render, and VIBRATE backs the notification channels it creates. Injected into the host AndroidManifest.xml marker block by update_platform_permissions(); hosts that already declare either outside the block keep their own copy.",
+  "_comment_platform_permissions": "comms_sdk owns push: POST_NOTIFICATIONS is required on Android 13+ before any FCM notification can render, and VIBRATE backs the notification channels it creates. Injected into the host AndroidManifest.xml marker block by update_platform_permissions(); hosts that already declare either outside the block keep their own copy. RECEIVE_BOOT_COMPLETED and SCHEDULE_EXACT_ALARM serve timed notices (see host_integration).",
   "platform_permissions": {
     "android": [
       "android.permission.POST_NOTIFICATIONS",
-      "android.permission.VIBRATE"
+      "android.permission.VIBRATE",
+      "android.permission.RECEIVE_BOOT_COMPLETED",
+      "android.permission.SCHEDULE_EXACT_ALARM"
+    ]
+  },
+  "_comment_host_integration": "Timed notices (LocalNotifications.scheduleNotification): Android hands the time to flutter_local_notifications' two receivers, which the app itself must declare. Without them a reminder was set and never showed (found by Claude Duet, 2026-12-22, agent queue item 483). The second one sets them again after a restart or an update of the app.",
+  "host_integration": {
+    "android_application_xml": [
+      "<receiver android:name=\"com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver\" android:exported=\"false\" />",
+      "<receiver android:name=\"com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver\" android:exported=\"false\"><intent-filter><action android:name=\"android.intent.action.BOOT_COMPLETED\" /><action android:name=\"android.intent.action.MY_PACKAGE_REPLACED\" /><action android:name=\"android.intent.action.QUICKBOOT_POWERON\" /><action android:name=\"com.htc.intent.action.QUICKBOOT_POWERON\" /></intent-filter></receiver>"
     ]
   },
   "installs": [
     {
       "from": "templates/assets/demo/comms",
       "to": "assets/demo/comms"
+    },
+    {
+      "from": "templates/android/app/src/main/kotlin/com/app/demo/NotifyLook.kt",
+      "to": "android/app/src/main/kotlin/com/app/demo/NotifyLook.kt"
+    },
+    {
+      "from": "templates/android/app/src/main/kotlin/com/app/demo/OnePressBridge.kt",
+      "to": "android/app/src/main/kotlin/com/app/demo/OnePressBridge.kt"
     }
   ],
   "app_assets": [

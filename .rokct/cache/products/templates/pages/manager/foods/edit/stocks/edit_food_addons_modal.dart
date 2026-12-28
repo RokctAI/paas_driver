@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
@@ -19,7 +20,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
-import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:products_sdk/src/common/infrastructure/models/data/seller_product_data.dart';
@@ -73,14 +73,14 @@ class _EditFoodAddonsModalState extends ConsumerState<EditFoodAddonsModal> {
             children: [
               Expanded(
                 child: state.isLoading
-                    ? Center(
-                        child: SizedBox(
-                          width: 30.r,
-                          height: 30.r,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 4.r,
-                            color: AppStyle.blackColor,
-                          ),
+                    // The addon rows as they will look: tick, name, description.
+                    ? SkeletonList(
+                        itemBuilder: (context, i) => SkeletonListTile(
+                          leadingSize: 24.r,
+                          circleLeading: true,
+                          titleWidth: skeletonWidth(i, 110, 60),
+                          subtitleWidth: skeletonWidth(i + 1, 150, 60),
+                          padding: EdgeInsets.only(top: 18.h, bottom: 21.h),
                         ),
                       )
                     : SmartRefresher(

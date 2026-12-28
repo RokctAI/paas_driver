@@ -39,6 +39,12 @@ void main() {
     }
   });
 
+  test('a page our launcher opened is never kept, and is no start-up page', () {
+    expect(RouteMemory.skip('/tasks?from=launcher'), isTrue);
+    expect(RouteMemory.startUp('/tasks?from=launcher'), isFalse);
+    expect(RouteMemory.skip('/tasks'), isFalse);
+  });
+
   test('a kept page is offered back only while it is recent', () async {
     final at = DateTime(2026, 11, 6, 21);
     await LocalStorage.setJson(RouteMemory.storageKey, {'url': '/sticks/inbox?for=b1', 'at': at.toIso8601String()});

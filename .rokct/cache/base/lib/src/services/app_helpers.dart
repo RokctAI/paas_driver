@@ -38,6 +38,7 @@ import 'package:base_sdk/src/services/load_silence.dart';
 import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:base_sdk/src/constants/demo_currency.dart';
 import 'package:base_sdk/src/navigation/app_routes.dart';
+import 'package:base_sdk/src/navigation/asked_page.dart';
 import 'package:base_sdk/src/presentation/adaptive/breakpoints.dart';
 import 'package:base_sdk/src/handlers/log_redaction.dart';
 import 'package:base_sdk/src/handlers/network_exceptions.dart';
@@ -833,33 +834,48 @@ abstract class AppHelpers {
     return message;
   }
 
-  /// The pre-existing best-effort extraction chain, unchanged: server
-  /// message, then HTML `<title>`, then `error.message`, then toString().
+  /// What the server itself said in its refusal, or null when it said nothing a person can read: `message`, the first line
+  /// of a "Bad request.", or Pulsar's `error` (`{"error": "You do not manage that space."}`).
+  static String? serverWords(DioException e) {
+    final data = e.response?.data;
+    if (data is! Map) return null;
+    final message = data['message'], error = data['error'], params = data['params'];
+    if (message == 'Bad request.' && params is Map && params.isNotEmpty) {
+      final first = params.values.first;
+      if (first is List && first.isNotEmpty) return '${first.first}';
+    }
+    for (final said in [message, error, if (error is Map) error['message']]) {
+      // "internal error" is Pulsar's word for a fault of its own, not a reason.
+      if (said is String && said.trim().isNotEmpty && said.trim() != 'internal error') return said;
+    }
+    return null;
+  }
+
+  /// Best-effort words for [e]: the server's own, else an HTML page's `<title>`. A reply with neither gives nothing, never
+  /// Dio's own text, which speaks to a programmer ("DioException [bad response]: ..." stood on a page of the Sticks app).
   static String _extractErrorMessage(e) {
+    if (e is! DioException) return e.toString();
+    final said = serverWords(e);
+    if (said != null) return said;
+    final title = RegExp('<title>(.*?)</title', dotAll: true).firstMatch('${e.response?.data}')?.group(1)?.trim();
+    if ((title ?? '').isNotEmpty) return title!;
+    _reportUnreadable(e);
+    return '';
+  }
+
+  /// The detail for the admin side, of a refusal without words.
+  static void _reportUnreadable(DioException e) {
     try {
-      return (e.runtimeType == DioException)
-          ? ((e as DioException).response?.data["message"] == "Bad request."
-              ? (e.response?.data["params"] as Map).values.first[0]
-              : e.response?.data["message"])
-          : e.toString();
-    } catch (s) {
-      try {
-        return (e.runtimeType == DioException)
-            ? ((e as DioException).response?.data.toString().substring(
-                  (e.response?.data.toString().indexOf("<title>") ?? 0) + 7,
-                  e.response?.data.toString().indexOf("</title") ?? 0,
-                )).toString()
-            : e.toString();
-      } catch (r) {
-        try {
-          return (e.runtimeType == DioException)
-              ? ((e as DioException).response?.data["error"]["message"])
-                  .toString()
-              : e.toString();
-        } catch (f) {
-          return e.toString();
-        }
-      }
+      TelemetryClient.I.logError(
+        type: 'refusal_without_words',
+        context: {
+          'status_code': '${e.response?.statusCode ?? ''}',
+          'message': redactLogText(e.message),
+          'url': redactUri(e.requestOptions.uri).toString(),
+        },
+      );
+    } catch (_) {
+      // Telemetry must never break error handling.
     }
   }
 
@@ -1013,6 +1029,11 @@ abstract class AppHelpers {
   }
 
   static void goHome(BuildContext context) {
+    // Our launcher asked for a page that is a part of home: home opens on it.
+    if (AskedPage.openAsHome()) {
+      RouteMemory.skipRestore();
+      return;
+    }
     if (!AppConstants.enableMarketplace) {
       // A single-shop build lands on its shop. Only a marketplace compose
       // declares that page; anywhere else (launcher, manager, driver,
@@ -1023,15 +1044,24 @@ abstract class AppHelpers {
           context,
           shopId: AppConstants.defaultShopId,
         );
-        RouteMemory.restoreAfterHome();
+        _afterHome();
         return;
       } on StateError catch (e) {
         debugPrint('==> no shop page in this app, going to main: $e');
       }
     }
     AppRoutes.I.replaceMainRoute(context);
-    // Back to the page the person was on when the phone closed the app.
-    RouteMemory.restoreAfterHome();
+    _afterHome();
+  }
+
+  /// The page another app asked for, else back to the page the person was on
+  /// when the phone closed the app.
+  static void _afterHome() {
+    if (AskedPage.openOnHome()) {
+      RouteMemory.skipRestore();
+    } else {
+      RouteMemory.restoreAfterHome();
+    }
   }
 }
 

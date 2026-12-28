@@ -29,6 +29,7 @@ import 'package:intl/intl.dart' as intl;
 import 'order_detail.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class OrdersItem extends StatelessWidget {
   final OrderDetailData order;
@@ -143,10 +144,8 @@ class OrdersItem extends StatelessWidget {
                                 const VerticalDivider(),
                                 Text(
                                   intl.DateFormat("MMM dd hh:mm").format(
-                                    DateTime.parse(
-                                      order.createdAt ??
-                                          DateTime.now().toString(),
-                                    ),
+                                    StoredTime.wallOf(order.createdAt) ??
+                                        StoredTime.wallNow(),
                                   ),
                                   style: AppStyle.interNormal(
                                     size: 14.sp,

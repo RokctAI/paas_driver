@@ -159,7 +159,7 @@ packages:
       path: ".rokct/cache/auth"
       relative: true
     source: path
-    version: "1.27.0"
+    version: "1.38.0"
   auto_route:
     dependency: "direct main"
     description:
@@ -190,7 +190,7 @@ packages:
       path: ".rokct/cache/base"
       relative: true
     source: path
-    version: "1.131.4"
+    version: "1.146.0"
   battery_plus:
     dependency: "direct main"
     description:
@@ -422,7 +422,7 @@ packages:
       path: ".rokct/cache/comms"
       relative: true
     source: path
-    version: "1.24.1"
+    version: "1.35.0"
   confetti:
     dependency: "direct main"
     description:
@@ -461,7 +461,7 @@ packages:
       path: ".rokct/cache/corporate"
       relative: true
     source: path
-    version: "1.2.1"
+    version: "1.2.2"
   cross_file:
     dependency: transitive
     description:
@@ -516,14 +516,14 @@ packages:
       path: ".rokct/cache/delivery"
       relative: true
     source: path
-    version: "1.38.1"
+    version: "1.38.6"
   desktop_sdk:
     dependency: "direct main"
     description:
       path: ".rokct/cache/desktop"
       relative: true
     source: path
-    version: "1.2.3"
+    version: "1.4.0"
   device_info_plus:
     dependency: "direct main"
     description:
@@ -1697,13 +1697,21 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.11.1"
+  menu_base:
+    dependency: transitive
+    description:
+      name: menu_base
+      sha256: "820368014a171bd1241030278e6c2617354f492f5c703d7b7d4570a6b8b84405"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.1"
   merchants_sdk:
     dependency: "direct main"
     description:
       path: ".rokct/cache/merchants"
       relative: true
     source: path
-    version: "1.43.0"
+    version: "1.43.5"
   meta:
     dependency: transitive
     description:
@@ -1758,7 +1766,7 @@ packages:
       path: ".rokct/cache/orders"
       relative: true
     source: path
-    version: "1.36.0"
+    version: "1.36.4"
   osm_nominatim:
     dependency: "direct main"
     description:
@@ -2013,7 +2021,7 @@ packages:
       path: ".rokct/cache/products"
       relative: true
     source: path
-    version: "1.16.0"
+    version: "1.16.4"
   proste_indexed_stack:
     dependency: "direct main"
     description:
@@ -2076,7 +2084,7 @@ packages:
       path: ".rokct/cache/revenue"
       relative: true
     source: path
-    version: "1.15.0"
+    version: "1.15.2"
   riverpod:
     dependency: transitive
     description:
@@ -2101,6 +2109,46 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  screen_retriever:
+    dependency: transitive
+    description:
+      name: screen_retriever
+      sha256: ace919117a7520c13a50a6259e60c4a0d4cbe98809468792a91b5c5adada2aa6
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_linux:
+    dependency: transitive
+    description:
+      name: screen_retriever_linux
+      sha256: "7b52006a5ceae1f3d5af7f77188c3290d6e7d8ded16d99809bea84967c65c257"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_macos:
+    dependency: transitive
+    description:
+      name: screen_retriever_macos
+      sha256: a1489b99cce597c45a54b9aae1cd94c8d4705353b7e0bb2457a6e4de44e0ad8a
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_platform_interface:
+    dependency: transitive
+    description:
+      name: screen_retriever_platform_interface
+      sha256: "94a5535277510a63184ca178ce12a1449bc0b38618879aa1c18bf57369c5064a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
+  screen_retriever_windows:
+    dependency: transitive
+    description:
+      name: screen_retriever_windows
+      sha256: dafc6922b0bfbf1d48cf3ccbf519b4fff47bdcb820da1728ea6db675fecc9324
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.2.2"
   share_plus:
     dependency: "direct main"
     description:
@@ -2197,6 +2245,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.0"
+  shortid:
+    dependency: transitive
+    description:
+      name: shortid
+      sha256: d0b40e3dbb50497dad107e19c54ca7de0d1a274eb9b4404991e443dadb9ebedb
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.2"
   sign_in_with_apple:
     dependency: "direct main"
     description:
@@ -2449,6 +2505,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.0"
+  tray_manager:
+    dependency: transitive
+    description:
+      name: tray_manager
+      sha256: "80be6c508159a6f3c57983de795209ac13453e9832fd574143b06dceee188ed2"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.2"
   typed_data:
     dependency: transitive
     description:
@@ -2543,7 +2607,7 @@ packages:
       path: ".rokct/cache/users"
       relative: true
     source: path
-    version: "1.5.4"
+    version: "1.5.5"
   uuid:
     dependency: "direct main"
     description:
@@ -2614,7 +2678,7 @@ packages:
       path: ".rokct/cache/weather"
       relative: true
     source: path
-    version: "1.11.0"
+    version: "1.11.2"
   web:
     dependency: transitive
     description:
@@ -2695,6 +2759,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.5"
+  window_manager:
+    dependency: transitive
+    description:
+      name: window_manager
+      sha256: "732896e1416297c63c9e3fb95aea72d0355f61390263982a47fd519169dc5059"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.4.3"
   workmanager:
     dependency: "direct main"
     description:
@@ -2781,7 +2853,7 @@ packages:
       path: ".rokct/cache/zones"
       relative: true
     source: path
-    version: "1.7.4"
+    version: "1.7.6"
 sdks:
   dart: ">=3.10.0 <4.0.0"
   flutter: ">=3.38.5"

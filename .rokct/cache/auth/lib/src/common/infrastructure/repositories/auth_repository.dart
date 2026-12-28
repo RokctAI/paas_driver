@@ -31,10 +31,14 @@ import 'package:base_sdk/src/handlers/token_refresh_service.dart';
 import 'package:auth_sdk/src/common/domain/interface/auth_session_policy.dart';
 import 'package:auth_sdk/src/common/domain/interface/deferred_otp_email_resend.dart';
 import 'package:auth_sdk/src/common/domain/interface/email_code_verification.dart';
+import 'package:auth_sdk/src/common/domain/interface/email_password_reset.dart';
 import 'package:auth_sdk/src/common/domain/interface/google_id_token_sign_in.dart';
 import 'package:auth_sdk/src/common/domain/interface/session_handoff_exchange.dart';
 import 'package:auth_sdk/src/common/domain/interface/session_password_rotation.dart';
 import 'package:auth_sdk/src/common/domain/interface/session_token_refresh.dart';
+import 'package:auth_sdk/src/common/domain/interface/sign_up_carry_on.dart';
+import 'package:auth_sdk/src/common/domain/interface/two_factor_login.dart';
+import 'package:auth_sdk/src/common/application/auth/login/two_factor_challenge.dart';
 import 'package:auth_sdk/src/common/services/registration_config.dart';
 
 class AuthRepository
@@ -42,15 +46,22 @@ class AuthRepository
         AuthRepositoryFacade,
         DeferredOtpEmailResend,
         EmailCodeVerification,
+        EmailPasswordReset,
         GoogleIdTokenSignIn,
         SessionHandoffExchange,
         SessionPasswordRotation,
-        SessionTokenRefresh {
+        SessionTokenRefresh,
+        SignUpCarryOn,
+        TwoFactorLogin {
   /// Universal platform gateway: every backend call is a POST to the single
   /// gateway endpoint with a prefix-free `cmd`. Cmds are the users/auth
   /// modules' `manifest.json` whitelisted-method keys with the app segment
-  /// dropped (`api.user.*`, `tenant.api.*`).
-  static const _gateway = PlatformGateway();
+  /// dropped (`api.user.*`, `tenant.api.*`). A home SDK whose accounts are
+  /// made at another address (Sticks signs up at Sticks Platforms' address)
+  /// passes a gateway that sends there.
+  final PlatformGateway _gateway;
+
+  AuthRepository({PlatformGateway gateway = const PlatformGateway()}) : _gateway = gateway;
 
   // SessionTokenRefresh: delegates to base_sdk's single-flight service so
   // an explicit renewal and the automatic 401/expiry path can never race.
@@ -124,9 +135,48 @@ class AuthRepository
       // empty session.
       final rejected = _bodyRejection<LoginResponse>(response);
       if (rejected != null) return rejected;
+      // A user whose role needs a two-factor code gets a challenge here, not
+      // a token (core pulsar/two_factor_login.py); the login asks for the
+      // code and finishes it through verifyLoginOtp.
+      final challenge = TwoFactorChallenge.fromLoginReply(response);
+      if (challenge != null) {
+        return ApiResult.success(
+          data: TwoFactorLoginResponse(
+            challenge,
+            message: response is Map ? response['message']?.toString() : null,
+          ),
+        );
+      }
       return ApiResult.success(data: LoginResponse.fromJson(response));
     } catch (e) {
       debugPrint('==> login failure: $e');
+      return ApiResult.failure(
+        error: AppHelpers.errorHandler(e),
+        statusCode: NetworkExceptions.getDioStatus(e),
+      );
+    }
+  }
+
+  // TwoFactorLogin: the code from the authenticator app finishes the
+  // challenge, and the backend answers like a normal login (token pair and
+  // account). A wrong code arrives as a 200 body with status_code 401.
+  // Never logs the code.
+  @override
+  Future<ApiResult<LoginResponse>> verifyLoginOtp({
+    required String tmpId,
+    required String otp,
+  }) async {
+    try {
+      final response = await _gateway.call(
+        'api.user.verify_login_otp',
+        payload: {'tmp_id': tmpId, 'otp': otp},
+        requireAuth: false,
+      );
+      final rejected = _bodyRejection<LoginResponse>(response);
+      if (rejected != null) return rejected;
+      return ApiResult.success(data: LoginResponse.fromJson(response));
+    } catch (e) {
+      debugPrint('==> two-factor code failure: ${e.runtimeType}');
       return ApiResult.failure(
         error: AppHelpers.errorHandler(e),
         statusCode: NetworkExceptions.getDioStatus(e),
@@ -276,6 +326,9 @@ class AuthRepository
         payload: {'user': email},
         requireAuth: false,
       );
+      // Too many codes asked for (429) comes inside a 200 answer.
+      final rejected = _bodyRejection<RegisterResponse>(response);
+      if (rejected != null) return rejected;
       return ApiResult.success(data: RegisterResponse.fromJson(response));
     } catch (e) {
       debugPrint('==> forgot password failure: $e');
@@ -332,6 +385,9 @@ class AuthRepository
             ? null
             : Options(headers: {'X-Idempotency-Key': idempotencyKey}),
       );
+      // An email that already has an account (409) comes inside a 200 answer.
+      final rejected = _bodyRejection<VerifyData>(res);
+      if (rejected != null) return rejected;
       // This response will not contain tokens, adaptation needed
       return ApiResult.success(
         data: VerifyData.fromJson(res['data'] ?? res),
@@ -365,6 +421,37 @@ class AuthRepository
       );
     } catch (e) {
       debugPrint('==> forgot password confirm failure: $e');
+      return ApiResult.failure(
+        error: AppHelpers.errorHandler(e),
+        statusCode: NetworkExceptions.getDioStatus(e),
+      );
+    }
+  }
+
+  // EmailPasswordReset: the code and the new password in one call. Never logs
+  // the email, the code or the password.
+  @override
+  Future<ApiResult<void>> resetPasswordWithCode({
+    required String email,
+    required String verifyCode,
+    required String password,
+  }) async {
+    try {
+      final response = await _gateway.call(
+        'api.user.forgot_password_confirm',
+        payload: {
+          'email': email,
+          'verify_code': verifyCode,
+          'password': password,
+        },
+        requireAuth: false,
+      );
+      // A wrong, used or expired code is a 200 whose body says 400.
+      final rejected = _bodyRejection<void>(response);
+      if (rejected != null) return rejected;
+      return const ApiResult.success(data: null);
+    } catch (e) {
+      debugPrint('==> password reset failure: ${e.runtimeType}');
       return ApiResult.failure(
         error: AppHelpers.errorHandler(e),
         statusCode: NetworkExceptions.getDioStatus(e),
@@ -493,6 +580,54 @@ class AuthRepository
     }
   }
 
+  // SignUpCarryOn: signs in with what Register was filled in with. Never logs
+  // the email or the password.
+  @override
+  Future<ApiResult<VerifyData>> carryOnSignUp({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await _gateway.call(
+        'api.user.login',
+        payload: {'usr': email, 'pwd': password},
+        requireAuth: false,
+      );
+      final data = response is Map ? response['data'] : null;
+      if (data is Map && data['verification_required'] == true) {
+        // The right password, and an email that was never proven: a new code.
+        final sent = await resendVerificationEmail(email: email);
+        return sent.when(
+          success: (_) => ApiResult.success(data: VerifyData()),
+          failure: (error, status) =>
+              ApiResult.failure(error: error, statusCode: status),
+        );
+      }
+      final rejected = _bodyRejection<VerifyData>(response);
+      if (rejected != null) return rejected;
+      final token = data is Map ? (data['access_token'] ?? '').toString() : '';
+      if (token.isEmpty) {
+        return const ApiResult.failure(
+          error: 'This account signs in with a second code',
+          statusCode: 403,
+        );
+      }
+      final user = data['user'];
+      return ApiResult.success(
+        data: CarriedOnSignUp(
+          token: token,
+          user: user is Map ? ProfileData.fromJson(user) : null,
+        ),
+      );
+    } catch (e) {
+      debugPrint('==> carrying on a sign-up failure: ${e.runtimeType}');
+      return ApiResult.failure(
+        error: AppHelpers.errorHandler(e),
+        statusCode: NetworkExceptions.getDioStatus(e),
+      );
+    }
+  }
+
   // SessionPasswordRotation: set the CURRENT session user's backend
   // password (used to rotate a deferred account's sync-time password to a
   // fresh random secret right after OTP verification mints a real token).
@@ -547,6 +682,8 @@ class AuthRepository
         },
         requireAuth: false,
       );
+      final rejected = _bodyRejection<VerifyData>(response);
+      if (rejected != null) return rejected;
       return ApiResult.success(
         data: VerifyData.fromJson(response['data'] ?? response),
       );

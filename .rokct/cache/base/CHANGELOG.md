@@ -1,3 +1,83 @@
+## 1.146.0
+
+* fix(errors): no page shows the text of an exception any more (Ray 2026-12-28, to a page of the Sticks app that read "DioException [bad response]: ... status code of 403"). Pulsar puts its reason under `error`, which `AppHelpers.errorHandler` and `NetworkHelpers.errorHandler` never read, so Dio's own text was shown in its place. Now the server's reason shows, and without one the general line; the detail goes to telemetry. New `ErrorPresenter.words(e, friendly: ...)`: the one place that turns whatever was thrown into words for the person at the screen. Built by Claude Duet.
+
+## 1.145.0
+
+* feat(android): an app no longer tells Google that it was opened, and on what kind of phone. The release build held Firebase Analytics, which nobody read and no code used; it is out of `templates/android/app/build.gradle`, and a test keeps it out (Ray 2026-12-27, agent queue item 1098). Messages to the phone, sign-in with Google and by phone number work as before: their plugins bring their own parts of Firebase. An app shell with its own copy of this file takes the change over. Built by Claude Duet.
+* feat(android): an app no longer tells Facebook that it was opened. Facebook's part came along with the sign-in that no app offers (`appleAndFacebookSignInVerified` is false), started with every app and reported to Facebook by itself. `templates/android/app/src/main/AndroidManifest.xml` keeps it from starting and switches its counting off for the day the sign-in is offered; that day the `FacebookInitProvider` entry comes out (agent queue item 1164). An app shell with its own copy of this file takes the lines over. Built by Claude Duet.
+
+## 1.144.0
+
+* fix(android): what an app keeps on the phone no longer goes to the person's Google account or to their next phone. Android copies everything but what is named, and the chats Sticks keeps (`files/sticks_chats`), the words on its widget, exported notes and downloaded lessons were never named. Now `backup_rules.xml` and `data_extraction_rules.xml` name the one file that may go, an empty mark `RestoreCredentialBridge` makes at the first start, so signing in on a new phone keeps working; anything new stays on the phone by itself. An app shell with its own copies of these files copies the new ones (agent queue item 1098; 1.143.0 is taken by core #2141). Built by Claude Duet.
+
+## 1.142.0
+
+* feat(access): `SdkAccess.personal` says whether the account is a person's own and no business (they chose Personal when they signed up), so an app can leave out what is only for a business (agent queue items 959 and 1049). It comes with the list of SDKs from `api.system.my_sdks`; an older server says nothing of it, and it then reads as a business. Built by Claude Duet.
+
+## 1.141.0
+
+* feat: one way to read the times the server sends, `StoredTime` (`services/stored_time.dart`). A moment (created, changed, any "..._at") is on the server's clock, UTC, and mostly comes without saying so; `DateTime.parse` took it for the phone's own time, two hours early in South Africa. `StoredTime.moment` reads it, `StoredTime.wall` gives it on the business's own clock for a screen (the server's `utc_offsets` setting, else the phone's clock). A time somebody typed stays with plain `DateTime.parse`. Every model here uses it, and a kept model writes its times in UTC, so it reads back the same. A sign-in's end is read right too: apps renewed it two hours early. And the week the app counts its use by is right where the clocks change (queue item 550). Built by Claude Duet.
+
+## 1.140.0
+
+* feat(navigation): `AskedPage`, one place for a page another app or a notification asks for by address (Ray 2026-12-24: "It's like launcher ask for a page sticks doesn't say I don't have this see this one instead"). An app names its own page for a job with `AskedPage.own('/tasks', '/sticks?tab=1', onHome: ...)` in a di_hook of its home SDK, and the ask goes straight there; the shared page is never drawn. An app that says nothing opens the page asked for, and one without such a page opens its home. Fixed by Claude Duet.
+* fix(navigation): a page opened from the launcher stays open. The router put the splash under it, also when the app was already open; the splash then finished and put home in the page's place. The page now opens on top of home, once home is up (after the sign-in, when nobody was signed in).
+* fix(navigation): `RouteMemory` keeps no page that the launcher opened (`?from=launcher`), so the next ordinary start doesn't bring it back.
+
+## 1.135.5
+
+* feat(android): `MainActivity` knows telephony_sdk's `TelephonyDialerBridge` (the phone's own dialer and contacts, for the dialer in Sticks, queue item 870), and `proguard-rules.pro` keeps it. An app composed without it is unchanged. An app shell with its own copies of these two files copies the new ones.
+
+## 1.135.4
+
+* fix(android): the phone's assistant button works while the app is already open. Android hands that press to `MainActivity.onNewIntent`, which nobody kept, so comms_sdk's `OnePress.launched()` missed it (queue item 315). Only that one intent is kept. An app shell with its own `MainActivity.kt` copies the new one.
+
+## 1.135.3
+
+* fix(android): an app that uses `rokct.permission.SESSION_HANDOFF` without defining it (Sticks, Juvo) checks that an app with our key defined it before it takes a shared sign-in. Another app could define the name first and then hand over a sign-in of its own (queue item 423). `SessionHandoffBridge.guardIsOurs(context)` is the check, for every door that permission guards. An app that keeps its own `AndroidManifest.xml` needs the template's `<queries>` entry for the hand-off too, so it can see our apps on Android 11 and later; without it every hand-off is refused. Fixed by Claude Duet.
+
+## 1.135.2
+
+- Shared screen parts that no app draws are gone: the old floating bottom bar, split pane, coming soon box, old badges, tags, sliders, time picker, status bar and page frame, and the three old recommended pages' routes (queue item 376).
+
+## 1.135.1
+
+* fix(update): the update installs even when its file went missing. Install and Update now check the file first (it is there, and it is as big as the release says); a missing, half or refused file is downloaded again by itself, once, instead of failing on every tap with "No update APK at that path" (Ray 2026-12-22). If the fresh copy fails too, the app says so once, in the same place, and Try again opens the download in the browser. A file whose installer was opened twice while the app stayed the old version is downloaded anew.
+* fix(update): a finished download is kept when the app is closed before installing (Android can close it while installs are being allowed), so the next start installs it without downloading again. Cleaning up at start never touches a file that is being downloaded.
+* fix(android): ApkInstallBridge refuses a file that is not a whole app, and installs from the Download folder also in a shell that still holds an older `res/xml/apk_paths.xml`.
+
+## 1.135.0
+
+* feat(loading): `ShimmerMark`, the small shimmer for a pressed button, a row action or a corner that waits: a bar the shape of a short label, in the colour of the text around it (Ray 2026-12-22: "no spinners, shimmers only"). Built by Claude Duet.
+
+## 1.134.2
+
+* chore(one press): MainActivity registers comms_sdk's OnePressBridge (OPTIONAL_BRIDGES, kept in proguard-rules.pro), so an app that switches one press on can be the phone's assistant app (comms_sdk 1.26.0). Every other app is unchanged. Built by Claude Duet.
+
+## 1.134.1
+
+* chore(notifications): MainActivity registers comms_sdk's NotifyLook bridge (OPTIONAL_BRIDGES, kept in proguard-rules.pro), so every app's notifications can share the large-logo look (comms_sdk 1.25.0, Ray 2026-12-20). An app composed without comms_sdk is unchanged. Fixed by Claude Duet.
+
+## 1.134.0
+
+* feat(delete account): the shared Delete account sheet can ask for the account's password (the hold button waits for it, a refused delete says so under the box, and the sheet closes once the account is gone), draw in an app's own sheet look, read the app's own words and use the app's own haptic. Sticks now uses this sheet instead of its own copy (queue item 151). Apps that pass none of the new options look and work as before. New words for the password box and the refused delete, in English and Afrikaans.
+
+## 1.133.1
+
+* fix(update): the new-version notification looks like the Sticks' own notifications (Ray 2026-12-20: "The icons"). The app's logo shows large with the small icon at its corner, and the header reads "Sticks 1.2.46 is ready · Sticks · now" (Android 11 and later). Older phones keep the plain notice.
+
+## 1.133.0
+
+* feat(update): a phone notification when a new version is out, like Metrolist's (Ray 2026-12-20). On Android copies installed from GitHub, the phone asks GitHub about twice a day by itself, with the app closed, and posts "Sticks 1.2.46 is ready. Tap to download and install the update" once per version. A tap opens the app and starts the download straight away. Store installs (Play and the rest) are left to the store. Runs in Android's own job scheduler (WorkManager, new template dependency androidx.work:work-runtime 2.10.1) through the template's new UpdateWatchBridge. Words in English and Afrikaans.
+
+## 1.132.0
+
+* fix(update): the update download line stays readable at every percentage. Text over the fill is drawn white right up to the fill's edge, so a word half over it is split cleanly; on a dark page the fill is a mid grey so it no longer melts into the nav (Ray 2026-12-18: in dark mode "Downloading" vanished until 55%).
+* feat(update): on Android the update downloads through Android's own download service (DownloadManager, via the template's ApkInstallBridge). It keeps going when the app is left or closed, waits for the network and carries on, and shows its progress in Android's download notification. No new permission. The app shows the download again after a restart, and opens the installer when you come back if it finished in the background (Ray 2026-12-18).
+* feat(update): a download that stops says so in the nav ("Download stopped 1.2.x · Try again"), instead of the line vanishing.
+* fix(update): old update APKs and half-finished downloads in the app's Download folder are cleared on the next cold start too, like the cache folder.
+
 ## 1.131.4
 
 * fix(android): glance-appwidget is held at 1.1.1. home_widget asks for 1.+, which now resolves to an alpha that needs compileSdk 37 and broke the Radio release build.

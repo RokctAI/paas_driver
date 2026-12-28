@@ -56,14 +56,14 @@
                 android:name="rokct.intent.action.SESSION_HANDOFF"/>
         </intent>
     </queries>
-    <!-- Backup / device-transfer policy. allowBackup stays true so the app
-         still restores, but res/xml/data_extraction_rules.xml (API 31+) and
-         res/xml/backup_rules.xml (pre-31) exclude every credential-bearing
-         store: the offline sqlite database, the plain SharedPreferences file
-         and the flutter_secure_storage EncryptedSharedPreferences file (whose
-         Keystore master key is not backed up, so a restored copy is
-         undecryptable). tools:replace pins these against library manifests
-         that declare their own android:allowBackup.
+    <!-- Backup / device-transfer policy. allowBackup stays true so Android
+         still tells the app that it was restored, but
+         res/xml/data_extraction_rules.xml (API 31+) and
+         res/xml/backup_rules.xml (pre-31) let it copy one file that holds
+         nothing of the person, and leave out everything else the app keeps:
+         chats, databases, settings, the sign-in. tools:replace pins these
+         against library manifests that declare their own
+         android:allowBackup.
 
          backupAgent and fullBackupOnly go together and must stay together.
          RokctBackupAgent exists only so onRestoreFinished can flag that a
@@ -94,6 +94,19 @@
         <meta-data
             android:name="com.facebook.sdk.ClientToken"
             android:value="@string/facebook_client_token"/>
+        <!-- Facebook's part doesn't start with the app (agent queue item 1164): it would tell Facebook that the app was
+             opened, and on what kind of phone. No app offers signing in with Facebook today. When one does (auth_sdk's
+             appleAndFacebookSignInVerified), take out the provider below and keep the two values. -->
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false"/>
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="false"/>
+        <provider
+            android:name="com.facebook.internal.FacebookInitProvider"
+            android:authorities="${applicationId}.FacebookInitProvider"
+            tools:node="remove"/>
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>

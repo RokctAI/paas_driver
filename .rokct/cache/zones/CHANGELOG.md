@@ -1,3 +1,11 @@
+## 1.7.6
+
+- fix: when a delivery zone was made is read on the server's clock, not two hours early. Needs base_sdk 1.141.0, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.7.5
+
+- Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.7.4
 
 - feat(i18n): Afrikaans copy for 14 translation keys this SDK uses, so both languages are complete. No behaviour change in English except proper wording where a key was humanized.

@@ -1,3 +1,23 @@
+## 1.43.5
+
+- fix: a shop made without signal keeps its time in UTC, as the server does. Needs base_sdk 1.141.0, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.43.4
+
+- Old screens that nothing opened are gone: the commented-out sub-category page, the old product filter, shop product and tab rows, and the manager's old log out button, question and shop banner. No screen a person can open changes (queue item 376). Built by Claude Duet.
+
+## 1.43.3
+
+- The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.43.2
+
+- Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
+## 1.43.1
+
+- fix(manager till): the cart header's actions move to a second line when they don't fit beside "Cart" (sales waiting to sync, a longer language, a narrow plane), so Clear All no longer leaves the screen. Where they fit nothing moves.
+
 ## 1.43.0
 
 - Every AppHelpers.showAlertDialog call opens showAppSheet directly; base_sdk 1.125.0 deletes showAlertDialog (no aliases). Same look.

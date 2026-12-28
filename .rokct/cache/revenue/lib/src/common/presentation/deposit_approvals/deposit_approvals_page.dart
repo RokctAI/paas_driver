@@ -13,6 +13,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -28,6 +29,7 @@ import 'package:revenue_sdk/src/common/application/deposit_approvals/deposit_app
 import 'package:revenue_sdk/src/common/application/deposit_approvals/deposit_approvals_state.dart';
 import 'package:revenue_sdk/src/common/infrastructure/models/response/deposit_request_record.dart';
 import 'package:revenue_sdk/src/common/presentation/deposit_approvals/deposit_reject_sheet.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// Design strip frame 49i, the manager's side — the deposit queue.
 ///
@@ -253,18 +255,9 @@ class _Queue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.isLoading && !state.loadedOnce) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 24.h),
-        child: Center(
-          child: SizedBox(
-            width: 20.r,
-            height: 20.r,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppStyle.primary,
-            ),
-          ),
-        ),
+      // Requests as they will look, never a spinner (Ray, 2026-12-22).
+      return Column(
+        children: [for (var i = 0; i < 3; i++) _PendingCardSkeleton(index: i)],
       );
     }
     if (state.failed && state.pending.isEmpty) {
@@ -299,6 +292,50 @@ class _Queue extends StatelessWidget {
   }
 }
 
+/// A [_PendingCard] while the queue loads: the still card with the name, the
+/// amount, two detail lines and the two decision buttons shimmering.
+class _PendingCardSkeleton extends StatelessWidget {
+  const _PendingCardSkeleton({required this.index});
+
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final Brightness b = Theme.of(context).brightness;
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.all(16.r),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(b),
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppStyle.strokeFor(b)),
+      ),
+      child: Skeleton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              SkeletonText(width: skeletonWidth(index, 90, 50), fontSize: 15),
+              const Spacer(),
+              const SkeletonText(width: 70, fontSize: 17),
+            ]),
+            6.verticalSpace,
+            SkeletonText(width: skeletonWidth(index + 1, 120, 50), fontSize: 12),
+            2.verticalSpace,
+            SkeletonText(width: skeletonWidth(index + 2, 110, 40), fontSize: 12),
+            14.verticalSpace,
+            Row(children: [
+              const Expanded(child: SkeletonBox(height: 42, radius: 12)),
+              10.horizontalSpace,
+              const Expanded(child: SkeletonBox(height: 42, radius: 12)),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// One waiting request: who, how much, against what, the slip, and the
 /// two decisions.
 class _PendingCard extends StatelessWidget {
@@ -326,11 +363,12 @@ class _PendingCard extends StatelessWidget {
   final VoidCallback onSlip;
 
   String _when(DateTime at) {
-    final local = at.isUtc ? at.toLocal() : at;
+    final local = StoredTime.wall(at);
     String two(int n) => n.toString().padLeft(2, '0');
     final time = '${two(local.hour)}:${two(local.minute)}';
     final day = DateTime(local.year, local.month, local.day);
-    final today = DateTime(now.year, now.month, now.day);
+    final wallNow = StoredTime.wall(now);
+    final today = DateTime(wallNow.year, wallNow.month, wallNow.day);
     final gap = today.difference(day).inDays;
     if (gap <= 0) return '${AppHelpers.getTranslation('today')} $time';
     if (gap == 1) return '${AppHelpers.getTranslation('yesterday')} $time';

@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:base_sdk/src/presentation/adaptive/planes.dart';
@@ -84,14 +85,27 @@ class _SelectUserPageState extends ConsumerState<SelectUserPage> {
                   ),
                 ),
                 state.isLoading
-                    ? Center(
-                        child: Container(
-                          margin: REdgeInsets.only(top: 30),
-                          width: 30.r,
-                          height: 30.r,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3.r,
-                            color: AppStyle.inkFor(Theme.of(context).brightness),
+                    // Customer rows as they will look: picture, name, phone.
+                    ? Expanded(
+                        child: ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: REdgeInsets.fromLTRB(16, 20, 16, 80),
+                          itemCount: 7,
+                          itemBuilder: (context, i) => Container(
+                            height: 74.r,
+                            margin: REdgeInsets.only(bottom: 8),
+                            decoration: BoxDecoration(
+                              color: AppStyle.cardFor(
+                                  Theme.of(context).brightness),
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                            child: Skeleton(
+                              child: SkeletonListTile(
+                                leadingSize: 50.r,
+                                titleWidth: skeletonWidth(i, 110, 50),
+                                subtitleWidth: 96,
+                              ),
+                            ),
                           ),
                         ),
                       )

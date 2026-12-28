@@ -13,7 +13,6 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-import 'package:flutter/material.dart';
 import 'package:base_sdk/src/models/data/loans/loan_application.dart';
 import 'package:base_sdk/src/models/data/loans/loan_contract_model.dart';
 import 'package:base_sdk/src/handlers/handlers.dart';
@@ -25,18 +24,6 @@ abstract class LoansRepositoryFacade {
   /// Returns the response from the server or an error
   Future<ApiResult<dynamic>> submitLoanApplication({
     required LoanApplicationModel applicationData,
-  });
-
-  /// Tokenize card with a verification fee
-  ///
-  /// [context] BuildContext for potential WebView preloading
-  /// [forceCardPayment] forces card payment method
-  /// [enableTokenization] enables card tokenization
-  /// Returns the payment URL or an error
-  Future<ApiResult<String>> tokenizeCardWithVerificationFee({
-    required BuildContext context,
-    bool forceCardPayment = true,
-    bool enableTokenization = true,
   });
 
   /// Fetch loan transactions for the current user

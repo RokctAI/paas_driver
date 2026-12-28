@@ -16,6 +16,7 @@
 import 'package:base_sdk/src/models/data/shop_data.dart';
 
 import 'package:base_sdk/src/models/data/translation.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class BranchResponse {
   BranchResponse({this.data, this.links, this.meta});
@@ -105,10 +106,10 @@ class BranchModel {
             : Location.fromJson(json["location"]),
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.tryParse(json["created_at"])?.toLocal(),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.tryParse(json["updated_at"])?.toLocal(),
+            : StoredTime.moment(json["updated_at"]),
         shop: json["shop"] == null ? null : ShopData.fromJson(json["shop"]),
         translation: json["translation"] == null
             ? null
@@ -119,8 +120,8 @@ class BranchModel {
         "id": id,
         "address": address?.toJson(),
         "location": location?.toJson(),
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "shop": shop?.toJson(),
         "translation": translation?.toJson(),
         "locales":

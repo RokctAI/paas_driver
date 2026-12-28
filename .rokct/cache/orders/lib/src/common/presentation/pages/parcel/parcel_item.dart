@@ -25,6 +25,7 @@ import 'package:base_sdk/src/services/tr_keys.dart';
 // [refork] removed host router import
 import 'package:base_sdk/src/presentation/theme/theme.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ParcelItem extends StatelessWidget {
   final ParcelOrder? parcel;
@@ -107,7 +108,7 @@ class ParcelItem extends StatelessWidget {
                       style: AppStyle.interNoSemi(size: 16),
                     ),
                     Text(
-                      TimeService.dateFormatMDHm(parcel?.createdAt),
+                      TimeService.dateFormatMDHm(StoredTime.wall(parcel?.createdAt ?? DateTime.now())),
                       style: AppStyle.interRegular(size: 12),
                     ),
                   ],

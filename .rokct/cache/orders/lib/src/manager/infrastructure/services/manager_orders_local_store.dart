@@ -43,7 +43,7 @@ class ManagerOrdersLocalStore {
         'pending_sync': true,
         'synced': false,
         'needs_attention': false,
-        'created_at': DateTime.now().toIso8601String(),
+        'created_at': DateTime.now().toUtc().toIso8601String(),
       });
 
   static Future<Map<String, dynamic>?> get(String localId) =>

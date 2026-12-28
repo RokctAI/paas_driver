@@ -14,6 +14,7 @@
 
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/order_detail.dart';
 import 'package:base_sdk/src/models/data/profile_data.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class RequestModelData {
   int? id;
@@ -84,10 +85,10 @@ class RequestModelData {
             : ProfileData.fromJson(json["createdBy"]),
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : StoredTime.moment(json["updated_at"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -100,8 +101,8 @@ class RequestModelData {
         "status_note": statusNote,
         "model": model?.toJson(),
         "createdBy": createdBy?.toJson(),
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
       };
 }
 

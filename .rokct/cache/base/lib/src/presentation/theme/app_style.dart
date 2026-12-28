@@ -32,8 +32,8 @@ abstract class AppStyle {
   ///
   /// Because this is now a getter rather than a compile-time constant, it
   /// cannot appear inside a `const` expression — use the non-const form
-  /// (e.g. `CircularProgressIndicator(color: AppStyle.primary)`, not
-  /// `const CircularProgressIndicator(...)`).
+  /// (e.g. `ShimmerMark(color: AppStyle.primary)`, not
+  /// `const ShimmerMark(...)`).
   static Color _primary = const Color(0xFFFF6600);
   static Color get primary => _primary;
 

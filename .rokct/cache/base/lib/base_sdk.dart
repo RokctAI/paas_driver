@@ -26,7 +26,10 @@ export 'src/handlers/log_redaction.dart';
 export 'src/handlers/network_exceptions.dart';
 export 'src/handlers/network_helpers.dart';
 export 'src/handlers/platform_gateway.dart';
+// Where the hub's own cmds answer (the platform address names it), for every app.
+export 'src/handlers/platform_hub.dart';
 export 'src/handlers/token_interceptor.dart';
+export 'src/handlers/token_refresh_service.dart';
 
 // Constants + assets
 export 'src/constants/app_constants.dart';
@@ -58,7 +61,6 @@ export 'src/presentation/adaptive/adaptive_shell.dart';
 // SystemChrome).
 export 'src/presentation/adaptive/orientation.dart';
 export 'src/presentation/adaptive/planes.dart';
-export 'src/presentation/adaptive/split_pane.dart';
 
 // Shared widgets promoted from paas_manager's host lib/ (manager
 // lib/ regenerable migration, stage S2): composed manager templates
@@ -90,7 +92,6 @@ export 'src/application/floating/floating_notifier.dart';
 export 'src/application/floating/floating_provider.dart';
 export 'src/application/floating/floating_state.dart';
 export 'src/presentation/components/floating_nav/bottom_navigator_item.dart';
-export 'src/presentation/components/floating_nav/floating_navbar.dart';
 export 'src/presentation/components/floating_nav/floating_nav_mode.dart';
 export 'src/presentation/components/floating_nav/floating_bottom_nav.dart';
 
@@ -126,11 +127,16 @@ export 'src/services/app_connectivity.dart';
 export 'src/services/minimum_build.dart';
 export 'src/services/app_error_reporter.dart';
 export 'src/services/new_version.dart';
+export 'src/services/new_version_watch.dart';
 export 'src/services/load_silence.dart';
 export 'src/services/app_ui_keys.dart';
 export 'src/services/route_memory.dart';
 export 'src/services/app_rating.dart';
 export 'src/presentation/components/app_rating_sheet.dart';
+export 'src/services/check_in.dart';
+export 'src/presentation/components/check_in_card.dart';
+// Whether the app can reach the server, for every app (queue item 162).
+export 'src/presentation/components/connection_dot/app_connection_dot.dart';
 export 'src/presentation/components/app_licences_sheet.dart';
 export 'src/services/customer_cart_store.dart';
 export 'src/services/error_presenter.dart';
@@ -139,7 +145,11 @@ export 'src/services/timing_telemetry.dart';
 export 'src/services/app_helpers.dart';
 export 'src/services/key_sound.dart';
 export 'src/services/local_storage.dart';
+// The server's stored moments, read as UTC and written on the business's wall clock.
+export 'src/services/stored_time.dart';
 export 'src/services/remembered_account.dart';
+// Which SDKs the signed-in business's plan gives it, so any app can hide what it may not use.
+export 'src/services/sdk_access.dart';
 // The fleet's only demo switch: a server-marked demo account signed in
 // through the real backend, OR the guided-tour build (AppConstants.isTour).
 export 'src/services/demo_session.dart';
@@ -192,6 +202,7 @@ export 'src/di/base_di.dart';
 
 // Host-backed indirection for navigation and cross-SDK widget embedding
 export 'src/navigation/app_routes.dart';
+export 'src/navigation/asked_page.dart';
 export 'src/navigation/route_presence.dart';
 export 'src/navigation/signed_out_entry.dart';
 export 'src/presentation/pages/initial/splash/splash_art.dart';

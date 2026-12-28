@@ -33,6 +33,7 @@ import 'package:delivery_sdk/src/driver/application/home/home_provider.dart';
 import 'package:delivery_sdk/src/driver/application/push_order/push_order_provider.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/services/courier_helpers.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/push_offer_decision.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class PushOrder extends ConsumerStatefulWidget {
   final OrderDetailData pushModel;
@@ -334,10 +335,8 @@ class _PushOrderState extends ConsumerState<PushOrder> {
         title: widget.pushModel.shop?.translation?.title ?? "",
         subtitle: '\u2116 ${widget.pushModel.id}',
         trailing: intl.DateFormat("hh:mm").format(
-          DateTime.tryParse(
-                widget.pushModel.updatedAt ?? DateTime.now().toString(),
-              )?.toLocal() ??
-              DateTime.now(),
+          StoredTime.wallOf(widget.pushModel.updatedAt) ??
+              StoredTime.wallNow(),
         ),
         imageUrl: widget.pushModel.shop?.logoImg,
       ),

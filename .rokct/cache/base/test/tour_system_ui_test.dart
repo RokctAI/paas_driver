@@ -35,8 +35,13 @@ import 'package:base_sdk/src/presentation/adaptive/tour_system_ui.dart';
 ///   build with no backend and no sign-in to assert a demo-account marker
 ///   with, so `DemoSession.demoActive` is `isTour || instance.active`. It
 ///   took that half over from the deleted `AppConstants.isDemo`.
+/// * `blur_wrap.dart` skips its backdrop blur in the tour build only: the
+///   tour emulator crashes under a BackdropFilter on a moving route. It must
+///   not follow `DemoSession.demoActive`, or a person's demo session on a
+///   real phone would lose the blur too.
 const Set<String> _deliberateReaders = {
   'base/dart/lib/src/presentation/adaptive/tour_system_ui.dart',
+  'base/dart/lib/src/presentation/components/blur_wrap.dart',
   'base/dart/lib/src/services/demo_session.dart',
 };
 

@@ -150,12 +150,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
-                        return Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 3.r,
-                            color: AppStyle.primary,
-                          ),
-                        );
+                        return const ChatItemsSkeleton();
                       }
                       final List<DocumentSnapshot> docs = snapshot.data!.docs;
                       final List<ChatMessageData> messages = docs.map((doc) {

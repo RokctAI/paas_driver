@@ -23,7 +23,6 @@ abstract class LoginState with _$LoginState {
   const factory LoginState({
     @Default(false) bool isLoading,
     @Default(false) bool showPassword,
-    @Default(false) bool isKeepLogin,
     @Default(false) bool isProfileDetailsLoading,
     @Default(false) bool isLoginError,
     @Default(false) bool isEmailNotValid,

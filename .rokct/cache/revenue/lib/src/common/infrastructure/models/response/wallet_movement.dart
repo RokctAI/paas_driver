@@ -32,6 +32,8 @@
 /// out, whoever wrote it) and only falls back to the type when the amount
 /// is unsigned. Getting this wrong would draw a driver's cash debit as a
 /// credit, which is the exact confusion frame 49f exists to end.
+import 'package:base_sdk/src/services/stored_time.dart';
+
 class WalletMovement {
   const WalletMovement({
     this.id,
@@ -83,12 +85,7 @@ class WalletMovement {
         .toList(growable: false);
   }
 
-  static DateTime? _parseDate(dynamic value) {
-    if (value == null) return null;
-    // Frappe serves `yyyy-MM-dd HH:mm:ss(.ffffff)`; DateTime.tryParse takes
-    // it once the space is a `T`.
-    return DateTime.tryParse(value.toString().trim().replaceFirst(' ', 'T'));
-  }
+  static DateTime? _parseDate(dynamic value) => StoredTime.moment(value);
 
   /// `Wallet History` row name.
   final String? id;

@@ -17,6 +17,7 @@ import 'dart:async';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 
+import '../presentation/components/return_to_launcher_scope.dart';
 import 'local_storage.dart';
 
 /// Brings an app back to the page it was on (Ray, 2026-11-06: "Flutter has a
@@ -31,8 +32,10 @@ import 'local_storage.dart';
 /// left less than [within] ago is opened again, once per run.
 ///
 /// Splash, the no-connection and maintenance pages and any login or sign-up
-/// page are never kept: coming back to those means starting over. Text a
-/// page wants kept (a chat's unsent draft) is the page's own business.
+/// page are never kept: coming back to those means starting over. Nor is a
+/// page our launcher opened (`?from=launcher`): it was a visit from there,
+/// not where the person was in this app. Text a page wants kept (a chat's
+/// unsent draft) is the page's own business.
 ///
 /// Signing out forgets the kept page ([forget], called by
 /// [LocalStorage.logout]), so the next person to sign in on the phone never
@@ -51,9 +54,16 @@ class RouteMemory {
   static bool _restored = false;
   static String _lastSaved = '';
 
-  /// Kept nowhere: the start-up pages, and anything to do with signing in.
+  /// Kept nowhere: the start-up pages, anything to do with signing in, and a
+  /// page the launcher opened.
   @visibleForTesting
-  static bool skip(String url) {
+  static bool skip(String url) =>
+      startUp(url) ||
+      ReturnToLauncherScope.requestedBy(Uri.tryParse(url)?.queryParameters['from']);
+
+  /// Whether [url] is a page from before home: the start-up pages and
+  /// anything to do with signing in.
+  static bool startUp(String url) {
     final path = Uri.tryParse(url)?.path ?? url;
     if (path.isEmpty || path == '/' || path == '/no-connection' || path == '/maintenance') return true;
     // Whole path segments only, so "design" or "assignments" are kept.
@@ -74,7 +84,6 @@ class RouteMemory {
   /// alone. A generated page that needs typed arguments throws when they
   /// are missing; building the page widgets here (they are not mounted)
   /// finds that before anything is pushed.
-  @visibleForTesting
   static bool rebuildable(RoutingController r, String url) {
     final List<RouteMatch>? matches;
     try {
@@ -179,6 +188,10 @@ class RouteMemory {
       }
     });
   }
+
+  /// Another page was asked for this start ([AskedPage]), so the kept one
+  /// stays closed.
+  static void skipRestore() => _restored = true;
 
   /// For tests: forget the router and let a restore run again.
   @visibleForTesting

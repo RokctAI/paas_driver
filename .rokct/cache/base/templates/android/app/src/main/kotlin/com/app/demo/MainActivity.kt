@@ -1,6 +1,7 @@
 package com.app.demo
 
 import android.app.Activity
+import android.content.Intent
 import android.util.Log
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -9,6 +10,17 @@ import java.lang.reflect.Modifier
 
 class MainActivity: FlutterFragmentActivity() {
 
+    /**
+     * The phone's assistant button pressed while the app is already open
+     * comes in here, not through a new start. Kept as the activity's intent,
+     * so comms_sdk's OnePressBridge can tell the app about the press. Only
+     * this one: the others have their own listeners.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == Intent.ACTION_ASSIST) setIntent(intent)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
@@ -16,6 +28,9 @@ class MainActivity: FlutterFragmentActivity() {
         DeviceMemoryBridge.register(messenger, applicationContext)
         // Installs a downloaded update APK (base_sdk NewVersionSheet).
         ApkInstallBridge.register(messenger, this)
+        // Asks GitHub about twice a day and posts "<app> <version> is ready"
+        // while the app is closed (base_sdk NewVersionWatch, Ray 2026-12-20).
+        UpdateWatchBridge.register(messenger, this)
         // Restore Credentials (Zero-Tap Sign-In) plumbing. Needs an Activity,
         // not the application context: the credential provider shows system UI.
         RestoreCredentialBridge.register(messenger, this)
@@ -124,8 +139,14 @@ class MainActivity: FlutterFragmentActivity() {
          * - SticksLauncherBridge (agent_sdk) and LauncherStickBridge
          *   (launch_sdk): a Stick's ask shown on the launcher's Bible card
          *   and the owner's answer handed back to Sticks (same-key apps).
+         * - NotifyLook (comms_sdk): the conversation shortcut behind every
+         *   notice, so each app's notifications show its own logo large with
+         *   the small icon at its corner (Ray 2026-12-20).
+         * - OnePressBridge (comms_sdk): the app as the phone's assistant app
+         *   (the `rokct.comms_sdk/one_press` channel). Only an app that
+         *   switches one press on asks it anything (Ray 2026-12-22).
          */
-        private val OPTIONAL_BRIDGES = listOf("DefaultHomeBridge", "AppChangesBridge", "SticksCallBridge", "SticksNotifyBridge", "LauncherPhoneBridge", "SticksLauncherBridge", "LauncherStickBridge")
+        private val OPTIONAL_BRIDGES = listOf("DefaultHomeBridge", "AppChangesBridge", "SticksCallBridge", "SticksNotifyBridge", "LauncherPhoneBridge", "SticksLauncherBridge", "LauncherStickBridge", "NotifyLook", "OnePressBridge", "TelephonyDialerBridge")
 
         /**
          * Bridges registered with `register(FlutterEngine, Activity)`.

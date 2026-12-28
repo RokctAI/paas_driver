@@ -32,6 +32,7 @@ import 'package:auth_sdk/src/common/presentation/pages/auth/register/register_pa
 import 'package:auth_sdk/src/common/application/auth/login/login_provider.dart';
 // [refork] embed via EmbeddedWidgets
 import 'package:auth_sdk/src/common/presentation/pages/auth/login/login_card_entry.dart';
+import 'package:auth_sdk/src/common/presentation/pages/auth/login/login_page_on_screen.dart';
 import 'package:auth_sdk/src/common/presentation/pages/auth/login/welcome_back_entry.dart';
 import 'package:auth_sdk/src/common/services/platform_support.dart';
 import 'package:base_sdk/src/services/remembered_account.dart';
@@ -82,8 +83,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   static const Color _splashGround = Color(0xFFDC3700);
 
   @override
+  void dispose() {
+    LoginPageOnScreen.closed(this);
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
+    LoginPageOnScreen.opened(this);
     RememberedAccount.read().then((account) {
       if (mounted && account != null) setState(() => _remembered = account);
     });

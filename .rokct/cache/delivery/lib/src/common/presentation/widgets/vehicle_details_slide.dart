@@ -20,6 +20,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 
 import 'package:delivery_sdk/src/common/infrastructure/services/courier_helpers.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 
 /// Consumer-owned interface for what the vehicle-details step persists
 /// (ADR-005; merchants_sdk's `SellerShopSetupCapture` precedent) —
@@ -282,11 +283,7 @@ class _VehicleDetailsSlideState extends State<VehicleDetailsSlide> {
               ),
               onPressed: _ready ? _submit : null,
               child: _submitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const ShimmerMark()
                   : Text(
                       AppHelpers.getTranslation(TrKeys.continueText),
                       style: const TextStyle(

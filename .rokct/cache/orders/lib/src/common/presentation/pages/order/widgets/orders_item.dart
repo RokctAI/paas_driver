@@ -28,6 +28,7 @@ import 'package:base_sdk/src/presentation/theme/theme.dart';
 //import '../../../../infrastructure/services/app_constants.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:remixicon/remixicon.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class OrdersItem extends StatelessWidget {
   final OrderActiveModel? order;
@@ -66,19 +67,19 @@ class OrdersItem extends StatelessWidget {
                 Text(
                   intl.DateFormat(
                     "MMM",
-                  ).format(order?.createdAt ?? DateTime.now()).toUpperCase(),
+                  ).format(StoredTime.wall(order?.createdAt ?? DateTime.now())).toUpperCase(),
                   style: AppStyle.interRegular(size: 20),
                 ),
                 Text(
                   intl.DateFormat(
                     "dd",
-                  ).format(order?.createdAt ?? DateTime.now()),
+                  ).format(StoredTime.wall(order?.createdAt ?? DateTime.now())),
                   style: AppStyle.interNoSemi(size: 20),
                 ),
                 Text(
                   intl.DateFormat(
                     "HH:mm",
-                  ).format(order?.createdAt ?? DateTime.now()),
+                  ).format(StoredTime.wall(order?.createdAt ?? DateTime.now())),
                   style: AppStyle.interRegular(size: 12),
                 ),
               ],
@@ -203,7 +204,7 @@ class OrdersItem extends StatelessWidget {
                         style: TextStyle(color: Colors.black),
                       ),
                       Text(
-                        intl.DateFormat("HH:mm").format(order?.createdAt ?? DateTime.now()),
+                        intl.DateFormat("HH:mm").format(StoredTime.wall(order?.createdAt ?? DateTime.now())),
                         style: AppStyle.interRegular(
                           size: 12,
                         ),

@@ -21,6 +21,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 
 import 'package:revenue_sdk/src/common/infrastructure/models/response/payout_request_record.dart';
 import 'package:revenue_sdk/src/common/presentation/wallet/wallet_grammar.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// Chip 988 — the payout history (frame 49k).
 ///
@@ -190,10 +191,11 @@ class PayoutHistoryList extends StatelessWidget {
   /// request itself stored them.
   String _subtitle(PayoutRequestRecord request) {
     final parts = <String>[];
-    final at = request.requestedAt;
-    if (at != null) {
+    final requested = request.requestedAt;
+    if (requested != null) {
+      final at = StoredTime.wall(requested);
       final clock = DateFormat('HH:mm').format(at);
-      switch (classifyDay(at, now ?? DateTime.now())) {
+      switch (classifyDay(at, StoredTime.wall(now ?? DateTime.now()))) {
         case MovementDay.today:
           parts.add('${AppHelpers.getTranslation('today')} $clock');
           break;

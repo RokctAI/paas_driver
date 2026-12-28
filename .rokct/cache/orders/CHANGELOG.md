@@ -1,3 +1,19 @@
+## 1.36.4
+
+- fix: when an order, a parcel, a load or a refund was made reads on the business's own clock, two hours early before, also in the cards' "x min ago", their order and the lock screen's order. An order made without signal keeps its time in UTC, as the server does. Needs base_sdk 1.141.0, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.36.3
+
+- Old screens that nothing opened are gone: the old Orders and Parcels tabs page, the old card payment page at checkout, and the four order lists the board replaced. No screen a person can open changes (queue item 376). Built by Claude Duet.
+
+## 1.36.2
+
+- The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.36.1
+
+- Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.36.0
 
 - Every AppHelpers.showAlertDialog call opens showAppSheet directly; base_sdk 1.125.0 deletes showAlertDialog (no aliases). Same look.

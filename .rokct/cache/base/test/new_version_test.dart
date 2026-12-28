@@ -56,6 +56,27 @@ void main() {
     expect(NewVersionCheck.decide(release('v1.2.14', pre: true), current: '1.2.13', platform: 'android'), isNull);
   });
 
+  test('the file size comes along, and only a plain .apk name is taken', () {
+    // GitHub lists files by name, so `app-1.2.48.APK` comes first. Versions
+    // up to 1.2.47 take it and open it in the browser; from here on the app
+    // installs `app-v1.2.48.apk` itself.
+    final r = {
+      ...release('v1.2.48'),
+      'assets': [
+        {'name': 'app-1.2.48.APK', 'browser_download_url': 'https://x/app-1.2.48.APK', 'size': 5},
+        {'name': 'app-debug-v1.2.48.apk', 'browser_download_url': 'https://x/app-debug-v1.2.48.apk', 'size': 9},
+        {'name': 'app-v1.2.48.apk', 'browser_download_url': 'https://x/app-v1.2.48.apk', 'size': 5},
+        {'name': 'sticks-windows-setup-v1.2.48.exe', 'browser_download_url': 'https://x/setup.exe'},
+      ],
+    };
+    final android = NewVersionCheck.decide(r, current: '1.2.47', platform: 'android')!;
+    expect(android.url, 'https://x/app-v1.2.48.apk');
+    expect(android.size, 5);
+    final windows = NewVersionCheck.decide(r, current: '1.2.47', platform: 'windows')!;
+    expect(windows.url, 'https://x/setup.exe');
+    expect(windows.size, isNull);
+  });
+
   test('check: repo install gets offer, store install does not', () async {
     NewVersionCheck.platform = () => 'android';
     NewVersionCheck.client = MockClient((_) async => http.Response(jsonEncode(release('v1.2.14')), 200));

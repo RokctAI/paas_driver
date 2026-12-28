@@ -38,7 +38,8 @@
 //    statistics) on the left, the chart on the right, with the segmented
 //    control full width above them.
 // 3. The compact branch keeps the single column, still ending with
-//    `_chart(state)` after the transactions section.
+//    `_chart(state)` after the transactions section, then 32 of room to
+//    scroll the chart past the fade above the docked Withdraw row.
 // 4. The statistics tiles size from their row's constraints (a
 //    LayoutBuilder), not the window width - the window-width formula
 //    overflowed the half-width column by a full tile.
@@ -120,8 +121,12 @@ void main() {
         reason: 'the wide branch must switch exactly where base\'s '
             'app_widget.dart switches ScreenUtil to 1:1',
       );
-      expect(RegExp(r'\bisWide\b').allMatches(incomePage), hasLength(2),
-          reason: 'declared once, read once');
+      // The body and the docked Withdraw row both read it, so what is pinned
+      // is that the window is asked once and everything reads that answer.
+      expect(RegExp(r'\bisWide\s*=[^=]').allMatches(incomePage), hasLength(1),
+          reason: 'declared once');
+      expect(RegExp(r'\bwindowSizeOf\(').allMatches(incomePage), hasLength(1),
+          reason: 'asked once');
       expect(build, contains('isWide\n'));
       expect(build, contains('? _wideBody(context, state)'));
       expect(build, contains(': SingleChildScrollView('));
@@ -226,15 +231,16 @@ void main() {
   });
 
   group('driver income compact branch is the single column', () {
-    test('the scroller\'s column still ends with the chart', () {
+    test('the scroller\'s column still ends with the chart, and room to '
+        'scroll it past the fade', () {
       final build = _method(incomePage, 'Widget build(BuildContext context)');
       final compact = build.substring(build.indexOf(': SingleChildScrollView('));
       expect(
         compact,
         matches(RegExp(
-            r'CustomTabBar\([\s\S]*?24\.verticalSpace,\s*_orderPrices\(context, state\),\s*\.\.\._transactions\(context, state\),\s*32\.verticalSpace,\s*_chart\(state\),\s*\],')),
-        reason: 'tab bar, order prices, transactions, 32, chart - in that '
-            'order, in one column:\n$compact',
+            r'CustomTabBar\([\s\S]*?24\.verticalSpace,\s*_orderPrices\(context, state\),\s*\.\.\._transactions\(context, state\),\s*32\.verticalSpace,\s*_chart\(state\),\s*32\.verticalSpace,\s*\],')),
+        reason: 'tab bar, order prices, transactions, 32, chart, 32 - in '
+            'that order, in one column:\n$compact',
       );
     });
   });

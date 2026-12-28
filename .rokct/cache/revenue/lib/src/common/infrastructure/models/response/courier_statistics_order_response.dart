@@ -17,6 +17,7 @@
 //     final statisticsOrderModel = statisticsOrderModelFromJson(jsonString);
 
 import 'dart:convert';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 CourierStatisticsOrderResponse statisticsOrderModelFromJson(String str) =>
     CourierStatisticsOrderResponse.fromJson(json.decode(str));
@@ -54,7 +55,7 @@ class CourierStatisticsOrderResponse {
       CourierStatisticsOrderResponse(
         timestamp: json["timestamp"] == null
             ? null
-            : DateTime.tryParse(json["timestamp"])?.toLocal(),
+            : StoredTime.moment(json["timestamp"]),
         status: json["status"],
         message: json["message"],
         data: json["data"] == null
@@ -64,7 +65,7 @@ class CourierStatisticsOrderResponse {
       );
 
   Map<String, dynamic> toJson() => {
-        "timestamp": timestamp?.toIso8601String(),
+        "timestamp": timestamp?.toUtc().toIso8601String(),
         "status": status,
         "message": message,
         "data": data == null
@@ -99,13 +100,13 @@ class CourierStatisticsOrder {
       CourierStatisticsOrder(
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.tryParse(json["created_at"])?.toLocal(),
+            : StoredTime.moment(json["created_at"]),
         totalPrice: json["total_price"]?.toDouble(),
         fmTotalPrice: json["fm_total_price"]?.toDouble(),
       );
 
   Map<String, dynamic> toJson() => {
-        "created_at": createdAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
         "total_price": totalPrice,
         "fm_total_price": fmTotalPrice,
       };

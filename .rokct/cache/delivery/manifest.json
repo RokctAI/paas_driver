@@ -1,6 +1,6 @@
 {
   "name": "delivery_sdk",
-  "version": "1.38.1",
+  "version": "1.38.6",
   "_comment_version_1_38_1": "1.38.0 -> 1.38.1: AppHelpers.showAlertDialog callers use showAppSheet.",
   "_comment_version_1_38_0": "1.37.0 -> 1.38.0: DriverSheet.show and DriverSheetSurface deleted; every driver sheet calls showAppSheet directly.",
   "_comment_version_1_37_0": "1.36.0 -> 1.37.0: driver sheets (DriverSheet.show) opens through base_sdk's shared app sheet (showAppSheet, app_sheet.dart) instead of showCustomModalBottomSheet / showDialog (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.",
@@ -153,16 +153,8 @@
           "to": "lib/presentation/pages/profile/courier_statistics_provider.dart"
         },
         {
-          "from": "templates/pages/driver/profile/widgets/cancel_dialog.dart",
-          "to": "lib/presentation/pages/profile/widgets/cancel_dialog.dart"
-        },
-        {
           "from": "templates/pages/driver/profile/widgets/edit_profile_modal.dart",
           "to": "lib/presentation/pages/profile/widgets/edit_profile_modal.dart"
-        },
-        {
-          "from": "templates/pages/driver/profile/widgets/logout_modal.dart",
-          "to": "lib/presentation/pages/profile/widgets/logout_modal.dart"
         },
         {
           "from": "templates/pages/driver/deposits/deposits_page.dart",

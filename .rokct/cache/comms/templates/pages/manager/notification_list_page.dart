@@ -65,8 +65,8 @@ import 'package:comms_sdk/src/common/presentation/notifications/notification_lis
 import 'package:${package}/application/notification/notification_provider.dart';
 import 'package:${package}/presentation/pages/orders/details/order_details_modal.dart';
 import 'package:orders_sdk/src/manager/infrastructure/models/data/order_data.dart'
-import 'package:base_sdk/src/presentation/components/app_sheet.dart';
     as sdk;
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 
 @RoutePage()
 class NotificationListPage extends ConsumerStatefulWidget {

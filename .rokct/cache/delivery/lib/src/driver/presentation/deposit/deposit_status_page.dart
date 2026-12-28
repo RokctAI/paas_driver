@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:base_sdk/src/presentation/components/floating_nav/floating_bottom_nav.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
@@ -473,18 +474,9 @@ class _History extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.isLoadingDeposits && !state.depositsLoadedOnce) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 24.h),
-        child: Center(
-          child: SizedBox(
-            width: 20.r,
-            height: 20.r,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppStyle.primary,
-            ),
-          ),
-        ),
+      // Deposits as they will look, never a spinner (Ray, 2026-12-22).
+      return Column(
+        children: [for (var i = 0; i < 3; i++) const _HistoryRowSkeleton()],
       );
     }
     if (state.depositsFailed && state.deposits.isEmpty) {
@@ -512,6 +504,40 @@ class _History extends StatelessWidget {
       children: [
         for (final row in state.deposits) _HistoryRow(record: row, now: now),
       ],
+    );
+  }
+}
+
+/// A [_HistoryRow] while the deposits load: the still row with the amount,
+/// the time and the status chip shimmering.
+class _HistoryRowSkeleton extends StatelessWidget {
+  const _HistoryRowSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final Brightness b = Theme.of(context).brightness;
+    return Container(
+      margin: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.all(14.r),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(b),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppStyle.subtleStrokeFor(b)),
+      ),
+      child: Skeleton(
+        child: Row(children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SkeletonText(width: 72),
+              2.verticalSpace,
+              const SkeletonText(width: 96, fontSize: 11.5),
+            ],
+          ),
+          const Spacer(),
+          const SkeletonBox(width: 70, height: 24, radius: 12),
+        ]),
+      ),
     );
   }
 }

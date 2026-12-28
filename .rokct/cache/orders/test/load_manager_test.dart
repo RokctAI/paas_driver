@@ -27,6 +27,7 @@
 //     the list serializer does NOT carry (`closed_at`).
 
 import 'package:base_sdk/src/handlers/api_result.dart';
+import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/presentation/components/lists/list_language.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:flutter/material.dart';
@@ -154,7 +155,7 @@ void main() {
       expect(load.shop?.title, 'Corner Store');
       expect(load.deliveryman?.name, 'Thabo N');
       expect(load.isClosed, isFalse);
-      expect(load.createdAt, DateTime(2026, 9, 18, 6, 30));
+      expect(load.createdAt!.toUtc(), DateTime.utc(2026, 9, 18, 6, 30));
       expect(load.lines.single.product.title, 'Maize meal 10kg');
       expect(load.lines.single.stockId, 'STK-1');
       expect(load.lines.single.remainingQty, 3);
@@ -192,7 +193,7 @@ void main() {
           },
         ),
       );
-      expect(answered.closedAt, DateTime(2026, 9, 18, 17, 5));
+      expect(answered.closedAt!.toUtc(), DateTime.utc(2026, 9, 18, 17, 5));
       expect(answered.totals?.varianceCharged, 300);
       expect(answered.alreadyClosed, isFalse);
     });
@@ -578,7 +579,7 @@ void main() {
       await tester.tap(find.text('Close load'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(AppSheetHead), findsOneWidget);
       // 3 short at R100 — the money the shop is about to take off him.
       expect(find.textContaining('300'), findsWidgets);
       expect(

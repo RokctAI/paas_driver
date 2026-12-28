@@ -30,16 +30,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:base_sdk/src/presentation/components/app_bars/custom_app_bar.dart';
-import 'package:base_sdk/src/presentation/components/badges/alert_dialog.dart';
 import 'package:base_sdk/src/presentation/components/buttons/button_item.dart';
 import 'package:base_sdk/src/presentation/components/buttons/social_button.dart';
 import 'package:base_sdk/src/presentation/components/loading/loading_grid.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
-import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
-import 'package:base_sdk/src/services/tr_keys.dart';
 
 import 'theme_flip_host.dart';
 
@@ -51,13 +47,6 @@ class _CustomAppBarRegion extends StatelessWidget {
         bottomPadding: 12,
         child: Text('Orders'),
       );
-}
-
-class _ComingSoonRegion extends StatelessWidget {
-  const _ComingSoonRegion();
-
-  @override
-  Widget build(BuildContext context) => const ComingSoonDialog();
 }
 
 class _LoadingGridRegion extends StatelessWidget {
@@ -115,25 +104,6 @@ void main() {
     );
   });
 
-  testWidgets('the coming-soon dialog restyles its surface and body on a flip',
-      (WidgetTester tester) async {
-    await expectRestylesOnFlip(
-      tester,
-      child: const _ComingSoonRegion(),
-      read: (t) => AppSheetLook.of(tester.element(find.byType(AppSheetHead))).paper,
-      expected: AppStyle.surfaceFor,
-      reason: "the dialog kept the previous mode's surface",
-    );
-    await expectRestylesOnFlip(
-      tester,
-      child: const _ComingSoonRegion(),
-      read: (t) =>
-          textInk(t, AppHelpers.getTranslation(TrKeys.featureNotAvailable)),
-      expected: AppStyle.inkFor,
-      reason: "the dialog's body kept the previous mode's ink",
-    );
-  });
-
   testWidgets('the loading grid restyles its placeholder tiles on a flip',
       (WidgetTester tester) async {
     // The fill is read in build now, not inside the itemBuilder, so the
@@ -143,6 +113,9 @@ void main() {
       child: const _LoadingGridRegion(),
       read: (t) => containerFill(t, decoratedIn(LoadingGrid).first),
       expected: AppStyle.cardFor,
+      // The grid sits inside AppShimmer, which loops for as long as it
+      // shows, so the flip is followed by timed pumps, not a settle.
+      loops: true,
       reason: "the loading tiles kept the previous mode's grey",
     );
   });

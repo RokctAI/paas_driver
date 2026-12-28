@@ -639,6 +639,11 @@ const Map<String, String> kBaseAfTranslations = {
   'update_ready': 'Opdatering gereed',
   'install': 'Installeer',
   'download_failed_try_again': 'Die aflaai het gestop. Probeer weer.',
+  'update_download_stopped': 'Aflaai het gestop',
+  'update_try_again': 'Probeer weer',
+  'update_notice_title': '{app} {version} is gereed',
+  'update_notice_body': 'Tik om die opdatering af te laai en te installeer',
+  'app_updates': 'Programopdaterings',
   'send_feedback': 'Stuur terugvoer',
   'tell_us_what_we_can_do_better': 'Sê vir ons wat ons beter kan doen',
   'thanks_for_your_rating': 'Dankie vir jou gradering',
@@ -662,6 +667,10 @@ const Map<String, String> kBaseAfTranslations = {
       "Jou rekening word uitgevee…",
   'keep_my_account':
       "Hou my rekening",
+  'delete_account_password_to_confirm':
+      "Jou wagwoord, om te bevestig",
+  'could_not_delete_account_check_password':
+      "Kon nie die rekening uitvee nie. Gaan die wagwoord na en probeer weer.",
   'delete_gone_sign_in':
       "Jou aanmelding",
   'delete_gone_sign_in_sub':
@@ -691,4 +700,12 @@ const Map<String, String> kBaseAfTranslations = {
   'connector_outgoing_server': 'Uitgaande bediener (SMTP)',
   'connector_password_stays_here': 'Jou wagwoord word veilig op jou bediener gehou en word aan niemand gewys nie, Sticks ingesluit.',
   'connector_could_not_connect': 'Ons kon nie koppel nie. Probeer asseblief weer.',
+  // "How is it going?" check-in card, moved from the Sticks app 2026-12-20.
+  'check_in_how_is_it_going': 'Hoe gaan dit?',
+  'check_in_line': 'Sê vir ons hoe {0} vir jou werk.',
+  'check_in_good': 'Goed',
+  'check_in_fine': 'Gaan so',
+  'check_in_bad': 'Sleg',
+  'check_in_thanks': 'Dankie dat jy ons laat weet.',
+  'connection_x_waiting_to_send': '{0} wag om te stuur',
 };

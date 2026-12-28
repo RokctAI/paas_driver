@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:base_sdk/src/presentation/components/helper/common_image.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
@@ -377,11 +378,7 @@ class _QuickStockViewState extends ConsumerState<QuickStockView> {
           borderRadius: BorderRadius.circular(100),
         ),
         child: state.isSaving
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const ShimmerMark()
             : Text(
                 dirty == 0
                     ? AppHelpers.getTranslation(TrKeys.save)

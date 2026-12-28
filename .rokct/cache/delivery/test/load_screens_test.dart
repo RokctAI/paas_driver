@@ -442,7 +442,7 @@ void main() {
       );
 
       expect(find.byKey(const Key('loadSaleCustomer')), findsOneWidget);
-      expect(_allText(tester), contains('myself walk in'));
+      expect(_allText(tester), contains('myself (walk-in)'));
     });
 
     testWidgets('confirm sends the picked lines and shows the receipt',

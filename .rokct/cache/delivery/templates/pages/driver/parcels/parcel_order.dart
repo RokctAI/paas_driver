@@ -31,6 +31,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ParcelOrderPage extends StatelessWidget {
   final ParcelOrder? parcel;
@@ -86,7 +87,7 @@ class ParcelOrderPage extends StatelessWidget {
                           Text(
                             intl.DateFormat(
                               "hh:mm",
-                            ).format(parcel?.updatedAt ?? DateTime.now()),
+                            ).format(StoredTime.wall(parcel?.updatedAt ?? DateTime.now())),
                             style: AppStyle.interNormal(
                               size: 14.sp,
                               letterSpacing: -0.3,

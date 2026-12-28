@@ -38,6 +38,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'package:base_sdk/src/services/enums.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 @RoutePage()
 class ParcelProgressPage extends ConsumerStatefulWidget {
@@ -261,8 +262,8 @@ class _ParcelProgressPageState extends ConsumerState<ParcelProgressPage> {
                                           intl.DateFormat(
                                             "MMM dd, HH:mm",
                                           ).format(
-                                            state.parcel?.createdAt ??
-                                                DateTime.now(),
+                                            StoredTime.wall(state.parcel?.createdAt ??
+                                                DateTime.now()),
                                           ),
                                           style: AppStyle.interNormal(
                                             size: 14,

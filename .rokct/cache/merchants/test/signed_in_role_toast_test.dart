@@ -86,7 +86,17 @@ void main() {
     // role string users' real api.user.login puts in the response for
     // the tenant owner - both must be admitted for admin to sign in.
     expect(roles, ['seller->/main', 'admin->/main', 'System Manager->/main']);
-    expect(policy['rejection_message_tr_key'], 'access.denied');
+    // Since 1.34.0 the refusal says what to do instead of 'access.denied'.
+    // A seller never waits for approval to sign in, so it promises none.
+    expect(
+      policy['rejection_message_tr_key'],
+      'Apply in the customer app (Become a seller)',
+    );
+    expect(
+      (manager['tr_keys'] as Map<String, dynamic>)['applyAsSellerInCustomerApp'],
+      policy['rejection_message_tr_key'],
+      reason: 'the refusal must be a phrase the app can translate',
+    );
     expect(policy['rejection_route'], '/login');
     expect(
       (manager['tr_keys'] as Map<String, dynamic>)['signedInAs'],

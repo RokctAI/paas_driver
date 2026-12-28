@@ -79,6 +79,12 @@ const Map<String, String> kBaseEnTranslations = {
   'update_ready': 'Update ready',
   'install': 'Install',
   'download_failed_try_again': 'The download stopped. Try again.',
+  'update_download_stopped': 'Download stopped',
+  'update_try_again': 'Try again',
+  // {app} and {version} are filled in on the phone (UpdateWatchBridge).
+  'update_notice_title': '{app} {version} is ready',
+  'update_notice_body': 'Tap to download and install the update',
+  'app_updates': 'App updates',
   'later': 'Later',
   'cancel': 'Cancel',
   'got_it': 'Got it',
@@ -103,6 +109,10 @@ const Map<String, String> kBaseEnTranslations = {
       "Deleting your account…",
   'keep_my_account':
       "Keep my account",
+  'delete_account_password_to_confirm':
+      "Your password, to confirm",
+  'could_not_delete_account_check_password':
+      "Couldn't delete the account. Check the password and try again.",
   'delete_gone_sign_in':
       "Your sign-in",
   'delete_gone_sign_in_sub':
@@ -132,4 +142,13 @@ const Map<String, String> kBaseEnTranslations = {
   'connector_outgoing_server': 'Outgoing server (SMTP)',
   'connector_password_stays_here': 'Your password is kept safely on your server and never shown to anyone, Sticks included.',
   'connector_could_not_connect': 'We could not connect. Please try again.',
+  // "How is it going?" check-in card, moved from the Sticks app 2026-12-20.
+  'check_in_how_is_it_going': 'How is it going?',
+  'check_in_line': 'Tell us how {0} is working for you.',
+  'check_in_good': 'Good',
+  'check_in_fine': 'Fine',
+  'check_in_bad': 'Bad',
+  'check_in_thanks': 'Thanks for telling us.',
+  'copy_code': 'Copy code',
+  'connection_x_waiting_to_send': '{0} waiting to send',
 };

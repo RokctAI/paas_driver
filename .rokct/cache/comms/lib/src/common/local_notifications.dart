@@ -13,11 +13,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+
+import 'notify_look.dart';
+
+/// One button on a notice: what it says, and the word that
+/// [LocalNotifications.opened] tells when it is pressed.
+class NoticeAction {
+  final String label, word;
+  const NoticeAction(this.label, this.word);
+}
 
 class LocalNotifications {
   /// Windows toast attribution. The SDK is app-agnostic, so the display
@@ -89,7 +100,7 @@ class LocalNotifications {
           windows: initializationSettingsWindows,
         );
     try {
-      await _notificationsPlugin.initialize(initializationSettings);
+      await _notificationsPlugin.initialize(initializationSettings, onDidReceiveNotificationResponse: _answered);
     } on PlatformException catch (e) {
       if (e.code != 'invalid_icon') rethrow;
       await _notificationsPlugin.initialize(
@@ -98,7 +109,45 @@ class LocalNotifications {
           iOS: initializationSettingsDarwin,
           windows: initializationSettingsWindows,
         ),
+        onDidReceiveNotificationResponse: _answered,
       );
+    }
+  }
+
+  static final StreamController<String> _opened = StreamController.broadcast();
+
+  /// What the person opened from a notice while the app runs: the button's
+  /// own word when they pressed its button, else the notice's payload. A
+  /// notice that carries none isn't told. For one that started the app, ask
+  /// [openedAtStart].
+  static Stream<String> get opened => _opened.stream;
+
+  static void _answered(NotificationResponse r) {
+    final what = saidBy(r);
+    if (what != null) _opened.add(what);
+  }
+
+  /// The word of [r]: its button's, else its payload. Public for tests.
+  static String? saidBy(NotificationResponse? r) {
+    for (final w in [r?.actionId, r?.payload]) {
+      if (w != null && w.isNotEmpty) return w;
+    }
+    return null;
+  }
+
+  static bool _startTold = false;
+
+  /// What the person opened when a notice started the app; null when it was
+  /// started any other way, and after the first time it was asked.
+  static Future<String?> openedAtStart() async {
+    if (_startTold || kIsWeb) return null;
+    _startTold = true;
+    try {
+      await ensureInitialized();
+      final d = await _notificationsPlugin.getNotificationAppLaunchDetails();
+      return d?.didNotificationLaunchApp == true ? saidBy(d!.notificationResponse) : null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -130,10 +179,16 @@ class LocalNotifications {
   /// (Android/iOS/Windows). Callers are expected to wrap this fail-open —
   /// it throws if [initialize] has not run on this platform.
   ///
+  /// On Android 11 and newer it is drawn in the look every app shares
+  /// ([NotifyLook]): the app's own logo large with its small icon
+  /// at the corner, headed "[title] · <app> · now". Older phones, and a
+  /// shell without the bridge, get the plain notice with the same words.
+  ///
   /// With [group] (any stable string, e.g. one per sender) Android stacks
   /// every notification with the same group under one heading, [groupTitle]
   /// (default: the group's first title), and a new alert does not replace
-  /// the earlier ones as long as the caller gives it its own [id]. iOS
+  /// the earlier ones as long as the caller gives it its own [id]. In the
+  /// shared look there is no heading: each notice stands by itself. iOS
   /// groups by thread id and Windows ignores it.
   static Future<void> show({
     required int id,
@@ -142,13 +197,16 @@ class LocalNotifications {
     String? group,
     String? groupTitle,
   }) async {
+    final look = await NotifyLook.conversation(name: title);
     if (group == null) {
       await _notificationsPlugin.show(
         id,
         title,
         body,
         NotificationDetails(
-          android: alertDetails,
+          android: look == null
+              ? alertDetails
+              : groupedDetails(null, look: look, title: title, body: body),
           iOS: const DarwinNotificationDetails(),
           windows: const WindowsNotificationDetails(),
         ),
@@ -160,11 +218,14 @@ class LocalNotifications {
       title,
       body,
       NotificationDetails(
-        android: groupedDetails(group),
+        android: groupedDetails(group, look: look, title: title, body: body),
         iOS: DarwinNotificationDetails(threadIdentifier: group),
         windows: const WindowsNotificationDetails(),
       ),
     );
+    // In the shared look each sender stands by itself: a heading would take the
+    // small icon and the app's name off the notices under it.
+    if (look != null) return;
     // The heading: one silent summary per group so Android folds the group
     // even when it has fewer than four members. Android only: elsewhere the
     // plugin would post it as a second toast or banner.
@@ -177,6 +238,27 @@ class LocalNotifications {
     );
   }
 
+  /// The shared look's style ([NotifyLook]): one message, [body]
+  /// (or [title] when there is no body), from [title], in the conversation
+  /// [look]. Public for tests.
+  static MessagingStyleInformation lookStyle(
+    NotifyConversation look, {
+    required String title,
+    required String body,
+    DateTime? at,
+  }) =>
+      MessagingStyleInformation(
+        Person(name: look.app, key: 'me'),
+        groupConversation: false,
+        messages: [
+          Message(
+            body.trim().isEmpty ? title : body,
+            at ?? DateTime.now(),
+            Person(name: title, key: look.id),
+          ),
+        ],
+      );
+
   /// Fixed id of a group's summary notification. Public for tests.
   /// A fixed fold of the code units: String.hashCode may change between
   /// runs or Dart versions, which would orphan an old summary.
@@ -188,8 +270,14 @@ class LocalNotifications {
     return h;
   }
 
-  /// [alertDetails] plus the group key. Public for tests.
-  static AndroidNotificationDetails groupedDetails(String group) =>
+  /// [alertDetails] plus the group key ([group] may be null), drawn in the
+  /// shared look when [look] is given, and then in that conversation's own group. Public for tests.
+  static AndroidNotificationDetails groupedDetails(
+    String? group, {
+    NotifyConversation? look,
+    String title = '',
+    String body = '',
+  }) =>
       AndroidNotificationDetails(
         alertsChannelId,
         'Alerts',
@@ -199,7 +287,10 @@ class LocalNotifications {
         category: AndroidNotificationCategory.message,
         playSound: true,
         enableVibration: true,
-        groupKey: group,
+        groupKey: look?.alone ?? group,
+        styleInformation:
+            look == null ? null : lookStyle(look, title: title, body: body),
+        shortcutId: look?.id,
       );
 
   /// The group heading: silent, so only the member alert makes a sound.
@@ -216,33 +307,97 @@ class LocalNotifications {
         onlyAlertOnce: true,
       );
 
+  /// Shows [title] and [body] once at [scheduledDate], with the app closed
+  /// too. A date already past does nothing.
+  ///
+  /// On Android the time is kept by the phone's alarms, which reach the app
+  /// through the plugin's two receivers; this SDK's manifest puts them in
+  /// every app (without them nothing ever showed). Android 14 and newer let
+  /// an app wake the phone to the minute only if the person allows it. It is
+  /// not asked: the notice then comes within a few minutes of the time.
+  ///
+  /// [payload] is what [opened] tells when the person taps it. [action] adds
+  /// one button that opens the app too and tells its own [NoticeAction.word];
+  /// Android and Windows show it, an iPhone only the notice.
   static Future<void> scheduleNotification({
     required int id,
     required String title,
     required String body,
     required DateTime scheduledDate,
+    String? payload,
+    NoticeAction? action,
   }) async {
     // Only schedule if the date is in the future
     if (scheduledDate.isBefore(DateTime.now())) return;
+    await ensureInitialized();
 
+    // The shortcut is made now and stays (long-lived), so the reminder
+    // shows in the shared look when it fires.
+    final look = await NotifyLook.conversation(name: title);
     await _notificationsPlugin.zonedSchedule(
       id,
       title,
       body,
       tz.TZDateTime.from(scheduledDate, tz.local),
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'todo_reminders',
-          'Todo Reminders',
-          channelDescription: 'Reminders for your tasks',
-          importance: Importance.max,
-          priority: Priority.high,
+      NotificationDetails(
+        android: reminderDetails(
+          look: look,
+          title: title,
+          body: body,
+          at: scheduledDate,
+          action: action,
         ),
-        iOS: DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
+        windows: WindowsNotificationDetails(
+          actions: [if (action != null) WindowsAction(content: action.label, arguments: action.word)],
+        ),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      androidScheduleMode: await scheduleMode(),
+      payload: payload,
     );
   }
+
+  /// To the minute where the phone lets this app, else about the time. Asking
+  /// for the exact one without leave throws and shows nothing. Public for
+  /// tests.
+  static Future<AndroidScheduleMode> scheduleMode() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return AndroidScheduleMode.exactAllowWhileIdle;
+    }
+    final allowed = await _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.canScheduleExactNotifications()
+        .catchError((Object _) => false);
+    return allowed == true
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
+  /// What [scheduleNotification] posts with on Android, in the shared look
+  /// when [look] is given. Public for tests.
+  static AndroidNotificationDetails reminderDetails({
+    NotifyConversation? look,
+    String title = '',
+    String body = '',
+    DateTime? at,
+    NoticeAction? action,
+  }) =>
+      AndroidNotificationDetails(
+        'todo_reminders',
+        'Todo Reminders',
+        channelDescription: 'Reminders for your tasks',
+        importance: Importance.max,
+        priority: Priority.high,
+        styleInformation: look == null
+            ? null
+            : lookStyle(look, title: title, body: body, at: at),
+        shortcutId: look?.id,
+        groupKey: look?.alone,
+        actions: action == null
+            ? null
+            : [AndroidNotificationAction(action.word, action.label, showsUserInterface: true, cancelNotification: true)],
+      );
 
   static Future<void> cancelNotification(int id) async {
     await _notificationsPlugin.cancel(id);

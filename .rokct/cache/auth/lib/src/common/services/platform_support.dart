@@ -90,6 +90,11 @@ Future<void> completeSessionStart(UserRepositoryFacade userRepository) async {
 /// which the backend refuses since 1.19.0 (it needs a verified Google ID
 /// token). Their buttons stay hidden until each has a verified path of its
 /// own; the code behind them is kept.
+///
+/// Until then Facebook's part doesn't start on Android, since it reports to
+/// Facebook by itself: base_sdk's `AndroidManifest.xml`, and each app's own
+/// copy, take its `FacebookInitProvider` out. The Facebook button does
+/// nothing before that entry is back (agent queue item 1164).
 const bool appleAndFacebookSignInVerified = false;
 
 /// Whether a backend session is active: a token the backend issued, not an

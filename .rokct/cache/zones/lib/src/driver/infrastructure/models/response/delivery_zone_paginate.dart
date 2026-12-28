@@ -12,6 +12,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/services/stored_time.dart';
+
 class DeliveryZonePaginate {
   DateTime? timestamp;
   bool? status;
@@ -42,7 +44,7 @@ class DeliveryZonePaginate {
       DeliveryZonePaginate(
         timestamp: json["timestamp"] == null
             ? null
-            : DateTime.parse(json["timestamp"]),
+            : StoredTime.moment(json["timestamp"]),
         status: json["status"],
         message: json["message"],
         data: json["data"] == null
@@ -52,7 +54,7 @@ class DeliveryZonePaginate {
       );
 
   Map<String, dynamic> toJson() => {
-        "timestamp": timestamp?.toIso8601String(),
+        "timestamp": timestamp?.toUtc().toIso8601String(),
         "status": status,
         "message": message,
         "data": data == null

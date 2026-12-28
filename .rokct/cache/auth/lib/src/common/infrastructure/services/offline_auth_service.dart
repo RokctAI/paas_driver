@@ -228,9 +228,8 @@ class OfflineAuthService {
           ),
         );
     await OfflinePasswordVault.instance.save(id, password);
-    // Never clobber a real backend session (e.g. registerWithPhone runs
-    // after phone-OTP verification already stored a real token); only
-    // activate the offline session when there is no better one.
+    // Never clobber a real backend session; only activate the offline
+    // session when there is no better one.
     final current = LocalStorage.getToken();
     if (current.isEmpty || isOfflineToken(current)) {
       await LocalStorage.setToken(_offlineToken(id));

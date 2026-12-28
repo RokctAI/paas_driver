@@ -1,3 +1,73 @@
+## 1.35.0
+
+- feat(android): `NotifyLook.conversation` takes a `face`, the drawing of whoever writes, for the large picture of the notice (Ray 2026-12-28, for the Sticks). Without one, or when the phone refuses it, the app's own icon stands there as before, so no other app changes. Apps with a copy of `NotifyLook.kt` take it along. Built by Claude Duet.
+
+## 1.33.1
+
+- fix(android): several senders at once keep the shared notification look. Notices that shared a group lost their small icon and the app's name to a heading that Android draws above them; now each conversation stands by itself (`NotifyLook.alone`), also when an app gives a `group`. On Android 10 and older, where the look doesn't exist, the heading stays. Apps with a copy of `NotifyLook.kt` take it over. Built by Claude Duet.
+
+## 1.33.0
+
+- fix: the page of other businesses says in plain words what Open does between two businesses of one owner: it shares nothing by itself, only a brief you send goes over, and it can be closed again (Ray 2026-12-28: "What does open do", "So I tap open once and they share until I close?"). A business that isn't open says so, and End this reads Close this again there.
+- fix: a refusal in these rooms and on Automations shows the server's reason or a plain line, never the text of an exception (base_sdk 1.146.0). Built by Claude Duet.
+
+## 1.32.0
+
+- fix: blind mode speaks on a phone without a screen reader too (agent queue item 234). Its words were only announcements, which nobody hears when no screen reader is on. An app gives the phone's own voice with `BlindModeScreen.voice`; with a screen reader on only that one speaks, as before. One line comes after the other, and a press stops what is being said.
+- fix: opened without a connection, blind mode stopped without a word and no press started it again. It says that something is wrong, looks again every ten seconds and at each press, and then greets the person.
+- fix: when the phone can't listen, blind mode says so also where the phone answers with an error.
+- fix: the phone's own question for the microphone makes no sound, so blind mode says that it is on the screen (`BlindEarsAsk`). Built by Claude Duet.
+
+## 1.31.0
+
+- feat: files go along with a brief and with the work, between two businesses of one owner (agent queue item 1004, second part): pictures, PDF, Word, Excel, PowerPoint and plain text, five at most, 7 MB each. An app says how a file is picked and shown (`RoomsDress.pickFile`, `openFile`); without them the names show and nothing can be added. The button shows only when the server's room says `takes_files`. Built by Claude Duet.
+
+## 1.30.0
+
+- feat: rooms with other businesses (agent queue item 299, Ray 2026-12-23: "Yes and renders fine"). An owner invites another owner by email address, who says yes or no in their own app; each picks what the other may ask about (prices, delivery times, stock) and which Stick writes the answers. A question is a few short fields, and every answer goes only after its owner's yes to the exact words. Either ends it at any time. `BusinessRoomsView`, `BusinessRoomView` and `RoomAnswer` over core's `api.rooms.*`, dressed by the app with `RoomsDress`. Built by Claude Duet.
+- feat: a person with two businesses opens a room between them with one press, for jobs (agent queue item 1004, Ray 2026-12-25: "We plan to have cortex as agency for digital marketing for our businesses"). A brief goes over, written by the owner or by their chief of staff and sent by the owner; the work comes back, and the owner says yes or asks for a change. Files can't go along yet. Built by Claude Duet.
+- feat: owners with a room can ask each other for a time to meet (Ray 2026-12-25: "let your stick talk to my stick and arrange date"). The other one ticks up to three free times from their calendar, the first one picks, and it is in both calendars. Nothing else of a calendar is seen. Built by Claude Duet.
+
+## 1.29.0
+
+- feat: a timed notice can carry a button and says what the person opened. `LocalNotifications.scheduleNotification` takes `payload` and one `action` (`NoticeAction`), `LocalNotifications.opened` and `openedAtStart` tell the app which was tapped, also when the notice started the app. First used by Sticks: a tender briefing's reminder offers to record it (Ray 2026-12-25: "when reminding you it give you option to record"). An app that passes neither sees no change.
+
+## 1.28.0
+
+- feat: the page where an owner switches on the emails their business sends customers by itself, such as booking confirmations and invoice reminders (agent queue item 468, Ray 2026-12-22: "Build"). All are off until switched on. The first time, the owner reads the exact words with an example filled in and approves them once; changed words or days are approved again. It also shows what went out and why one didn't, lets the owner stop them for one person, and pick where answers go. `AutomationsView`, `AutomationsRepository` over `api.automations.*` (Pulsar `ready_automations`); an app opens it in its own page. Built by Claude Duet.
+
+## 1.27.0
+
+- fix(android): a reminder set for a time shows at that time. `LocalNotifications.scheduleNotification` gave the time to Android, but no app declared the two receivers Android hands it back through, so no reminder of any app ever showed on an Android phone. They are in this SDK's manifest now, and a restart of the phone sets waiting reminders again. Where Android 14 and newer don't let the app wake the phone to the minute, the reminder comes within a few minutes instead of failing. Found while building the day plan (agent queue item 483). Built by Claude Duet.
+
+## 1.26.4
+
+- The old add a card page nothing opened is gone (queue item 376).
+
+## 1.26.3
+
+- Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
+## 1.26.2
+
+- fix: in demo mode the help, terms and privacy pages show their text again. On 26 Sept the app moved to the public question list and to asking for a page by its route, but the demo answers kept the old shape, so help said it couldn't reach the server and the other two came up empty. Real accounts were never affected. The push permission test compiles again too. Fixed by Claude Duet.
+
+## 1.26.1
+
+- fix: the manager's notification page has its imports in order again. Since 7 Dec one import sat inside another, so the Manager app stopped at `Expected to find ';'`. No screen change. Fixed by Claude Duet.
+
+## 1.26.0
+
+- feat: one press, beside blind mode, for any app with someone to talk to (Ray 2026-12-22: "Bible I think will use it"). Holding the phone's assistant button opens the app from any other app. Moved from the Sticks app: the spoken setup step before blind mode (`BlindOnePressScreen`), the settings page (`OnePressPage`), the phone calls (`OnePress`, `OnePressBridge.kt`) and the words in English and Afrikaans, which now take the app's name. Off until an app sets `onePressSwitchedOn`; no other app gets a permission, an assistant entry or a screen. Needs base_sdk 1.134.2 to register the bridge. Built by Claude Duet.
+
+## 1.25.1
+
+- fix: the policy text PolicyReader loads is now `PolicyText`. Its old name, `PolicyPage`, is also corporate_sdk's screen, so every app with both SDKs stopped building (Polaris and Minilauncher, 21 Dec: "'PolicyPage' is imported from both"). No screen change. Fixed by Claude Duet.
+
+## 1.25.0
+
+- feat: one notification look for every app (Ray 2026-12-20: "Can that look be the standard all app use?"). On Android 11 and later, alerts, pushes shown while the app is open and reminders show the app's own logo large with its small icon at the corner, headed "<title> · <app> · now", like the Sticks' own notifications and the update notice. Each app shows its own logo and name. Older phones keep the plain notice. New `NotifyLook` and its native half `NotifyLook.kt` (installed; needs base_sdk 1.134.1, which registers it). Fixed by Claude Duet.
+
 ## 1.24.1
 
 - The driver and manager notification lists and Add card call `showAppSheet` (base_sdk 1.125.0 deletes `AppHelpers.showAlertDialog`).

@@ -77,15 +77,28 @@ class ThemeFlipHostState extends State<ThemeFlipHost> {
 
 /// Pumps [child] dark, reads [read], flips to light without remounting, and
 /// returns the two readings. [child] must be a `const` (or otherwise
-/// identical across the host's rebuild) widget.
+/// identical across the host's rebuild) widget. A [child] that animates
+/// forever (a shimmer) never settles: pass `loops: true` and each step
+/// pumps a second of frames instead of waiting for the frames to stop.
 Future<void> expectRestylesOnFlip(
   WidgetTester tester, {
   required Widget child,
   required Object? Function(WidgetTester tester) read,
   required Object? Function(Brightness brightness) expected,
   bool wrapInScaffold = true,
+  bool loops = false,
   String? reason,
 }) async {
+  Future<void> settle() async {
+    if (!loops) {
+      await tester.pumpAndSettle();
+      return;
+    }
+    // Frames over a second, so the theme's own cross-fade runs to its end.
+    for (int i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
   AppStyle.setBrightness(Brightness.dark);
 
   final GlobalKey<ThemeFlipHostState> host = GlobalKey<ThemeFlipHostState>();
@@ -94,7 +107,7 @@ Future<void> expectRestylesOnFlip(
     wrapInScaffold: wrapInScaffold,
     child: child,
   ));
-  await tester.pumpAndSettle();
+  await settle();
 
   final Object? inDark = expected(Brightness.dark);
   final Object? inLight = expected(Brightness.light);
@@ -108,7 +121,7 @@ Future<void> expectRestylesOnFlip(
   // at, so the flip happens with the subject MOUNTED. Only a pump - no
   // remount - follows.
   host.currentState!.flip();
-  await tester.pumpAndSettle();
+  await settle();
 
   expect(read(tester), inLight,
       reason: reason ?? "the widget kept the previous mode's styling");

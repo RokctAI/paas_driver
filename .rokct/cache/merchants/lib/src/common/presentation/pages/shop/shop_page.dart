@@ -12,10 +12,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:base_sdk/src/navigation/app_routes.dart';
 import 'package:base_sdk/src/navigation/embedded_widgets.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -372,9 +372,9 @@ class _ShopPageState extends ConsumerState<ShopPage>
                           final currency = LocalStorage.getSelectedCurrency();
 
                           if (isLoading) {
-                            return CupertinoActivityIndicator(
-                              color: AppStyle.white,
-                              radius: 10.r,
+                            // The total as it will look.
+                            return const Skeleton(
+                              child: SkeletonText(width: 56, fontSize: 16),
                             );
                           } else if (currency == null) {
                             // If currency is not loaded yet, show a placeholder

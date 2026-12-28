@@ -17,6 +17,7 @@ import 'dart:convert';
 
 import 'package:base_sdk/src/models/data/addons_data.dart';
 import 'package:base_sdk/src/models/data/product_data.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 CartModel cartFromJson(String str) => CartModel.fromJson(json.decode(str));
 
@@ -44,7 +45,7 @@ class CartModel {
       );
 
   factory CartModel.fromJson(Map<String, dynamic> json) => CartModel(
-        timestamp: DateTime.tryParse(json["timestamp"])?.toLocal(),
+        timestamp: StoredTime.moment(json["timestamp"]),
         status: json["status"].runtimeType == int
             ? (json["status"] == 1)
             : json["status"],
@@ -53,7 +54,7 @@ class CartModel {
       );
 
   Map<String, dynamic> toJson() => {
-        "timestamp": timestamp?.toIso8601String(),
+        "timestamp": timestamp?.toUtc().toIso8601String(),
         "status": status,
         "message": message,
         "data": data?.toJson(),
@@ -134,8 +135,8 @@ class Cart {
         receiptDiscount: json["receipt_discount"],
         currencyId: json["currency_id"],
         rate: json["rate"],
-        createdAt: DateTime.tryParse(json["created_at"])?.toLocal(),
-        updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+        createdAt: StoredTime.moment(json["created_at"]),
+        updatedAt: StoredTime.moment(json["updated_at"]),
         shopTax: json["shop"] != null ? json["shop"]["avg_rate"] : null,
         userCarts: List<UserCart>.from(
           json["user_carts"].map((x) => UserCart.fromJson(x)),
@@ -151,8 +152,8 @@ class Cart {
         "receipt_discount": receiptDiscount,
         "currency_id": currencyId,
         "rate": rate,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "user_carts": List<dynamic>.from(userCarts!.map((x) => x.toJson())),
       };
 }
@@ -272,7 +273,7 @@ class CartDetail {
             : json["bonus"],
         discount: json["discount"],
         price: json["price"],
-        updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+        updatedAt: StoredTime.moment(json["updated_at"]),
         addons: json['addons'] != null
             ? List<Addons>.from(
                 json["addons"].map((x) {
@@ -290,7 +291,7 @@ class CartDetail {
         "quantity": quantity,
         "bonus": bonus,
         "price": price,
-        "updated_at": updatedAt?.toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "stock": stock?.toJson(),
       };
 }

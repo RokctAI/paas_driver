@@ -15,6 +15,7 @@
 
 import 'package:base_sdk/src/models/data/bonus_data.dart';
 import 'package:base_sdk/src/models/data/translation.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ShopData {
   ShopData({
@@ -140,10 +141,10 @@ class ShopData {
           : DeliveryTime.fromJson(json["delivery_time"]),
       createdAt: json["created_at"] == null
           ? null
-          : DateTime.tryParse(json["created_at"])?.toLocal(),
+          : StoredTime.moment(json["created_at"]),
       updatedAt: json["updated_at"] == null
           ? null
-          : DateTime.tryParse(json["updated_at"])?.toLocal(),
+          : StoredTime.moment(json["updated_at"]),
       location:
           json["location"] == null ? null : Location.fromJson(json["location"]),
       productsCount: json["products_count"] ?? 0,
@@ -203,8 +204,8 @@ class ShopData {
         "status": status,
         "type": type,
         "delivery_time": deliveryTime?.toJson(),
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "location": location?.toJson(),
         "products_count": productsCount,
         "translation": translation?.toJson(),
@@ -286,16 +287,16 @@ class ShopClosedDate {
   factory ShopClosedDate.fromJson(Map<String, dynamic>? json) => ShopClosedDate(
         id: json?["id"],
         day: DateTime.tryParse(json?["day"])?.toLocal(),
-        createdAt: DateTime.tryParse(json?["created_at"])?.toLocal(),
-        updatedAt: DateTime.tryParse(json?["updated_at"])?.toLocal(),
+        createdAt: StoredTime.moment(json?["created_at"]),
+        updatedAt: StoredTime.moment(json?["updated_at"]),
       );
 
   Map<String, dynamic> toJson() => {
         "id": id,
         "day":
             "${day!.year.toString().padLeft(4, '0')}-${day!.month.toString().padLeft(2, '0')}-${day!.day.toString().padLeft(2, '0')}",
-        "created_at": createdAt!.toIso8601String(),
-        "updated_at": updatedAt!.toIso8601String(),
+        "created_at": createdAt!.toUtc().toIso8601String(),
+        "updated_at": updatedAt!.toUtc().toIso8601String(),
       };
 }
 
@@ -324,8 +325,8 @@ class ShopWorkingDay {
         from: json?["from"],
         disabled: json?["disabled"],
         to: json?["to"],
-        createdAt: DateTime.tryParse(json?["created_at"])?.toLocal(),
-        updatedAt: DateTime.tryParse(json?["updated_at"])?.toLocal(),
+        createdAt: StoredTime.moment(json?["created_at"]),
+        updatedAt: StoredTime.moment(json?["updated_at"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -333,8 +334,8 @@ class ShopWorkingDay {
         "day": day,
         "from": from,
         "to": to,
-        "created_at": createdAt!.toIso8601String(),
-        "updated_at": updatedAt!.toIso8601String(),
+        "created_at": createdAt!.toUtc().toIso8601String(),
+        "updated_at": updatedAt!.toUtc().toIso8601String(),
       };
 }
 

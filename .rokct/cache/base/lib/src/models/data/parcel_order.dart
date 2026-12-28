@@ -20,6 +20,7 @@
 import 'package:base_sdk/src/models/data/review_data.dart';
 import 'package:base_sdk/src/models/data/user.dart';
 import 'package:base_sdk/src/models/response/parcel_response.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ParcelOrder {
   String? id;
@@ -171,10 +172,10 @@ class ParcelOrder {
       current: json["current"],
       createdAt: json["created_at"] == null
           ? null
-          : DateTime.parse(json["created_at"]).toLocal(),
+          : StoredTime.moment(json["created_at"]),
       updatedAt: json["updated_at"] == null
           ? null
-          : DateTime.parse(json["updated_at"]).toLocal(),
+          : StoredTime.moment(json["updated_at"]),
       km: json["km"]?.toDouble(),
       deliveryman: json["deliveryman"],
       currency:
@@ -205,8 +206,8 @@ class ParcelOrder {
         "phone_from": phoneFrom,
         "username_from": usernameFrom,
         "current": current,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "km": km,
         "deliveryman": deliveryman,
         "currency": currency?.toJson(),
@@ -299,10 +300,10 @@ class Currency {
         active: json["active"],
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : StoredTime.moment(json["updated_at"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -313,7 +314,7 @@ class Currency {
         "default": currencyDefault,
         "position": position,
         "active": active,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
       };
 }

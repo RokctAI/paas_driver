@@ -33,6 +33,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class AutoOrderModal extends ConsumerStatefulWidget {
   final String orderId;
@@ -109,7 +110,7 @@ class _AutoOrderModalState extends ConsumerState<AutoOrderModal> {
                     paddingHorizontalSize: 0,
                     rightTitle: (widget.repeatData?.updatedAt?.isNotEmpty ??
                             false)
-                        ? "${AppHelpers.getTranslation(TrKeys.started)} ${Jiffy.parseFromDateTime(DateTime.parse(widget.repeatData?.updatedAt ?? '')).from(Jiffy.now())}"
+                        ? "${AppHelpers.getTranslation(TrKeys.started)} ${Jiffy.parseFromDateTime(StoredTime.moment(widget.repeatData?.updatedAt) ?? DateTime.now()).from(Jiffy.now())}"
                         : "",
                   ),
                   10.verticalSpace,

@@ -22,6 +22,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'package:weather_sdk/src/common/infrastructure/services/open_weather_service.dart';
 import 'package:weather_sdk/src/common/presentation/widgets/extended_forecast_view.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 
 /// Inline "View More Days" expansion tile that lazily loads the OpenWeather
 /// extended forecast. Ported from pos main's
@@ -97,15 +98,7 @@ class _ExtendedForecastLoaderState
             ),
           ),
           trailing: _isLoading
-              ? SizedBox(
-                  width: 24.sp,
-                  height: 24.sp,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    valueColor:
-                        AlwaysStoppedAnimation<Color>(AppStyle.textPrimary),
-                  ),
-                )
+              ? ShimmerMark(width: 20, color: AppStyle.textPrimary)
               : Icon(
                   _isExpanded ? Remix.arrow_up_s_line : Remix.arrow_down_s_line,
                   color: AppStyle.textPrimary,

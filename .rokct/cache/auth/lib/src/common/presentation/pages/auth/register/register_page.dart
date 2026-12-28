@@ -12,17 +12,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-import '../phone_check.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:base_sdk/src/services/enums.dart';
-import 'package:intl_phone_field/intl_phone_field.dart';
-import 'package:base_sdk/src/models/data/user.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
@@ -30,11 +24,9 @@ import 'package:base_sdk/src/presentation/components/buttons/custom_button.dart'
 import 'package:base_sdk/src/presentation/components/buttons/social_button.dart';
 import 'package:base_sdk/src/presentation/components/keyboard_dismisser.dart';
 import 'package:base_sdk/src/presentation/components/text_fields/outline_bordered_text_field.dart';
-import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:base_sdk/src/navigation/embedded_widgets.dart';
 import 'package:base_sdk/src/presentation/theme/theme.dart';
 import 'package:auth_sdk/src/common/application/auth/auth.dart';
-import 'package:auth_sdk/src/common/presentation/pages/auth/confirmation/register_confirmation_page.dart';
 import 'package:auth_sdk/src/common/services/platform_support.dart';
 import 'package:auth_sdk/src/common/services/registration_config.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
@@ -61,35 +53,12 @@ class RegisterPage extends ConsumerStatefulWidget {
 }
 
 class _RegisterPageState extends ConsumerState<RegisterPage> {
-  final phoneNumKey = GlobalKey<FormState>();
-
-  // Add local SignUpType variable to track the current state
-  late SignUpType currentSignUpType;
-
   // Composition-gated date of birth (AuthRegistrationConfig.collectsBirthDate;
   // OFF unless the app's home SDK asked for it). Page-local on purpose: the
   // freezed RegisterState is generated code, and the value only needs to
   // reach the register_user payload (via RegistrationTerms) once, on submit.
   DateTime? _birthDate;
   bool _birthDateMissing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Initialize with the global value
-    currentSignUpType = AppConstants.signUpType;
-  }
-
-  // Method to toggle between phone and email sign up types
-  void toggleSignUpType() {
-    setState(() {
-      if (currentSignUpType == SignUpType.phone) {
-        currentSignUpType = SignUpType.email;
-      } else {
-        currentSignUpType = SignUpType.phone;
-      }
-    });
-  }
 
   Future<void> _pickBirthDate() async {
     final now = DateTime.now();
@@ -109,15 +78,62 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     }
   }
 
+  late final VoidCallback? _openTerms;
+  late final VoidCallback? _openPrivacy;
+
+  @override
+  void initState() {
+    super.initState();
+    _openTerms = AuthLegalTexts.openTerms ??
+        _opens(() => EmbeddedWidgets.I.termPage());
+    _openPrivacy = AuthLegalTexts.openPrivacy ??
+        _opens(() => EmbeddedWidgets.I.policyPage());
+    _readVersions();
+  }
+
+  /// Which texts the person can read behind the links, for the server to
+  /// write down beside their yes. The form never waits for it.
+  Future<void> _readVersions() async {
+    final ask = AuthLegalTexts.versions;
+    if (ask == null) return;
+    try {
+      RegistrationTerms.version = await ask();
+    } catch (_) {
+      RegistrationTerms.version = null;
+    }
+  }
+
+  /// Opens a page of another SDK, or null when this app doesn't have it: the
+  /// registry says so with a [StateError] (see LoginEmbeddedSlots).
+  VoidCallback? _opens(Widget Function() page) {
+    try {
+      final Widget found = page();
+      return () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => found),
+          );
+    } on StateError {
+      return null;
+    }
+  }
+
   /// The inline acceptance line under the register action (there is no
-  /// separate terms step, checkbox or forced read — the register action
-  /// itself records the acceptance server-side). The links open the same
-  /// embedded terms/policy pages the login footer links to.
+  /// separate terms step, checkbox or forced read: the register action
+  /// itself records the acceptance server-side). The links open the app's
+  /// own texts ([AuthLegalTexts]), else the embedded terms/policy pages the
+  /// login footer links to; a name with nothing behind it is plain words.
   Widget _termsLine(BuildContext context) {
-    final linkStyle = AppStyle.interNormal(
-      size: 12.sp,
-      color: AppStyle.textGrey,
-    ).copyWith(decoration: TextDecoration.underline);
+    final plain = AppStyle.interNormal(size: 12.sp, color: AppStyle.textGrey);
+    Widget name(String trKey, VoidCallback? open) {
+      final words = Text(
+        AppHelpers.getTranslation(trKey),
+        style: open == null
+            ? plain
+            : plain.copyWith(decoration: TextDecoration.underline),
+      );
+      return open == null ? words : InkWell(onTap: open, child: words);
+    }
+
     return Padding(
       padding: EdgeInsets.only(top: 12.h),
       child: Wrap(
@@ -126,40 +142,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         children: [
           Text(
             "${AppHelpers.getTranslation(trByCreatingAnAccountYouAgreeToThe)} ",
-            style: AppStyle.interNormal(size: 12.sp, color: AppStyle.textGrey),
+            style: plain,
           ),
-          InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => EmbeddedWidgets.I.termPage(),
-                ),
-              );
-            },
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.terms),
-              style: linkStyle,
-            ),
-          ),
-          Text(
-            " & ",
-            style: AppStyle.interNormal(size: 12.sp, color: AppStyle.textGrey),
-          ),
-          InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => EmbeddedWidgets.I.policyPage(),
-                ),
-              );
-            },
-            child: Text(
-              AppHelpers.getTranslation(TrKeys.privacyPolicy),
-              style: linkStyle,
-            ),
-          ),
+          name(TrKeys.terms, _openTerms),
+          Text(" & ", style: plain),
+          name(TrKeys.privacyPolicy, _openPrivacy),
         ],
       ),
     );
@@ -197,124 +184,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     children: [
                       AppSheetHead(icon: Remix.user_add_line, title: AppHelpers.getTranslation(TrKeys.register)),
 
-                      // Add segmented control for iOS
-                      if (isIOS && widget.isOnlyEmail)
-                        Container(
-                          margin: EdgeInsets.symmetric(vertical: 16.h),
-                          child: CupertinoSegmentedControl<SignUpType>(
-                            children: {
-                              SignUpType.phone: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                                child: Text(
-                                  AppHelpers.getTranslation(TrKeys.phone),
-                                ),
-                              ),
-                              SignUpType.email: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                                child: Text(
-                                  AppHelpers.getTranslation(TrKeys.email),
-                                ),
-                              ),
-                            },
-                            onValueChanged: (SignUpType value) {
-                              setState(() {
-                                currentSignUpType = value;
-                              });
-                            },
-                            groupValue: currentSignUpType,
-                          ),
-                        ),
-
-                      if (widget.isOnlyEmail &&
-                          currentSignUpType == SignUpType.phone)
-                        Form(
-                          key: phoneNumKey,
-                          child: Directionality(
-                            textDirection: isLtr
-                                ? TextDirection.ltr
-                                : TextDirection.rtl,
-                            child: IntlPhoneField(
-                              style: TextStyle(color: AppStyle.inkFor(Theme.of(context).brightness)),
-                              dropdownTextStyle: TextStyle(
-                                color: AppStyle.inkFor(Theme.of(context).brightness),
-                              ),
-                              onChanged: (phoneNum) {
-                                event.setEmail(phoneNum.completeNumber);
-                              },
-                              disableLengthCheck:
-                                  !AppConstants.isNumberLengthAlwaysSame,
-                              validator: (s) {
-                                if (AppConstants.isNumberLengthAlwaysSame &&
-                                    !phoneIsValid(s)) {
-                                  return AppHelpers.getTranslation(
-                                    TrKeys.phoneNumberIsNotValid,
-                                  );
-                                }
-                                return null;
-                              },
-                              showCountryFlag: AppConstants.showFlag,
-                              showDropdownIcon: AppConstants.showArrowIcon,
-                              keyboardType: TextInputType.phone,
-                              initialCountryCode: AppConstants.countryCodeISO,
-                              invalidNumberMessage: AppHelpers.getTranslation(
-                                TrKeys.phoneNumberIsNotValid,
-                              ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              autovalidateMode:
-                                  AppConstants.isNumberLengthAlwaysSame
-                                  ? AutovalidateMode.onUserInteraction
-                                  : AutovalidateMode.disabled,
-                              textAlignVertical: TextAlignVertical.center,
-                              decoration: InputDecoration(
-                                counterText: '',
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide: BorderSide.merge(
-                                    const BorderSide(
-                                      color: AppStyle.differBorderColor,
-                                    ),
-                                    const BorderSide(
-                                      color: AppStyle.differBorderColor,
-                                    ),
-                                  ),
-                                ),
-                                errorBorder: UnderlineInputBorder(
-                                  borderSide: BorderSide.merge(
-                                    const BorderSide(
-                                      color: AppStyle.differBorderColor,
-                                    ),
-                                    const BorderSide(
-                                      color: AppStyle.differBorderColor,
-                                    ),
-                                  ),
-                                ),
-                                border: const UnderlineInputBorder(),
-                                focusedErrorBorder:
-                                    const UnderlineInputBorder(),
-                                disabledBorder: UnderlineInputBorder(
-                                  borderSide: BorderSide.merge(
-                                    const BorderSide(
-                                      color: AppStyle.differBorderColor,
-                                    ),
-                                    const BorderSide(
-                                      color: AppStyle.differBorderColor,
-                                    ),
-                                  ),
-                                ),
-                                focusedBorder: const UnderlineInputBorder(),
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (widget.isOnlyEmail &&
-                          currentSignUpType != SignUpType.phone)
+                      // Email only: the server can't text a code yet, so a
+                      // sign-up with just a phone number could never be
+                      // finished (queue item 476).
+                      if (widget.isOnlyEmail)
                         OutlinedBorderTextField(
-                          label: AppHelpers.getTranslation(
-                            currentSignUpType == SignUpType.both
-                                ? TrKeys.emailOrPhoneNumber
-                                : TrKeys.email,
-                          ).toUpperCase(),
+                          label: AppHelpers.getTranslation(TrKeys.email)
+                              .toUpperCase(),
                           textCapitalization: TextCapitalization.none,
                           onChanged: event.setEmail,
                           isError: state.isEmailInvalid,
@@ -327,17 +203,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       if (!widget.isOnlyEmail)
                         Column(
                           children: [
-                            (state.verificationId.isEmpty)
-                                ? 30.verticalSpace
-                                : 0.verticalSpace,
-                            (state.verificationId.isEmpty)
-                                ? OutlinedBorderTextField(
-                                    label: AppHelpers.getTranslation(
-                                      TrKeys.phoneNumber,
-                                    ).toUpperCase(),
-                                    onChanged: event.setPhone,
-                                  )
-                                : const SizedBox.shrink(),
+                            30.verticalSpace,
+                            OutlinedBorderTextField(
+                              label: AppHelpers.getTranslation(
+                                TrKeys.phoneNumber,
+                              ).toUpperCase(),
+                              onChanged: event.setPhone,
+                            ),
                             30.verticalSpace,
                             // Split the row by the SHEET's width, not the
                             // window's: the old half-of-window SizedBoxes
@@ -486,47 +358,15 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                       textColor: (Theme.of(context).brightness == Brightness.dark ? AppStyle.black : AppStyle.white),
                       onPressed: () {
                         if (widget.isOnlyEmail) {
-                          if (event.checkEmail()) {
-                            // Email sign-up: email -> details form ->
-                            // register_user creates the account and emails
-                            // the code -> code sheet (see
-                            // RegisterNotifier.register). The code can only
-                            // be asked for once the account exists.
-                            event.sendCode(context, () {
-                              Navigator.pop(context);
-                              showAppSheet(context, (_) => RegisterPage(isOnlyEmail: false), scroll: false);
-                            });
-                          } else {
-                            if (currentSignUpType == SignUpType.phone) {
-                              if (!(phoneNumKey.currentState?.validate() ??
-                                  false)) {
-                                return;
-                              }
-                            }
-                            event.sendCodeToNumber(context, (s) {
-                              Navigator.pop(context);
-                              showAppSheet(context, (_) => RegisterConfirmationPage(
-                                  verificationId: s,
-                                  userModel: UserModel(
-                                    firstname: state.firstName,
-                                    lastname: state.lastName,
-                                    phone: state.phone,
-                                    email: state.email,
-                                    password: state.password,
-                                    confirmPassword: state.confirmPassword,
-                                  ),
-                                ), scroll: false);
-                            }, onOffline: () {
-                              // Offline: skip the OTP step and go straight
-                              // to the details form, exactly like the email
-                              // path above. The notifier has moved the
-                              // number into the phone slot; register()
-                              // finishes locally and syncs (then phone-OTP
-                              // verifies via PendingOtpGate) once online.
-                              Navigator.pop(context);
-                              showAppSheet(context, (_) => RegisterPage(isOnlyEmail: false), scroll: false);
-                            });
-                          }
+                          // Email sign-up: email -> details form ->
+                          // register_user creates the account and emails
+                          // the code -> code sheet (see
+                          // RegisterNotifier.register). The code can only
+                          // be asked for once the account exists.
+                          event.sendCode(context, () {
+                            Navigator.pop(context);
+                            showAppSheet(context, (_) => RegisterPage(isOnlyEmail: false), scroll: false);
+                          });
                         } else {
                           if (AuthRegistrationConfig.collectsBirthDate &&
                               _birthDate == null) {
@@ -539,21 +379,13 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           // these slots.
                           RegistrationTerms.termsAccepted = true;
                           RegistrationTerms.birthDate = _birthDate;
-                          if (state.verificationId.isEmpty) {
-                            event.register(context);
-                          } else {
-                            if (AppConstants.isPhoneFirebase) {
-                              event.registerWithFirebase(context);
-                            } else {
-                              event.registerWithPhone(context);
-                            }
-                          }
+                          event.register(context);
                         }
                       },
                     ),
                   ),
                   _termsLine(context),
-                  widget.isOnlyEmail
+                  widget.isOnlyEmail && supportsSocialSignIn
                       ? Column(
                           children: [
                             32.verticalSpace,
@@ -603,21 +435,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                       event.loginWithApple(context);
                                     },
                                     title: "Apple",
-                                  ),
-                                // Add toggle button for email/phone when on Android
-                                // (and on iOS while the Apple button is hidden)
-                                if (!isIOS || !appleAndFacebookSignInVerified)
-                                  SocialButton(
-                                    iconData:
-                                        currentSignUpType == SignUpType.phone
-                                        ? Remix.mail_fill
-                                        : Remix.phone_fill,
-                                    onPressed: toggleSignUpType,
-                                    title: AppHelpers.getTranslation(
-                                      currentSignUpType == SignUpType.phone
-                                          ? TrKeys.email
-                                          : TrKeys.phone,
-                                    ),
                                   ),
                                 // No Windows/Linux implementation for
                                 // these plugins — hide instead of

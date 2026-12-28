@@ -51,7 +51,10 @@ class NewVersion {
   /// The release notes, as written on the release (may be empty).
   final String notes;
 
-  const NewVersion({required this.version, required this.current, required this.url, this.notes = ''});
+  /// The file's size in bytes, when the release says it.
+  final int? size;
+
+  const NewVersion({required this.version, required this.current, required this.url, this.notes = '', this.size});
 }
 
 abstract class NewVersionCheck {
@@ -145,24 +148,30 @@ abstract class NewVersionCheck {
     final page = '${release['html_url'] ?? ''}';
     final assets = release['assets'] is List ? release['assets'] as List : const [];
     String? file;
+    int? size;
     for (final a in assets) {
       if (a is! Map) continue;
-      final name = '${a['name'] ?? ''}'.toLowerCase();
+      final name = '${a['name'] ?? ''}';
+      final lower = name.toLowerCase();
       final url = '${a['browser_download_url'] ?? ''}';
       if (!url.startsWith('https://')) continue;
       final fits = switch (platform) {
-        'android' => name.endsWith('.apk') && !name.contains('debug'),
-        'windows' => name.endsWith('.exe') && name.contains('setup'),
+        // Exactly `.apk`: a copy named `.APK` is there for Sticks up to
+        // 1.2.47, whose own installer step fails. Those versions open it in
+        // the browser instead.
+        'android' => name.endsWith('.apk') && !lower.contains('debug'),
+        'windows' => lower.endsWith('.exe') && lower.contains('setup'),
         _ => false,
       };
       if (fits) {
         file = url;
+        size = (a['size'] as num?)?.toInt();
         break;
       }
     }
     final url = file ?? (page.startsWith('https://') ? page : null);
     if (url == null) return null;
-    return NewVersion(version: tag, current: _clean(current), url: url, notes: readableNotes('${release['body'] ?? ''}'));
+    return NewVersion(version: tag, current: _clean(current), url: url, notes: readableNotes('${release['body'] ?? ''}'), size: size);
   }
 
   /// The release body as the person reads it (Ray, 2026-12-09: the notes
@@ -204,6 +213,10 @@ abstract class NewVersionCheck {
     }
     return 0;
   }
+
+  /// The platform this copy runs on (`android`, `windows`, ...), through the
+  /// [platform] test seam.
+  static String currentPlatform() => (platform ?? _platform)();
 
   static String _clean(String v) => v.trim().replaceFirst(RegExp(r'^[vV]'), '');
 

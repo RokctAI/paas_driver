@@ -1,3 +1,19 @@
+## 1.16.4
+
+- fix: a product made without signal keeps its time in UTC, as the server does. Needs base_sdk 1.141.0, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.16.3
+
+- The old edit product sheet, replaced by the edit page, is gone. Nothing opened it (queue item 376). Built by Claude Duet.
+
+## 1.16.2
+
+- The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.16.1
+
+- Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.16.0
 
 - Every AppHelpers.showAlertDialog call opens showAppSheet directly; base_sdk 1.125.0 deletes showAlertDialog (no aliases). Same look.

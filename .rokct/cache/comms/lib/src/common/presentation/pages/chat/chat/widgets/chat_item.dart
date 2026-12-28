@@ -16,6 +16,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/models/data/chat_message_data.dart';
 import 'package:base_sdk/src/services/enums.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
@@ -75,4 +76,34 @@ class ChatItem extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The conversation while it loads: bubbles from both sides as they will
+/// look, newest at the bottom, never a spinner (Ray, 2026-12-22).
+class ChatItemsSkeleton extends StatelessWidget {
+  const ChatItemsSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Skeleton(
+        child: ListView.builder(
+          reverse: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: REdgeInsets.symmetric(vertical: 20, horizontal: 15),
+          itemCount: 6,
+          itemBuilder: (context, i) {
+            final bool mine = i.isEven;
+            return Column(
+              crossAxisAlignment:
+                  mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                SkeletonBox(
+                    width: skeletonWidth(i, 130, 90), height: 48.r, radius: 24.r),
+                4.verticalSpace,
+                const SkeletonText(width: 28, fontSize: 10),
+                35.verticalSpace,
+              ],
+            );
+          },
+        ),
+      );
 }

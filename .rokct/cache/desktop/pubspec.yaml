@@ -1,6 +1,6 @@
 name: desktop_sdk
 description: "Custom native desktop runners (windows, macos, linux) and desktop configurations for RokctApp."
-version: 1.2.3
+version: 1.4.0
 # Internal SDK consumed via path/git, never published to pub.dev (matches
 # hardware_sdk/base_sdk).
 publish_to: 'none'
@@ -13,6 +13,15 @@ dependencies:
   # Aligned with hardware_sdk so the graphs co-resolve; used by the
   # DesktopSdkDependencies DI registrar the installer wires into main.dart.
   get_it: ^8.0.0
+  # Windows tray icon (lib/src/tray/desktop_tray.dart), off until an app calls
+  # DesktopTray.instance.start. Windows only at run time; no code runs
+  # elsewhere. Same ranges agent_sdk used, so a Sticks build resolves as before.
+  window_manager: ^0.4.3
+  tray_manager: ^0.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
 
 dependency_overrides:
   http: ^1.2.0

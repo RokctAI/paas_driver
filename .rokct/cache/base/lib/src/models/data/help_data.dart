@@ -14,6 +14,7 @@
 
 
 import 'dart:convert';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 HelpModel helpModelFromJson(String str) => HelpModel.fromJson(json.decode(str));
 
@@ -59,8 +60,8 @@ class Datum {
         uuid: json["uuid"],
         type: json["type"],
         active: json["active"],
-        createdAt: DateTime.tryParse(json["created_at"])?.toLocal(),
-        updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+        createdAt: StoredTime.moment(json["created_at"]),
+        updatedAt: StoredTime.moment(json["updated_at"]),
         translation: json["translation"] != null
             ? HelpTranslation.fromJson(json["translation"])
             : null,
@@ -71,8 +72,8 @@ class Datum {
         "uuid": uuid,
         "type": type,
         "active": active,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "translation": translation?.toJson(),
         "locales": List<dynamic>.from(locales!.map((x) => x)),
       };

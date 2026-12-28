@@ -29,9 +29,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:base_sdk/src/domain/interface/auth.dart';
 import 'package:base_sdk/src/domain/interface/user.dart';
 import 'package:auth_sdk/src/common/domain/interface/google_id_token_sign_in.dart';
+import 'package:auth_sdk/src/common/domain/interface/sign_up_carry_on.dart';
 import 'package:base_sdk/src/models/data/address_old_data.dart';
 import 'package:base_sdk/src/models/models.dart';
-import 'package:base_sdk/src/models/request/edit_profile.dart';
 import 'package:base_sdk/src/services/app_connectivity.dart';
 import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
@@ -46,6 +46,7 @@ import 'package:base_sdk/src/sync/sync_engine.dart';
 import 'package:auth_sdk/src/common/application/auth/register/register_state.dart';
 import 'package:auth_sdk/src/common/infrastructure/services/auth_sync_handler.dart';
 import 'package:auth_sdk/src/common/services/auth_error_presenter.dart';
+import 'package:auth_sdk/src/common/services/entry_config.dart';
 import 'package:auth_sdk/src/common/infrastructure/services/offline_auth_service.dart';
 import 'package:auth_sdk/src/common/services/restore_credential_service.dart';
 import 'package:auth_sdk/src/common/presentation/pages/auth/registration/registration_steps_page.dart';
@@ -60,12 +61,6 @@ import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 /// offline we will finish sign up and verify your email once back online".
 const String trOfflineSignUpDeferred =
     'you_are_offline_we_will_finish_sign_up_and_verify_your_email_once_back_online';
-
-/// Phone twin of [trOfflineSignUpDeferred] (same TrKeys-style convention):
-/// AppHelpers.getTranslation's fallback renders it as "You are offline we
-/// will finish sign up and verify your number once back online".
-const String trOfflineSignUpDeferredPhone =
-    'you_are_offline_we_will_finish_sign_up_and_verify_your_number_once_back_online';
 
 class RegisterNotifier extends StateNotifier<RegisterState> {
   final AuthRepositoryFacade _authRepository;
@@ -124,14 +119,7 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
   /// submits (`api.user.register_user` needs password and names), so the
   /// code is asked for after [register], not before it. Works the same
   /// online and offline: [register] is local-first either way.
-  ///
-  /// [onOffline] is accepted for source compatibility with callers wired
-  /// for the older code-first flow; it is no longer used.
-  Future<void> sendCode(
-    BuildContext context,
-    VoidCallback onSuccess, {
-    VoidCallback? onOffline,
-  }) async {
+  Future<void> sendCode(BuildContext context, VoidCallback onSuccess) async {
     if (!AppValidators.isValidEmail(state.email)) {
       state = state.copyWith(isEmailInvalid: true);
       return;
@@ -139,11 +127,14 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
     onSuccess();
   }
 
+  /// Texts a code to the number typed in the email slot, for PhoneVerify (a
+  /// signed-in person's own number). Nobody signs up with it: the server can't
+  /// text a code, so register_user takes no phone number alone (queue item
+  /// 476).
   Future<void> sendCodeToNumber(
     BuildContext context,
-    ValueChanged<String> onSuccess, {
-    VoidCallback? onOffline,
-  }) async {
+    ValueChanged<String> onSuccess,
+  ) async {
     // Firebase phone verification has no desktop implementation — fail
     // fast instead of hanging the spinner until the plugin call dies.
     // (The backend-OTP branch below is plain HTTP and works everywhere.)
@@ -156,9 +147,7 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
     }
     final connected = await AppConnectivity.connectivity();
     if (!connected) {
-      // Transport says offline: skip the OTP round-trip and hand the user
-      // straight to the local-first flow (same as [sendCode] for email).
-      _continuePhoneSignUpOffline(context, onOffline);
+      if (context.mounted) AppHelpers.showNoConnectionSnackBar(context);
       return;
     }
     state = state.copyWith(isLoading: true, isSuccess: false);
@@ -170,8 +159,9 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
           if (e.code == 'network-request-failed') {
             // The transport-level connectivity guard false-passes on
             // Wi-Fi-without-internet/captive networks; Firebase surfaces
-            // that as network-request-failed — same offline hand-off.
-            _continuePhoneSignUpOffline(context, onOffline);
+            // that as network-request-failed.
+            state = state.copyWith(isLoading: false, isSuccess: false);
+            if (context.mounted) AppHelpers.showNoConnectionSnackBar(context);
             return;
           }
           // Firebase's error text is third-party provider wording, never
@@ -211,11 +201,11 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
         },
         failure: (failure, status) {
           if (!_isDefinitiveRejection(status)) {
-            // The sendOtp call is the real reachability test — same
-            // classification as [sendCode]: connection errors and timeouts
-            // surface as 500/408, only a concrete 4xx is a definitive
-            // backend rejection.
-            _continuePhoneSignUpOffline(context, onOffline);
+            // The sendOtp call is the real reachability test: connection
+            // errors and timeouts surface as 500/408, only a concrete 4xx is
+            // a definitive backend rejection.
+            state = state.copyWith(isLoading: false, isSuccess: false);
+            if (context.mounted) AppHelpers.showNoConnectionSnackBar(context);
             return;
           }
           AuthErrorPresenter.show(
@@ -228,34 +218,6 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
         },
       );
     }
-  }
-
-  /// Offline entry into the local-first phone registration. One extra job: the sign-up
-  /// form's single identifier field stores the phone number in the EMAIL
-  /// slot of the state (see RegisterPage's IntlPhoneField -> setEmail and
-  /// the [sendCodeToNumber]/[registerWithPhone] convention), so before the
-  /// details form's [register] runs, the number is moved into the phone
-  /// slot and the email slot cleared — the local row and the queued
-  /// `auth.register` payload must carry it as a phone, not an email, for
-  /// the backend registration and the deferred phone OTP (PendingOtpGate's
-  /// phone branch) to work.
-  void _continuePhoneSignUpOffline(
-    BuildContext context,
-    VoidCallback? onOffline,
-  ) {
-    state = state.copyWith(isLoading: false, isSuccess: false);
-    if (!context.mounted) return;
-    if (onOffline == null) {
-      // Callers not wired for the deferred flow keep the old behavior.
-      AppHelpers.showNoConnectionSnackBar(context);
-      return;
-    }
-    state = state.copyWith(phone: state.email, email: '');
-    AppHelpers.showCheckTopSnackBarInfo(
-      context,
-      AppHelpers.getTranslation(trOfflineSignUpDeferredPhone),
-    );
-    onOffline();
   }
 
   /// Local-first registration (Ray's flow): the account is written to the
@@ -278,18 +240,23 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
       return;
     }
     state = state.copyWith(isLoading: true);
-    final local = await _offlineAuth.registerOffline(
-      // Empty slots become null so the local row (and the `auth.register`
-      // payload built from it in syncOne) only carries real identifiers —
-      // a phone offline sign-up reaches here with the phone slot filled
-      // and the email slot empty (see _continuePhoneSignUpOffline).
-      phone: state.phone.isEmpty ? null : state.phone,
-      email: state.email.isEmpty ? null : state.email,
-      firstName: state.firstName,
-      lastName: state.lastName,
-      password: state.password,
-      referral: state.referral,
-    );
+    // An app that signs up on the server only (AuthEntryConfig.offlineSignUp
+    // off) keeps nothing here: with no connection the branches below show
+    // this line, as they do for any local account that could not be made.
+    final local = !AuthEntryConfig.offlineSignUp
+        ? OfflineAuthResult.fail(
+            AppHelpers.getTranslation(TrKeys.checkYourNetworkConnection),
+          )
+        : await _offlineAuth.registerOffline(
+          // Empty slots become null so the local row (and the `auth.register`
+          // payload built from it in syncOne) only carries real identifiers.
+          phone: state.phone.isEmpty ? null : state.phone,
+          email: state.email.isEmpty ? null : state.email,
+          firstName: state.firstName,
+          lastName: state.lastName,
+          password: state.password,
+          referral: state.referral,
+        );
     final connected = await AppConnectivity.connectivity();
     if (connected) {
       final response = await _authRepository.sigUpWithData(
@@ -325,6 +292,13 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
               backendUserId: data.user?.id?.toString(),
               backendToken: data.token,
             );
+          }
+          if (data is CarriedOnSignUp) {
+            // Their own account, with its email proven already: no code to
+            // ask for, so the form closes and the steps go on (queue item
+            // 342).
+            if (context.mounted) await finishEmailSignUp(context, data);
+            return;
           }
           if ((data.token ?? '').isEmpty && state.email.isNotEmpty) {
             // Email sign-up: register_user created the account and emailed
@@ -483,13 +457,12 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
     await RestoreCredentialService().ensureRestoreKey();
   }
 
-  /// Offline outcome shared by register/registerWithPhone: keep the local
-  /// account, queue its backend registration, run the registration steps.
+  /// Offline outcome of [register]: keep the local account, queue its backend
+  /// registration, run the registration steps.
   Future<void> _completeOffline(
     BuildContext context,
-    OfflineAuthResult local, {
-    bool enqueueSync = true,
-  }) async {
+    OfflineAuthResult local,
+  ) async {
     if (!local.success) {
       state = state.copyWith(isLoading: false);
       if (context.mounted) {
@@ -497,9 +470,7 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
       }
       return;
     }
-    if (enqueueSync) {
-      await _enqueueRegisterSync(local.localUserId!);
-    }
+    await _enqueueRegisterSync(local.localUserId!);
     state = state.copyWith(isLoading: false);
     if (context.mounted) {
       // Registration succeeded: run any SDK-contributed registration
@@ -526,238 +497,6 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
   /// definitive backend rejection.
   static bool _isDefinitiveRejection(int status) =>
       status >= 400 && status < 500 && status != 408;
-
-  Future<void> registerWithFirebase(BuildContext context) async {
-    final connected = await AppConnectivity.connectivity();
-    if (connected) {
-      if (!AppValidators.isValidPassword(state.password)) {
-        state = state.copyWith(isPasswordInvalid: true);
-        return;
-      }
-      if (!AppValidators.isValidConfirmPassword(
-        state.password,
-        state.confirmPassword,
-      )) {
-        state = state.copyWith(isConfirmPasswordInvalid: true);
-        return;
-      }
-      state = state.copyWith(isLoading: true);
-      final response = await _authRepository.sigUpWithPhone(
-        user: UserModel(
-          email: state.email,
-          firstname: state.firstName,
-          lastname: state.lastName,
-          phone: state.phone,
-          password: state.password,
-          confirmPassword: state.confirmPassword,
-          referral: state.referral,
-        ),
-      );
-
-      response.when(
-        success: (data) async {
-          state = state.copyWith(isLoading: false);
-          LocalStorage.setToken(data.token);
-          await storeSessionProfile(data.user, _userRepositoryFacade);
-          LocalStorage.setAddressSelected(
-            AddressData(
-              title:
-                  data.user?.addresses
-                      ?.firstWhere(
-                        (element) => element.active ?? false,
-                        orElse: () {
-                          return AddressNewModel();
-                        },
-                      )
-                      .title ??
-                  "",
-              address:
-                  data.user?.addresses
-                      ?.firstWhere(
-                        (element) => element.active ?? false,
-                        orElse: () {
-                          return AddressNewModel();
-                        },
-                      )
-                      .address
-                      ?.address ??
-                  "",
-              location: LocationModel(
-                longitude: data.user?.addresses
-                    ?.firstWhere(
-                      (element) => element.active ?? false,
-                      orElse: () {
-                        return AddressNewModel();
-                      },
-                    )
-                    .location
-                    ?.last,
-                latitude: data.user?.addresses
-                    ?.firstWhere(
-                      (element) => element.active ?? false,
-                      orElse: () {
-                        return AddressNewModel();
-                      },
-                    )
-                    .location
-                    ?.first,
-              ),
-            ),
-          );
-          // Registration succeeded: run any SDK-contributed registration
-          // steps (school/grade capture, ...), then land on the same
-          // destination as before — see RegistrationFlow.
-          RegistrationFlow.completeRegistration(context, user: data.user);
-          await completeSessionStart(_userRepositoryFacade);
-          // Registration just minted a session: give the account an
-          // Android restore key so a device move keeps them signed in.
-          await RestoreCredentialService().ensureRestoreKey();
-        },
-        failure: (failure, status) {
-          state = state.copyWith(isLoading: false);
-          if (status == 400) {
-            AppHelpers.showCheckTopSnackBar(
-              context,
-              AppHelpers.getTranslation(
-                AppHelpers.getTranslation(TrKeys.referralIncorrect),
-              ),
-            );
-          } else {
-            AuthErrorPresenter.show(
-              context,
-              type: 'auth_register_failed',
-              failure: failure,
-              statusCode: status,
-            );
-          }
-        },
-      );
-    } else {
-      if (context.mounted) {
-        AppHelpers.showNoConnectionSnackBar(context);
-      }
-    }
-  }
-
-  /// Same local-first shape as [register], with one difference: this method
-  /// runs after a successful phone-OTP step, so a real backend account and
-  /// session already exist (created at verify time) and the online call is
-  /// a profile completion. The local row is therefore never enqueued for
-  /// `auth.register` while a real session is active — that push would
-  /// re-register an existing phone and be rejected.
-  Future<void> registerWithPhone(BuildContext context) async {
-    if (!AppValidators.isValidPassword(state.password)) {
-      state = state.copyWith(isPasswordInvalid: true);
-      return;
-    }
-    if (!AppValidators.isValidConfirmPassword(
-      state.password,
-      state.confirmPassword,
-    )) {
-      state = state.copyWith(isConfirmPasswordInvalid: true);
-      return;
-    }
-    state = state.copyWith(isLoading: true);
-    // The form's single identifier field holds the phone here (see
-    // sendCodeToNumber). registerOffline never overwrites the real session
-    // token stored by the OTP step.
-    final local = await _offlineAuth.registerOffline(
-      phone: state.email,
-      firstName: state.firstName,
-      lastName: state.lastName,
-      password: state.password,
-      referral: state.referral,
-    );
-    final activeToken = LocalStorage.getToken();
-    final hasBackendSession =
-        activeToken.isNotEmpty &&
-        !OfflineAuthService.isOfflineToken(activeToken);
-    final connected = await AppConnectivity.connectivity();
-    if (connected) {
-      final response = await _userRepositoryFacade.editProfile(
-        user: EditProfile(
-          // email: state.email,
-          firstname: state.firstName,
-          lastname: state.lastName,
-          phone: state.email,
-          password: state.password,
-          confirmPassword: state.confirmPassword,
-          referral: state.referral,
-        ),
-      );
-
-      response.when(
-        success: (data) async {
-          state = state.copyWith(isLoading: false);
-          // Reconcile the local-first row: the backend account exists (the
-          // OTP step created it), so the sync path must not push it.
-          if (local.success) {
-            await _offlineAuth.markSynced(
-              local.localUserId!,
-              backendUserId: data.data?.id?.toString(),
-              backendToken: hasBackendSession ? activeToken : null,
-            );
-          }
-          // Registration succeeded: run any SDK-contributed registration
-          // steps (school/grade capture, ...), then land on the same
-          // destination as before — see RegistrationFlow.
-          RegistrationFlow.completeRegistration(context, user: data.data);
-          await completeSessionStart(_userRepositoryFacade);
-          // Registration just minted a session: give the account an
-          // Android restore key so a device move keeps them signed in.
-          await RestoreCredentialService().ensureRestoreKey();
-        },
-        failure: (failure, status) async {
-          if (local.success && !_isDefinitiveRejection(status)) {
-            // Unreachable mid-flow: keep the local account and proceed.
-            // Enqueue only when no real backend session exists — with one,
-            // the account is already registered and only the profile
-            // completion was lost (needs a profile-edit op type to queue;
-            // follow-up, see PR).
-            await _completeOffline(
-              context,
-              local,
-              enqueueSync: !hasBackendSession,
-            );
-            return;
-          }
-          if (!local.success && !_isDefinitiveRejection(status)) {
-            // Same guard as [register]: backend unreachable AND the local
-            // write failed definitively — the local error is the user copy
-            // to show, not the generic server line.
-            state = state.copyWith(isLoading: false);
-            if (context.mounted) {
-              AppHelpers.showCheckTopSnackBar(context, local.error ?? '');
-            }
-            return;
-          }
-          if (local.success) {
-            await _offlineAuth.discardLocal(local.localUserId!);
-          }
-          state = state.copyWith(isLoading: false);
-          if (status == 400) {
-            AppHelpers.showCheckTopSnackBar(
-              context,
-              AppHelpers.getTranslation(
-                AppHelpers.getTranslation(TrKeys.referralIncorrect),
-              ),
-            );
-          } else {
-            AuthErrorPresenter.show(
-              context,
-              type: 'auth_register_failed',
-              failure: failure,
-              statusCode: status,
-            );
-          }
-        },
-      );
-    } else {
-      // No connection — the local account stands; verification is deferred
-      // to the post-sync OTP step (see OfflineAuthService.syncOne).
-      await _completeOffline(context, local, enqueueSync: !hasBackendSession);
-    }
-  }
 
   Future<void> loginWithGoogle(BuildContext context) async {
     final connected = await AppConnectivity.connectivity();
@@ -907,9 +646,6 @@ class RegisterNotifier extends StateNotifier<RegisterState> {
               ? LoginTracking.enabled
               : LoginTracking.limited,
           loginBehavior: LoginBehavior.nativeWithFallback,
-        );
-        debugPrint(
-          '===> login with face token ${user.accessToken?.tokenString}',
         );
         debugPrint('===> login with face authenticationToken ${user.status}');
         final rawNonce = AppHelpers.generateNonce();

@@ -17,6 +17,7 @@ import 'package:base_sdk/src/models/data/addons_data.dart';
 import 'package:base_sdk/src/models/data/bonus_data.dart';
 import 'package:base_sdk/src/models/models.dart';
 import 'package:base_sdk/src/models/data/translation.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ProductData {
   ProductData({
@@ -842,10 +843,10 @@ class DiscountData {
         img: json["img"],
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : StoredTime.moment(json["updated_at"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -859,7 +860,7 @@ class DiscountData {
             "${end!.year.toString().padLeft(4, '0')}-${end!.month.toString().padLeft(2, '0')}-${end!.day.toString().padLeft(2, '0')}",
         "active": active,
         "img": img,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
       };
 }

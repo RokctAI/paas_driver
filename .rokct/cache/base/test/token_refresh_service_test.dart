@@ -250,6 +250,84 @@ Future<void> main() async {
     });
   });
 
+  // Queue item 154: an app that keeps its own refresh token (Sticks' Pulsar
+  // sign-in) renews it through the same exchange and the same reading of
+  // the answer, without touching this app session's stored tokens.
+  group('TokenRefreshService.exchange', () {
+    test('a renewed answer gives the new pair and stores nothing', () async {
+      await seedSession();
+      Map<String, dynamic>? sent;
+      final answer = await TokenRefreshService.exchange('own-rt', post: (request) async {
+        sent = request;
+        return (200, '{"message":{"status":true,"data":{"access_token":"pt1","refresh_token":"rt1","expires_at":"2026-12-21 10:00:00"}}}');
+      });
+      expect(sent, {
+        'cmd': TokenRefreshService.refreshCmd,
+        'payload': {'refresh_token': 'own-rt'},
+      });
+      expect(answer.outcome, RefreshOutcome.renewed);
+      expect(answer.accessToken, 'pt1');
+      expect(answer.refreshToken, 'rt1');
+      expect(answer.expiresAt, '2026-12-21 10:00:00');
+      // The app session is left as it was.
+      expect(LocalStorage.getToken(), 'oldkey:oldsecret');
+      expect(await SecureStorage.getRefreshToken(), 'refresh-token-32-chars-aaaaaaaaa');
+    });
+
+    test('no rotated refresh token in the answer reads as null', () async {
+      final answer = await TokenRefreshService.exchange('rt', post: (_) async => (200, {'data': {'access_token': 'a'}}));
+      expect(answer.renewed, isTrue);
+      expect(answer.refreshToken, isNull);
+    });
+
+    test('refusals: 401, 403, status:false and an answer with no token', () async {
+      for (final (int code, Object? body) in <(int, Object?)>[
+        (401, null),
+        (403, '{}'),
+        (200, '{"message":{"status":false,"message":"Invalid refresh token"}}'),
+        (200, {'message': {'status': true, 'data': {}}}),
+        (200, 'not json'),
+      ]) {
+        final answer = await TokenRefreshService.exchange('rt', post: (_) async => (code, body));
+        expect(answer.outcome, RefreshOutcome.refused, reason: '$code $body');
+      }
+    });
+
+    test('no verdict: no answer, a server error, a rate limit or a throw', () async {
+      for (final (int code, Object? body) in <(int, Object?)>[(0, ''), (500, '{}'), (502, '<html>'), (429, '{}')]) {
+        final answer = await TokenRefreshService.exchange('rt', post: (_) async => (code, body));
+        expect(answer.outcome, RefreshOutcome.offline, reason: '$code');
+      }
+      final thrown = await TokenRefreshService.exchange('rt', post: (_) async => throw Exception('no route'));
+      expect(thrown.outcome, RefreshOutcome.offline);
+    });
+
+    test('an empty refresh token is refused without a call', () async {
+      var calls = 0;
+      final answer = await TokenRefreshService.exchange('', post: (_) async {
+        calls++;
+        return (200, '{}');
+      });
+      expect(answer.outcome, RefreshOutcome.refused);
+      expect(calls, 0);
+    });
+
+    test('callers with the same refresh token share one call', () async {
+      var calls = 0;
+      Future<(int, Object?)> post(Map<String, dynamic> _) async {
+        calls++;
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        return (200, {'data': {'access_token': 'a', 'refresh_token': 'b'}});
+      }
+
+      final answers = await Future.wait(List.generate(5, (_) => TokenRefreshService.exchange('same', post: post)));
+      expect(calls, 1);
+      expect(answers.every((a) => a.accessToken == 'a'), isTrue);
+      await TokenRefreshService.exchange('other', post: post);
+      expect(calls, 2);
+    });
+  });
+
   group('TokenRefreshService.isAccessTokenExpired', () {
     test('false when no expiry recorded', () async {
       await seedSession();
@@ -266,7 +344,7 @@ Future<void> main() async {
 
     test('true inside the skew window', () async {
       final soon = DateTime.now().add(const Duration(seconds: 10));
-      await LocalStorage.setTokenExpiry(soon.toIso8601String());
+      await LocalStorage.setTokenExpiry(soon.toUtc().toIso8601String());
       expect(TokenRefreshService.isAccessTokenExpired(), isTrue);
     });
   });

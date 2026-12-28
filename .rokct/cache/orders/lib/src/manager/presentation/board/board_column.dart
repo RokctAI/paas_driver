@@ -18,6 +18,7 @@ import 'package:remixicon/remixicon.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 
 import 'board_card.dart';
 import 'board_status.dart';
@@ -198,11 +199,7 @@ class BoardOrderColumn extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(4),
               child: isLoading
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const ShimmerMark(width: 20)
                   : Icon(
                       Remix.refresh_line,
                       size: 16,

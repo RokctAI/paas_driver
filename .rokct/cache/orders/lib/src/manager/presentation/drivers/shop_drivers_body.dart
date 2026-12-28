@@ -260,11 +260,7 @@ class ShopDriverRow extends StatelessWidget {
           if (isBusy)
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 10),
-              child: SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
+              child: ShimmerMark(width: 20),
             )
           else
             IconButton(
@@ -346,13 +342,34 @@ class AddShopDriverSheetState extends ConsumerState<AddShopDriverSheet> {
           ),
           const SizedBox(height: 12),
           if (state.isLoadingCandidates && state.candidates.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+            // The drivers to add as they will look: a name and the plus.
+            Flexible(
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < 4; i++)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 6),
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppStyle.cardFor(Theme.of(context).brightness),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppStyle.strokeFor(Theme.of(context).brightness),
+                          ),
+                        ),
+                        child: Skeleton(
+                          child: Row(children: [
+                            SkeletonText(
+                                width: skeletonWidth(i, 100, 50), fontSize: 13.5),
+                            const Spacer(),
+                            const SkeletonBox(width: 20, height: 20, radius: 6),
+                          ]),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             )
@@ -400,11 +417,7 @@ class AddShopDriverSheetState extends ConsumerState<AddShopDriverSheet> {
                             ),
                           ),
                           if (busy)
-                            const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                            const ShimmerMark(width: 20)
                           else
                             Icon(Remix.add_line, color: AppStyle.primary, size: 20),
                         ],

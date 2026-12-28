@@ -44,3 +44,13 @@ export 'src/common/presentation/services/restore_credential_gate.dart';
 export 'src/common/presentation/services/session_handoff_gate.dart';
 export 'src/common/services/session_handoff_service.dart';
 export 'src/common/domain/interface/session_handoff_exchange.dart';
+// The two-factor code at sign-in (queue item 155): the sheet any app opens
+// when its backend answers a password with a code challenge. auth_sdk's own
+// login opens it itself; an app with its own sign-in client (Sticks) opens
+// it from there, with its own sheet look.
+export 'src/common/presentation/pages/auth/login/two_factor_code_sheet.dart'
+    show askTwoFactorCode, twoFactorWrongCodeText, TwoFactorCodeSheet;
+export 'src/common/presentation/pages/auth/login/login_page_on_screen.dart';
+// Finding a person's business address from their work email (Link your
+// workspace), for every app; each app draws its own screens (queue item 156).
+export 'src/common/services/workspace_link.dart';

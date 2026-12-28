@@ -15,3 +15,4 @@
 library desktop_sdk;
 
 export 'src/di/desktop_di.dart';
+export 'src/tray/desktop_tray.dart';

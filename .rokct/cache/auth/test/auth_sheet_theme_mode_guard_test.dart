@@ -85,6 +85,8 @@ void main() {
     'PhoneVerify': 'lib/src/common/presentation/pages/auth/phone_verify.dart',
     'ResetPasswordPage':
         'lib/src/common/presentation/pages/auth/reset/reset_password_page.dart',
+    '_EmailResetSheetState':
+        'lib/src/common/presentation/pages/auth/reset/email_reset_sheet.dart',
   };
 
   /// Every static colour role the three sheets are expected to name through a
@@ -96,6 +98,11 @@ void main() {
     ],
     'PhoneVerify': <String>[
       'AppStyle.surfaceFor(brightness)',
+      'AppStyle.inkFor(brightness)',
+    ],
+    '_EmailResetSheetState': <String>[
+      'AppStyle.surfaceFor(brightness)',
+      'AppStyle.secondaryInkFor(brightness)',
       'AppStyle.inkFor(brightness)',
     ],
     'ResetPasswordPage': <String>[

@@ -14,6 +14,7 @@
 
 
 import 'package:base_sdk/src/models/data/translation.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 // ProductUnit class to handle unit data from API
 class ProductUnit {
@@ -56,10 +57,10 @@ class ProductUnit {
         position: json["position"],
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : StoredTime.moment(json["updated_at"]),
         translation: json["translation"] == null
             ? null
             : Translation.fromJson(json["translation"]),
@@ -69,8 +70,8 @@ class ProductUnit {
         "id": id,
         "active": active,
         "position": position,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "translation": translation?.toJson(),
       };
 }

@@ -13,6 +13,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
+import 'package:base_sdk/src/services/stored_time.dart';
+
 class NotificationsModel {
   NotificationsModel({
     this.id,
@@ -44,8 +46,8 @@ class NotificationsModel {
               0
           ? false
           : true,
-      createdAt: DateTime.tryParse(json["created_at"])?.toLocal(),
-      updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+      createdAt: StoredTime.moment(json["created_at"]),
+      updatedAt: StoredTime.moment(json["updated_at"]),
       type: json["type"],
     );
   }
@@ -58,8 +60,8 @@ class NotificationsModel {
                 ? []
                 : List<dynamic>.from(payload!.map((x) => x)),
         "active": active,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "type": type,
       };
 }

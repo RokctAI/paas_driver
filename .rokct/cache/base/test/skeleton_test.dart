@@ -58,4 +58,23 @@ void main() {
       expect(widths.toSet().length, greaterThan(1));
     });
   }
+
+  testWidgets('ShimmerMark takes the colour of the text around it', (WidgetTester tester) async {
+    await tester.pumpWidget(host(const DefaultTextStyle(
+      style: TextStyle(color: Color(0xFFFFFFFF)),
+      child: ShimmerMark(),
+    )));
+    final Container c = tester.widget(find.descendant(
+        of: find.byType(ShimmerMark), matching: find.byType(Container)));
+    expect((c.decoration! as BoxDecoration).color, const Color(0xFFFFFFFF));
+    expect(tester.getSize(find.byWidget(c)), const Size(40, 10));
+    expect(find.byType(Shimmer), findsOneWidget);
+  });
+
+  testWidgets('ShimmerMark fits a small box', (WidgetTester tester) async {
+    await tester.pumpWidget(host(const Center(
+      child: SizedBox(width: 18, height: 18, child: ShimmerMark()),
+    )));
+    expect(tester.takeException(), isNull);
+  });
 }

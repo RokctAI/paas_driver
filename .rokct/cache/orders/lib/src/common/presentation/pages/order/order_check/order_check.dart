@@ -55,7 +55,6 @@ import 'package:base_sdk/src/application/orders_list/orders_list_provider.dart';
 import 'package:base_sdk/src/models/data/order_body_data.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:base_sdk/src/models/data/saved_card.dart';
 import 'package:base_sdk/src/di/injection.dart';
 import 'package:base_sdk/src/handlers/platform_gateway.dart';
 import 'package:orders_sdk/src/common/infrastructure/repositories/orders_repository.dart';
@@ -64,11 +63,11 @@ import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widge
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/delivery_info.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/order_button.dart';
 import 'package:orders_sdk/src/common/presentation/pages/order/order_check/widgets/order_info.dart';
-import 'package:orders_sdk/src/common/presentation/pages/order/order_check/order_check_keys.dart';
 import 'package:remixicon/remixicon.dart';
 
 import 'package:base_sdk/src/presentation/components/loading.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 // Import the PreloadedWebView provider
 final preloadedWebViewProvider = StateProvider<PreloadedWebViewState?>(
   (ref) => null,
@@ -500,9 +499,9 @@ class _OrderCheckState extends ConsumerState<OrderCheck> {
                     showAppSheet(context, (_) => AutoOrderModal(
                         repeatData: state.orderData?.repeat,
                         orderId: state.orderData?.id ?? "",
-                        time: TimeService.timeFormat(
+                        time: TimeService.timeFormat(StoredTime.wall(
                           state.orderData?.createdAt ?? DateTime.now(),
-                        ),
+                        )),
                       ), scroll: false);
                   },
                   isRepeatLoading: state.isAddLoading,
@@ -850,289 +849,5 @@ class _WebViewPageState extends State<WebViewPage> {
         ],
       ),
     );
-  }
-}
-
-// PayFast Payment Screen Widget
-class PayFastPaymentScreen extends ConsumerStatefulWidget {
-  final OrderBodyData orderData;
-  final Function(bool) onPaymentComplete;
-
-  const PayFastPaymentScreen({
-    super.key,
-    required this.orderData,
-    required this.onPaymentComplete,
-  });
-
-  @override
-  ConsumerState<PayFastPaymentScreen> createState() =>
-      _PayFastPaymentScreenState();
-}
-
-class _PayFastPaymentScreenState extends ConsumerState<PayFastPaymentScreen> {
-  final _ordersRepository = ordersRepository;
-  final _paymentsRepository = paymentsRepository;
-  bool _isLoading = false;
-  bool _loadingCards = true;
-  List<SavedCardModel> _savedCards = [];
-  SavedCardModel? _selectedCard;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSavedCards();
-  }
-
-  Future<void> _loadSavedCards() async {
-    setState(() {
-      _loadingCards = true;
-    });
-
-    try {
-      final result = await _paymentsRepository.getSavedCards();
-
-      result.when(
-        success: (cards) {
-          setState(() {
-            _savedCards = cards;
-            _loadingCards = false;
-          });
-        },
-        failure: (error, statusCode) {
-          setState(() {
-            _loadingCards = false;
-          });
-
-          AppHelpers.showCheckTopSnackBarInfo(
-            context,
-            'Failed to load saved cards: $error',
-          );
-        },
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loadingCards = false;
-      });
-
-      AppHelpers.showCheckTopSnackBarInfo(
-        context,
-        'Failed to load saved cards',
-      );
-    }
-  }
-
-  // Process payment with the selected saved card, named by its docname.
-  Future<void> _processTokenPayment() async {
-    if (_selectedCard == null) {
-      AppHelpers.showCheckTopSnackBarInfo(
-        context,
-        AppHelpers.getTranslation(TrKeys.selectCard),
-      );
-      return;
-    }
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      // The Saved Card docname is the charge handle. The gateway reuse
-      // credential is server-side only and never reaches this device.
-      final result = await _paymentsRepository.processTokenPayment(
-        widget.orderData,
-        _selectedCard!.id,
-      );
-
-      result.when(
-        success: (transactionId) {
-          widget.onPaymentComplete(true);
-        },
-        failure: (error, statusCode) {
-          setState(() {
-            _isLoading = false;
-          });
-
-          AppHelpers.showCheckTopSnackBarInfo(context, error);
-        },
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-      });
-
-      AppHelpers.showCheckTopSnackBarInfo(
-        context,
-        'Payment processing failed. Please try again.',
-      );
-    }
-  }
-
-  // Redirects to PayFast WebView for payment
-  void _redirectToPayFastWebView() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    try {
-      final result = await _ordersRepository.process(
-        widget.orderData,
-        'pay-fast',
-        context: context,
-      );
-
-      setState(() {
-        _isLoading = false;
-      });
-
-      result.when(
-        success: (paymentUrl) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => WebViewPage(
-                url: paymentUrl,
-                onComplete: (success) {
-                  if (success) {
-                    widget.onPaymentComplete(true);
-                  }
-                },
-              ),
-            ),
-          );
-        },
-        failure: (error, statusCode) {
-          AppHelpers.showCheckTopSnackBarInfo(context, error);
-        },
-      );
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-      });
-
-      AppHelpers.showCheckTopSnackBarInfo(
-        context,
-        'Failed to start payment process',
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _loadingCards
-        ? const Loading()
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppHelpers.getTranslation(OrderCheckKeys.payment),
-                style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w600),
-              ),
-              20.verticalSpace,
-
-              // Show saved cards section if available
-              if (_savedCards.isNotEmpty) ...[
-                Text(
-                  AppHelpers.getTranslation(TrKeys.selectSavedCard),
-                  style: AppStyle.interSemi(size: 16.sp),
-                ),
-                12.verticalSpace,
-                SizedBox(
-                  height: 80.h,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: _savedCards.length,
-                    itemBuilder: (context, index) {
-                      final card = _savedCards[index];
-                      final isSelected = _selectedCard?.id == card.id;
-
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedCard = isSelected ? null : card;
-                          });
-                        },
-                        child: Container(
-                          width: 160.w,
-                          margin: EdgeInsets.only(right: 12.w),
-                          padding: EdgeInsets.all(12.r),
-                          decoration: BoxDecoration(
-                            color:
-                                isSelected ? AppStyle.primary : AppStyle.cardFor(Theme.of(context).brightness),
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppStyle.primary
-                                  : AppStyle.borderColor,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    card.cardType,
-                                    style: AppStyle.interSemi(size: 14.sp),
-                                  ),
-                                  Text(
-                                    '${AppHelpers.getTranslation(TrKeys.expires)} ${card.expiryDate}',
-                                    style: AppStyle.interNormal(size: 12.sp),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                '•••• ${card.lastFour}',
-                                style: AppStyle.interSemi(size: 14.sp),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                24.verticalSpace,
-
-                // Pay with selected card button
-                if (_selectedCard != null)
-                  CustomButton(
-                    isLoading: _isLoading,
-                    title: AppHelpers.getTranslation(TrKeys.payWithSavedCard),
-                    onPressed: _processTokenPayment,
-                  ),
-
-                24.verticalSpace,
-              ],
-
-              // Button to use PayFast WebView for new card
-              CustomButton(
-                isLoading: _isLoading,
-                title: _savedCards.isEmpty
-                    ? AppHelpers.getTranslation(TrKeys.payNow)
-                    : AppHelpers.getTranslation(TrKeys.payWithCard),
-                onPressed: _redirectToPayFastWebView,
-              ),
-
-              12.verticalSpace,
-
-              Center(
-                child: Text(
-                  _savedCards.isEmpty
-                      ? AppHelpers.getTranslation(TrKeys.completeCardDetails)
-                      : AppHelpers.getTranslation(TrKeys.enterCardDirectly),
-                  style: AppStyle.interNormal(
-                    size: 13.sp,
-                    color: AppStyle.textGrey,
-                  ),
-                ),
-              ),
-            ],
-          );
   }
 }

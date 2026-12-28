@@ -48,10 +48,7 @@ abstract class AppRoutes {
   Future<Object?> pushParcelProgressRoute(BuildContext context, {dynamic parcelId});
   Future<Object?> pushParcelRoute(BuildContext context);
   Future<Object?> pushProfileRoute(BuildContext context);
-  Future<Object?> pushRecommendedOneRoute(BuildContext context, {dynamic isNewsOfPage, dynamic isShop});
   Future<Object?> pushRecommendedRoute(BuildContext context, {dynamic isShop, dynamic isNewsOfPage});
-  Future<Object?> pushRecommendedThreeRoute(BuildContext context, {dynamic isNewsOfPage, dynamic isShop});
-  Future<Object?> pushRecommendedTwoRoute(BuildContext context, {dynamic isNewsOfPage, dynamic isPopular, dynamic isShop});
   Future<Object?> pushResultFilterRoute(BuildContext context, {dynamic categoryId});
   Future<Object?> pushSearchRoute(BuildContext context);
   Future<Object?> pushServiceTwoCategoryRoute(BuildContext context, {dynamic index});

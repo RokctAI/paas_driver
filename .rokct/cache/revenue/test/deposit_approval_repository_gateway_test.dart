@@ -66,7 +66,7 @@ void main() {
     expect(rows.single.status, DepositRequestStatus.pending);
     expect(rows.single.balanceAtSubmit, -1240.0);
     expect(rows.single.slipUrl, 'https://files.test/slip.jpg');
-    expect(rows.single.submittedAt, DateTime(2026, 8, 31, 16, 42));
+    expect(rows.single.submittedAt!.toUtc(), DateTime.utc(2026, 8, 31, 16, 42));
   });
 
   test('approveDepositRequest names the row and reads the credit', () async {

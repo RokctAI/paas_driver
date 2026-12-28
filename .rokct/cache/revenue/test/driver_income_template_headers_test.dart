@@ -26,9 +26,9 @@
 //    polarity-pinned const `AppStyle.black` (0xFF232B2F). On the page's
 //    `AppStyle.surfaceDark` ground that is a 1.30:1 header - "Deliveryman
 //    transactions", "Your payouts", "Statistics", "Earnings chart" all
-//    vanished. Every `TitleAndIcon` the template builds must pass the
-//    mode-resolving `AppStyle.textPrimary` (and the right title likewise
-//    where one is set).
+//    vanished. Every `TitleAndIcon` the template builds must pass the ink
+//    of the page's own theme, `AppStyle.inkFor(...)` (and the right title
+//    likewise where one is set).
 // 2. `extendBody: true` let the body run UNDER the Scaffold's bottom slot,
 //    whose Withdraw button is OPAQUE, so the last ~100 dp of content (the
 //    chart's last bars on the tablet, the statistics tiles on the phone)
@@ -40,6 +40,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _incomePage = 'templates/pages/driver/income/income_page.dart';
 const _statistics = 'templates/pages/driver/income/statistics_screen.dart';
+
+/// The ink that follows the page's light or dark theme.
+const _ink = 'AppStyle.inkFor(Theme.of(context).brightness)';
 
 /// The argument list of every `TitleAndIcon(` constructor call in [source],
 /// found by walking to the matching close paren (the calls nest closures
@@ -111,11 +114,11 @@ void main() {
 
     for (final entry in {_incomePage: incomePage, _statistics: statistics}
         .entries) {
-      test('every TitleAndIcon in ${entry.key} passes textPrimary', () {
+      test('every TitleAndIcon in ${entry.key} passes the ink that follows the mode', () {
         for (final call in _titleAndIconCalls(entry.value)) {
           expect(
             call,
-            contains('titleColor: AppStyle.textPrimary'),
+            contains('titleColor: $_ink'),
             reason: 'TitleAndIcon in ${entry.key} inherits base\'s const '
                 'AppStyle.black default and is unreadable on surfaceDark:\n'
                 'TitleAndIcon($call)',
@@ -123,7 +126,7 @@ void main() {
           if (call.contains('rightTitle:')) {
             expect(
               call,
-              contains('rightTitleColor: AppStyle.textPrimary'),
+              contains('rightTitleColor: $_ink'),
               reason: 'the right title in ${entry.key} inherits base\'s '
                   'const AppStyle.black default:\nTitleAndIcon($call)',
             );

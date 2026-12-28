@@ -1,3 +1,7 @@
+## 1.5.5
+
+- fix: an app opened without a connection keeps the business its person works in. `BusinessPicker.load` took a list it couldn't read for an empty one and forgot the business and the switcher until the next sign-in; now what was there stays, and it can be asked again (agent queue item 946). Built by Claude Duet.
+
 ## 1.5.4
 
 - feat: `updatePassword` sends `current_password` when the caller gives `currentPassword` (logged-in change; the reset flow leaves it out). Needs base_sdk 1.113.2.

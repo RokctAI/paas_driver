@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,13 +113,28 @@ class _ExtrasGroupDetailsModalState
                 builder: (context, ref, child) {
                   final state = ref.watch(extrasGroupDetailsProvider);
                   return state.isLoading
-                      ? Center(
-                          child: SizedBox(
-                            width: 30.r,
-                            height: 30.r,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 4.r,
-                              color: AppStyle.blackColor,
+                      // The extras as they will look: a name, edit and delete.
+                      ? ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: REdgeInsets.only(top: 16, bottom: 24),
+                          itemCount: 5,
+                          itemBuilder: (context, i) => Container(
+                            margin: REdgeInsets.only(top: 8),
+                            padding: REdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color: AppStyle.white,
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                            child: Skeleton(
+                              child: Row(children: [
+                                SkeletonText(
+                                    width: skeletonWidth(i, 70, 60),
+                                    fontSize: 15),
+                                const Spacer(),
+                                SkeletonBox(width: 20.r, height: 20.r, radius: 6),
+                                20.horizontalSpace,
+                                SkeletonBox(width: 20.r, height: 20.r, radius: 6),
+                              ]),
                             ),
                           ),
                         )

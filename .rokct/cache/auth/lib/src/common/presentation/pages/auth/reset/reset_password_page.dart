@@ -32,16 +32,35 @@ import 'package:base_sdk/src/presentation/components/text_fields/outline_bordere
 import 'package:auth_sdk/src/common/presentation/pages/auth/confirmation/register_confirmation_page.dart';
 import 'package:base_sdk/src/presentation/theme/theme.dart';
 import 'package:auth_sdk/src/common/application/auth/auth.dart';
-import 'package:auth_sdk/src/common/presentation/pages/auth/reset/reset_password_copy.dart';
+import 'package:auth_sdk/src/common/presentation/pages/auth/reset/email_reset_sheet.dart';
+import 'package:auth_sdk/src/common/services/entry_config.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
 import 'package:remixicon/remixicon.dart';
 
+/// "Forgot password?". By email it is [EmailResetSheet]; this sheet's own
+/// field is for an app, or a person, that signs in with a phone number.
 @RoutePage()
 class ResetPasswordPage extends ConsumerWidget {
-  const ResetPasswordPage({super.key});
+  const ResetPasswordPage({super.key, this.signUpType, this.initialEmail, this.onSignIn});
+
+  /// The way the person was signing in; null is the app's own start.
+  final SignUpType? signUpType;
+
+  /// What they typed there, or null for the signed-in account's email.
+  final String? initialEmail;
+
+  /// See [EmailResetSheet.onSignIn].
+  final void Function(BuildContext context, String email)? onSignIn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final SignUpType type = signUpType ?? AuthEntryConfig.startSignUpType;
+    if (type == SignUpType.email) {
+      return EmailResetSheet(
+        initialEmail: initialEmail ?? LocalStorage.getUser()?.email,
+        onSignIn: onSignIn,
+      );
+    }
     final notifier = ref.read(resetPasswordProvider.notifier);
     final state = ref.watch(resetPasswordProvider);
     final bool isLtr = LocalStorage.getLangLtr();
@@ -104,7 +123,9 @@ class ResetPasswordPage extends ConsumerWidget {
                         // / either) and what the backend sends for it.
                         Text(
                           AppHelpers.getTranslation(
-                            resetPasswordCopyKey(AppConstants.signUpType),
+                            type == SignUpType.phone
+                                ? TrKeys.resetPasswordPhoneText
+                                : TrKeys.resetPasswordEitherText,
                           ),
                           style: AppStyle.interRegular(
                             size: 14.sp,
@@ -112,7 +133,7 @@ class ResetPasswordPage extends ConsumerWidget {
                           ),
                         ),
                         40.verticalSpace,
-                        if (AppConstants.signUpType == SignUpType.phone)
+                        if (type == SignUpType.phone)
                           Directionality(
                             textDirection:
                                 isLtr ? TextDirection.ltr : TextDirection.rtl,
@@ -191,7 +212,7 @@ class ResetPasswordPage extends ConsumerWidget {
                               ),
                             ),
                           ),
-                        if (AppConstants.signUpType == SignUpType.both)
+                        if (type == SignUpType.both)
                           OutlinedBorderTextField(
                             label: AppHelpers.getTranslation(
                               TrKeys.emailOrPhoneNumber,
@@ -213,16 +234,20 @@ class ResetPasswordPage extends ConsumerWidget {
                         isLoading: state.isLoading,
                         title: AppHelpers.getTranslation(TrKeys.send),
                         onPressed: () {
-                          if (AppConstants.isPhoneFirebase) {
-                            notifier.checkEmail()
-                                ? notifier.sendCode(context)
-                                : notifier.sendCodeToNumber(context);
-                          } else {
-                            notifier.sendCode(context);
+                          if (!notifier.checkEmail()) {
+                            notifier.sendCodeToNumber(context);
+                            return;
                           }
+                          final email = ref.read(resetPasswordProvider).email;
+                          Navigator.pop(context);
+                          showAppSheet(context, (_) => EmailResetSheet(
+                              initialEmail: email,
+                              sendNow: true,
+                              onSignIn: onSignIn,
+                            ), scroll: false);
                         },
-                        background: AppStyle.inkFor(Theme.of(context).brightness),
-                        textColor: (Theme.of(context).brightness == Brightness.dark ? AppStyle.black : AppStyle.white),
+                        background: AppStyle.inkFor(brightness),
+                        textColor: (brightness == Brightness.dark ? AppStyle.black : AppStyle.white),
                       ),
                     ),
                   ],

@@ -14,6 +14,7 @@
 
 
 import 'dart:convert';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 NotificationsListModel? notificationsListModelFromJson(dynamic str) =>
     NotificationsListModel.fromJson(str);
@@ -69,10 +70,10 @@ class NotificationData {
         type: json["type"],
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.tryParse(json["created_at"].toString())?.toLocal(),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.tryParse(json["updated_at"].toString())?.toLocal(),
+            : StoredTime.moment(json["updated_at"]),
         active: json["active"] == true || json["active"] == 1,
         payload: json["payload"] is List
             ? List<String?>.from(
@@ -84,8 +85,8 @@ class NotificationData {
   Map<String, dynamic> toJson() => {
         "id": id,
         "type": type,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "payload": payload == null
             ? []
             : payload == null

@@ -20,6 +20,7 @@
 
 import 'package:dio/dio.dart';
 
+import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/error_presenter.dart';
 
 abstract class NetworkHelpers {
@@ -62,6 +63,9 @@ abstract class NetworkHelpers {
   /// existing consumers; student-facing surfaces should prefer
   /// [friendlyErrorHandler].
   static String errorHandler(dynamic e) {
+    // Pulsar puts its reason under `error`, which the chain below never read.
+    final said = e is DioException ? AppHelpers.serverWords(e) : null;
+    if (said != null) return said;
     try {
       return (e.runtimeType == DioException)
           ? ((e as DioException).response?.data["message"] == "Bad request."

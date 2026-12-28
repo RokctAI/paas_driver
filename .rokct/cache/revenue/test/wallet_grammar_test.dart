@@ -137,7 +137,7 @@ void main() {
     test('creation parses out of the Frappe datetime shape', () {
       final movement =
           WalletMovement.fromJson({'creation': '2026-08-28 11:40:00'});
-      expect(movement.at, DateTime(2026, 8, 28, 11, 40));
+      expect(movement.at!.toUtc(), DateTime.utc(2026, 8, 28, 11, 40));
     });
   });
 

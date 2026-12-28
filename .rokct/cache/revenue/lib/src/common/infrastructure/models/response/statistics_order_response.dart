@@ -17,6 +17,8 @@
 /// Ported unchanged from `paas_manager`'s `StatisticsOrderResponse`.
 library;
 
+import 'package:base_sdk/src/services/stored_time.dart';
+
 class StatisticsOrderResponse {
   StatisticsOrderResponse({
     this.timestamp,
@@ -51,7 +53,7 @@ class StatisticsOrderResponse {
     return StatisticsOrderResponse(
       timestamp: json['timestamp'] == null
           ? null
-          : DateTime.tryParse('${json['timestamp']}')?.toLocal(),
+          : StoredTime.moment(json['timestamp']),
       status: json['status'],
       message: json['message'] is String ? json['message'] as String : null,
       data: rows is List
@@ -64,7 +66,7 @@ class StatisticsOrderResponse {
   }
 
   Map<String, dynamic> toJson() => {
-        'timestamp': timestamp?.toIso8601String(),
+        'timestamp': timestamp?.toUtc().toIso8601String(),
         'status': status,
         'message': message,
         'data': data == null

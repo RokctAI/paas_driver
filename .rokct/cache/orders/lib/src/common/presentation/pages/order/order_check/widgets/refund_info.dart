@@ -22,6 +22,7 @@ import 'package:base_sdk/src/services/time_service.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class RefundInfoScreen extends StatelessWidget {
   final RefundModel? refundModel;
@@ -119,7 +120,7 @@ class RefundInfoScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    TimeService.dateFormatMDHm(refundModel?.createdAt),
+                    TimeService.dateFormatMDHm(StoredTime.wall(refundModel?.createdAt ?? DateTime.now())),
                     style: AppStyle.interNormal(
                       size: 14,
                       color: AppStyle.textGrey,

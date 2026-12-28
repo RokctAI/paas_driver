@@ -25,6 +25,7 @@ import 'package:orders_sdk/src/manager/presentation/collect/collect_keys.dart';
 
 import 'board_status.dart';
 import 'order_clock.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// The approved order card (frames 33a/33b/33d): customer + order number,
 /// info rows (date, total, payment, deliveryman/table), the order-type chip
@@ -85,11 +86,9 @@ class BoardOrderCard extends StatelessWidget {
     return '$first $last'.trim();
   }
 
-  DateTime? get _createdAt =>
-      order.createdAt == null ? null : DateTime.tryParse(order.createdAt!);
+  DateTime? get _createdAt => StoredTime.moment(order.createdAt);
 
-  DateTime? get _updatedAt =>
-      order.updatedAt == null ? null : DateTime.tryParse(order.updatedAt!);
+  DateTime? get _updatedAt => StoredTime.moment(order.updatedAt);
 
   /// Section 43: this order was placed for delivery and collected over
   /// the counter, and the fee went back to the customer's wallet. The
@@ -202,7 +201,7 @@ class BoardOrderCard extends StatelessWidget {
             Remix.calendar_2_line,
             _createdAt == null
                 ? '--'
-                : DateFormat('d MMM yy').format(_createdAt!.toLocal()),
+                : DateFormat('d MMM yy').format(StoredTime.wall(_createdAt!)),
           ),
           _infoRow(
             Remix.money_dollar_circle_line,

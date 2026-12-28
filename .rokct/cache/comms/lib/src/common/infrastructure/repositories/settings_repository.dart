@@ -24,6 +24,8 @@ import 'package:base_sdk/src/handlers/handlers.dart';
 import 'package:base_sdk/src/handlers/platform_gateway.dart';
 import 'package:base_sdk/src/models/data/translation.dart';
 
+import '../policy_reader.dart';
+
 class SettingsRepository implements SettingsRepositoryFacade {
   static const _gateway = PlatformGateway();
 
@@ -181,11 +183,8 @@ class SettingsRepository implements SettingsRepositoryFacade {
   @override
   Future<ApiResult<Translation>> getPolicy() async {
     try {
-      final data = await _gateway.call(
-        'api.page.get_page',
-        payload: {'route': 'policy'},
-        requireAuth: false,
-      );
+      // The one policy read, shared with every app (queue item 152).
+      final data = await PolicyReader().fetch();
       return ApiResult.success(data: _pageTranslation(data));
     } catch (e) {
       debugPrint('==> get policy failure: $e');

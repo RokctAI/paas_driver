@@ -36,7 +36,6 @@ import 'package:base_sdk/src/presentation/components/badges.dart';
 import 'package:base_sdk/src/models/data/bonus_data.dart';
 import 'package:merchants_sdk/src/common/presentation/pages/shop/widgets/bonus_screen.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
-//import 'shop_description_item.dart';
 
 class ShopPageAvatar extends StatelessWidget {
   final ShopData shop;
@@ -83,32 +82,6 @@ class ShopPageAvatar extends StatelessWidget {
               6.verticalSpace, */
 
               // 10.verticalSpace,
-              /* Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  ShopDescriptionItem(
-                    title: AppHelpers.getTranslation(TrKeys.workingHours),
-                    description: workTime,
-                    icon: const Icon(Remix.time_fill),
-                  ),
-                  ShopDescriptionItem(
-                    title: AppHelpers.getTranslation(TrKeys.deliveryTime),
-                    description:
-                        "${shop.deliveryTime?.from ?? 0} - ${shop.deliveryTime?.to ?? 0} ${AppHelpers.getTranslation(shop.deliveryTime?.type ?? "min")}",
-                    icon: SvgPicture.asset("assets/svgs/delivery.svg"),
-                  ),
-                  ShopDescriptionItem(
-                    title: AppHelpers.getTranslation(TrKeys.deliveryPrice),
-                    description:
-                        "${AppHelpers.getTranslation(TrKeys.from)} ${AppHelpers.numberFormat(number: shop.minPrice)}",
-                    icon: SvgPicture.asset(
-                      "assets/svgs/ticket.svg",
-                      width: 18.r,
-                      height: 18.r,
-                    ),
-                  ),
-                ],
-              ),*/
               AppHelpers.getTranslation(TrKeys.close) == workTime
                   ? Padding(
                       padding: const EdgeInsets.only(top: 10),

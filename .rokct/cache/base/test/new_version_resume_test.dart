@@ -17,6 +17,7 @@ import 'dart:convert';
 
 import 'package:base_sdk/src/presentation/components/new_version_sheet.dart';
 import 'package:base_sdk/src/services/new_version.dart';
+import 'package:base_sdk/src/services/new_version_watch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,12 @@ import 'package:http/testing.dart';
 void main() {
   late int calls;
   String latest = 'v1.2.13';
+
+  // The phone side of NewVersionWatch: what Dart asked, and whether the
+  // person came in from the update notification.
+  late List<String> asked;
+  late Map<String, Object?> watched;
+  var opened = false;
 
   Map<String, dynamic> release(String tag) => {
         'tag_name': tag,
@@ -57,11 +64,23 @@ void main() {
       calls++;
       return http.Response(jsonEncode(release(latest)), 200);
     });
+    asked = [];
+    watched = {};
+    opened = false;
+    NewVersionWatch.invoke = (method, [args]) async {
+      asked.add(method);
+      if (method == 'watch') watched = Map.of(args ?? const {});
+      if (method != 'takeOpened') return null;
+      final was = opened;
+      opened = false;
+      return was;
+    };
   });
 
   tearDown(() {
     NewVersionSheet.resetChecks();
     NewVersionCheck.reset();
+    NewVersionWatch.reset();
   });
 
   Future<BuildContext> app(WidgetTester t) async {
@@ -131,5 +150,69 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(calls, 3);
     expect(find.byType(NewVersionSheet), findsOneWidget);
+  });
+
+  // Ray 2026-12-20: a notification like Metrolist's while the app is closed.
+  testWidgets('the first check keeps the phone checking, in the person\'s words', (t) async {
+    final ctx = await app(t);
+    unawaited(NewVersionSheet.maybeShow(ctx));
+    await settle(t);
+    expect(asked.where((m) => m == 'watch'), hasLength(1));
+    expect(watched['repo'], 'o/r');
+    expect(watched['title'], '{app} {version} is ready');
+    expect(watched['body'], 'Tap to download and install the update');
+    expect(watched['channel'], 'App updates');
+    NewVersionSheet.resumeEvery = Duration.zero;
+    await resume(t);
+    expect(asked.where((m) => m == 'watch'), hasLength(1), reason: 'once per run, not on every resume');
+  });
+
+  testWidgets('a store install stops the phone checking', (t) async {
+    NewVersionCheck.identity = () async => (version: '1.2.13', installer: 'com.android.vending');
+    final ctx = await app(t);
+    unawaited(NewVersionSheet.maybeShow(ctx));
+    await settle(t);
+    expect(asked, contains('unwatch'));
+    expect(asked, isNot(contains('watch')));
+    expect(calls, 0);
+  });
+
+  testWidgets('off Android the phone check is never set', (t) async {
+    NewVersionCheck.platform = () => 'windows';
+    final ctx = await app(t);
+    unawaited(NewVersionSheet.maybeShow(ctx));
+    await settle(t);
+    expect(asked, isEmpty);
+  });
+
+  testWidgets('opened from the notification: the sheet starts the download', (t) async {
+    latest = 'v1.2.14';
+    opened = true;
+    final ctx = await app(t);
+    unawaited(NewVersionSheet.maybeShow(ctx));
+    await settle(t);
+    expect(t.widget<NewVersionSheet>(find.byType(NewVersionSheet)).autoStart, isTrue);
+    expect(asked, contains('clear'), reason: 'the app shows the update itself now');
+  });
+
+  testWidgets('a plain open offers the update and waits for Update now', (t) async {
+    latest = 'v1.2.14';
+    final ctx = await app(t);
+    unawaited(NewVersionSheet.maybeShow(ctx));
+    await settle(t);
+    expect(t.widget<NewVersionSheet>(find.byType(NewVersionSheet)).autoStart, isFalse);
+  });
+
+  testWidgets('a tap on the notification checks even within the throttle', (t) async {
+    final ctx = await app(t);
+    unawaited(NewVersionSheet.maybeShow(ctx));
+    await settle(t);
+    expect(calls, 1);
+    latest = 'v1.2.14';
+    opened = true;
+    await resume(t);
+    await t.pump(const Duration(milliseconds: 500));
+    expect(calls, 2);
+    expect(t.widget<NewVersionSheet>(find.byType(NewVersionSheet)).autoStart, isTrue);
   });
 }

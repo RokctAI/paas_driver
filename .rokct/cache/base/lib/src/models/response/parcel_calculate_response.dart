@@ -15,6 +15,8 @@
 
 // ignore_for_file: file_names
 
+import 'package:base_sdk/src/services/stored_time.dart';
+
 class ParcelCalculateResponse {
   DateTime? timestamp;
   bool? status;
@@ -45,14 +47,14 @@ class ParcelCalculateResponse {
       ParcelCalculateResponse(
         timestamp: json["timestamp"] == null
             ? null
-            : DateTime.parse(json["timestamp"]),
+            : StoredTime.moment(json["timestamp"]),
         status: json["status"],
         message: json["message"],
         data: json["data"] == null ? null : Data.fromJson(json["data"]),
       );
 
   Map<String, dynamic> toJson() => {
-        "timestamp": timestamp?.toIso8601String(),
+        "timestamp": timestamp?.toUtc().toIso8601String(),
         "status": status,
         "message": message,
         "data": data?.toJson(),

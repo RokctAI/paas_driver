@@ -26,6 +26,7 @@ import 'package:base_sdk/base_sdk.dart'
 import 'package:base_sdk/src/models/data/order_active_model.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/enums.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// Customer order tracking live activity (design section 2, approved
 /// 2026-09-26). Maps the order the progress screen already polls, plus the
@@ -204,7 +205,8 @@ class OrderLiveActivity {
           withCall: true,
         );
       case OrderStatus.delivered:
-        final at = order.updatedAt?.toLocal();
+        final updated = order.updatedAt;
+        final at = updated == null ? null : StoredTime.wall(updated);
         return snap(
           title: at == null ? 'Delivered' : 'Delivered ${_clock(at)}',
           subtitle: 'Rate your order',

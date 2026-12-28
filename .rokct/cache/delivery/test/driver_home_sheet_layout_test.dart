@@ -63,8 +63,7 @@ import 'package:delivery_sdk/src/driver/domain/interface/load.dart';
 import 'package:delivery_sdk/src/driver/domain/interface/orders.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_day_report.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_load.dart';
-import 'package:delivery_sdk/src/driver/infrastructure/repositories/load_repository.dart';
-import 'package:delivery_sdk/src/driver/infrastructure/repositories/orders_repository.dart';
+import 'package:delivery_sdk/src/driver/infrastructure/models/data/order_detail.dart';
 
 import 'support/demo_fixtures_harness.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/services/courier_storage.dart';
@@ -103,12 +102,22 @@ Future<void> _pumpSheet(WidgetTester tester, {bool isScrolling = false}) async {
   await tester.pump();
 }
 
-/// A day report the test dictates, so the cash card's gate is set by the
-/// test rather than by whatever the demo fixtures happen to hold.
-class _ReportingOrders extends CourierOrdersRepository {
-  _ReportingOrders(this.report);
+/// The three reads the sheet makes, answered at once by the test: the day
+/// report, his wallet floor and the board of waiting orders. A real
+/// repository goes through the HTTP stack, whose timers never fire on a
+/// widget test's clock, so the test would wait for ever.
+class _ReportingOrders extends Fake implements CourierOrdersRepositoryFacade {
+  _ReportingOrders([this.report = const DriverDayReport()]);
 
   final DriverDayReport report;
+
+  @override
+  Future<ApiResult<DriverWorkStatus>> getWorkStatus() async =>
+      const ApiResult.success(data: DriverWorkStatus());
+
+  @override
+  Future<ApiResult<List<OrderDetailData>>> getAvailableOrders(int page) async =>
+      const ApiResult.success(data: []);
 
   @override
   Future<ApiResult<DriverDayReport>> getDayReport({
@@ -214,21 +223,20 @@ Future<void> _pumpGated(
 
 void main() {
   setUp(() async {
-    // The real repositories in a demo session, answered from the demo
-    // fixtures by base_sdk's DemoGatewayInterceptor.
+    // A signed-in demo session, for the storage the sheet reads.
     await startDemoFixtures();
     final GetIt getIt = GetIt.instance;
     if (!getIt.isRegistered<CourierOrdersRepositoryFacade>()) {
       getIt.registerSingleton<CourierOrdersRepositoryFacade>(
-        CourierOrdersRepository(),
+        _ReportingOrders(),
       );
     }
     // The sheet reads the driver's consignment load for its "My load"
-    // tile; the demo fixture serves no load, so the tile is absent and
-    // this file keeps testing the layout it was written for.
+    // tile; with no load the tile is absent and this group keeps testing
+    // the layout it was written for.
     if (!getIt.isRegistered<DriverLoadRepositoryFacade>()) {
       getIt.registerSingleton<DriverLoadRepositoryFacade>(
-        DriverLoadRepository(),
+        _StaticLoads(const []),
       );
     }
   });

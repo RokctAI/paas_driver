@@ -24,6 +24,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/deposit_request.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// Which sentence the balance head speaks. **The balance is a sentence,
 /// not a signed number** (section 49 ruling 11): "You owe R 1,240.00",
@@ -113,7 +114,8 @@ String suggestedReference(String? fullName, DateTime when) {
 /// itself (chips 979/982). The day words are translation keys so a locale
 /// row can replace them; the rest is digits.
 String describeWhen(DateTime at, DateTime now) {
-  final local = at.isUtc ? at.toLocal() : at;
+  final local = StoredTime.wall(at);
+  now = StoredTime.wall(now);
   String two(int n) => n.toString().padLeft(2, '0');
   final time = '${two(local.hour)}:${two(local.minute)}';
   switch (classifyDay(local, now)) {

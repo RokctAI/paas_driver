@@ -14,6 +14,7 @@
 
 
 import 'dart:convert';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 List<List<StoryModel?>?>? storyModelFromJson(dynamic str) => str == null
     ? []
@@ -66,8 +67,8 @@ class StoryModel {
       productUuid: json["product_uuid"],
       productTitle: json["product_title"],
       url: json["url"],
-      createdAt: DateTime.tryParse(json["created_at"])?.toLocal(),
-      updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+      createdAt: StoredTime.moment(json["created_at"]),
+      updatedAt: StoredTime.moment(json["updated_at"]),
     );
   }
 
@@ -78,7 +79,7 @@ class StoryModel {
         "product_id": productUuid,
         "product_title": productTitle,
         "url": url,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
       };
 }

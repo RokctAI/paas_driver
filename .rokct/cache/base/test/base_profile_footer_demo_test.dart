@@ -19,20 +19,26 @@
 // from the same fixtures - so the probe could only ever fail and the dot
 // drew a red Offline, captured verbatim by the guided tour's profile. The
 // dot must read as connected there without probing; a real session must
-// still ask the backend, and with no backend answering (this test has no
-// connectivity plugin and no server) still report Offline. The row follows
+// still ask the backend, and with no backend answering (the radio reports
+// Wi-Fi, the server answers 503) still report Offline. Both are stubbed so
+// the probe answers inside the test's fake clock: an unstubbed plugin call
+// only fails in real time, which pump never reaches on newer Flutter. The row follows
 // the switch while it is on screen - sign-out happens from the profile, so
 // the dot must fall back to the real probe on the flip.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:base_sdk/src/application/profile/profile_host_capabilities.dart';
 import 'package:base_sdk/src/presentation/pages/profile/profile_host_scope.dart';
 import 'package:base_sdk/src/presentation/pages/profile/widgets/base_profile_footer.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
+import 'package:base_sdk/src/services/app_connectivity.dart';
 import 'package:base_sdk/src/services/demo_session.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 
@@ -62,12 +68,29 @@ Widget _host(Widget child) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  const connectivityChannel =
+      MethodChannel('dev.fluttercommunity.plus/connectivity');
+
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await LocalStorage.init();
   });
 
+  setUp(() {
+    // The radio is up, but no backend answers: the probe must ask and fail.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(connectivityChannel, (call) async {
+      if (call.method == 'check') return <String>['wifi'];
+      return null;
+    });
+    AppConnectivity.testClient =
+        MockClient((request) async => http.Response('', 503));
+  });
+
   tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(connectivityChannel, null);
+    AppConnectivity.testClient = null;
     // The session is app-global; never let one test leak into the next.
     await DemoSession.instance.clear();
   });

@@ -32,6 +32,7 @@ import 'package:zones_sdk/src/driver/application/delivery_zone/delivery_zone_pro
 import 'package:delivery_sdk/src/driver/presentation/widgets/deferred_map_surface.dart';
 import 'package:delivery_sdk/src/driver/presentation/widgets/driver_map_style.dart';
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
@@ -169,7 +170,7 @@ class _DeliveryZonePageState extends ConsumerState<DriverDeliveryZonePage> {
 }
 
 /// What the map area shows before the zone has loaded and until the map
-/// mounts: a box in the mode's card colour with a quiet spinner, instead of
+/// mounts: a map-sized shimmer in the mode's card colour, instead of
 /// the pinned white sheet that read as a blank page in dark mode.
 class _MapPlaceholder extends StatelessWidget {
   const _MapPlaceholder();
@@ -178,16 +179,7 @@ class _MapPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: AppStyle.cardDark,
-      child: Center(
-        child: SizedBox(
-          width: 24.r,
-          height: 24.r,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: AppStyle.textDarkSecondary,
-          ),
-        ),
-      ),
+      child: const Skeleton(child: SizedBox.expand(child: SkeletonBox(radius: 0))),
     );
   }
 }

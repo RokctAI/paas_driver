@@ -21,6 +21,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'board_status.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// The per-card elapsed clock (POS `drag_item.dart` OrderTimerNotifier,
 /// Timer.periodic 1s) as pure functions plus one small ticking widget.
@@ -39,8 +40,8 @@ abstract final class OrderClock {
   static String range(DateTime start, DateTime end) {
     final startFormat = DateFormat(
       'h:mma',
-    ).format(start.toLocal()).toLowerCase();
-    final endFormat = DateFormat('h:mma').format(end.toLocal()).toLowerCase();
+    ).format(StoredTime.wall(start)).toLowerCase();
+    final endFormat = DateFormat('h:mma').format(StoredTime.wall(end)).toLowerCase();
     return '$startFormat - $endFormat';
   }
 

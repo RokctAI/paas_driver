@@ -21,6 +21,7 @@ import 'package:base_sdk/src/application/app_widget/app_provider.dart';
 import 'package:base_sdk/src/presentation/adaptive/breakpoints.dart';
 import 'package:base_sdk/src/di/injection.dart';
 import 'package:base_sdk/src/domain/interface/settings.dart';
+import 'package:base_sdk/src/navigation/asked_page.dart';
 import 'package:base_sdk/src/services/app_error_reporter.dart';
 import 'package:base_sdk/src/services/app_ui_keys.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
@@ -55,6 +56,7 @@ class AppWidget extends ConsumerWidget {
     if (!_remembered) {
       _remembered = true;
       RouteMemory.attach(_appRouter);
+      AskedPage.attach(_appRouter);
       AppErrorReporter.screen = () => _appRouter.topMatch.name;
     }
     // WATCH, not refresh. Refreshing the provider read the state once and
@@ -88,10 +90,15 @@ class AppWidget extends ConsumerWidget {
                 // BuildContext (e.g. comms' DesktopNotificationPoller)
                 // surface SnackBars — see base_sdk AppUiKeys.
                 scaffoldMessengerKey: AppUiKeys.scaffoldMessenger,
+                // A page our launcher or a notification asks for opens on
+                // home, or as this app's own page for it (AskedPage).
                 routerDelegate: _appRouter.delegate(
+                  deepLinkBuilder: AskedPage.open,
                   navigatorObservers: () => [AppErrorReporter.newObserver()],
                 ),
-                routeInformationParser: _appRouter.defaultRouteParser(),
+                routeInformationParser: _appRouter.defaultRouteParser(
+                  deepLinkTransformer: AskedPage.readable,
+                ),
                 locale: Locale(state.activeLanguage?.locale ?? 'en'),
                 // AppBarTheme.systemOverlayStyle: without it every Material
                 // AppBar derives a style from its background luminance —

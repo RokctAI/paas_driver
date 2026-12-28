@@ -31,6 +31,7 @@ import 'package:weather_sdk/src/common/presentation/widgets/temperature_badge.da
 import 'package:weather_sdk/src/common/presentation/widgets/weather_icon.dart';
 import 'package:weather_sdk/src/common/presentation/widgets/weather_summary.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 
 /// Full interactive forecast dialog - the LARGE-SCREEN experience (day cards,
 /// per-day detail, hourly drill-down, manual refresh, extended days).
@@ -1307,14 +1308,7 @@ class WeatherForecastDialog extends ConsumerWidget {
                   ),
                   child: Center(
                     child: isLoading
-                        ? SizedBox(
-                            width: 20.r,
-                            height: 20.r,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppStyle.textPrimary,
-                            ),
-                          )
+                        ? ShimmerMark(width: 20, color: AppStyle.textPrimary)
                         : Icon(
                             Remix.refresh_line,
                             color: AppStyle.textPrimary,
@@ -1439,14 +1433,7 @@ class WeatherForecastDialog extends ConsumerWidget {
                   right: 0,
                   child: Container(
                     padding: EdgeInsets.all(16.sp),
-                    child: SizedBox(
-                      width: 16.sp,
-                      height: 16.sp,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppStyle.textDarkSecondary,
-                      ),
-                    ),
+                    child: ShimmerMark(color: AppStyle.textDarkSecondary),
                   ),
                 ),
             ],

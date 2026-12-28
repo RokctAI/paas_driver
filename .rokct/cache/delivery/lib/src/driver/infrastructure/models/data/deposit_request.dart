@@ -17,6 +17,8 @@
 /// no codegen, matching the sibling `driver_day_report.dart`.
 library;
 
+import 'package:base_sdk/src/services/stored_time.dart';
+
 /// The doctype's `method` Select, verbatim.
 abstract final class DepositMethod {
   static const String bankDeposit = 'Bank Deposit';
@@ -60,10 +62,7 @@ String? _text(dynamic value) {
   return (text == null || text.isEmpty) ? null : text;
 }
 
-DateTime? _date(dynamic value) {
-  if (value == null) return null;
-  return DateTime.tryParse(value.toString().trim().replaceFirst(' ', 'T'));
-}
+DateTime? _date(dynamic value) => StoredTime.moment(value);
 
 Map<String, dynamic> _map(dynamic body) {
   final data =

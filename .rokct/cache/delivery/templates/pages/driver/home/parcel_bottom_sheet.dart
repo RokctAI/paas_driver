@@ -33,6 +33,7 @@ import 'package:intl/intl.dart' as intl;
 
 import 'package:${package}/presentation/pages/home/widgets/approve_dialog.dart';
 import 'package:${package}/presentation/pages/home/widgets/rate_customer.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ParcelBottomSheetScreen extends StatelessWidget {
   final ParcelOrder? parcel;
@@ -241,7 +242,7 @@ class ParcelBottomSheetScreen extends StatelessWidget {
                                       const VerticalDivider(),
                                       Text(
                                         intl.DateFormat("hh:mm").format(
-                                          parcel?.updatedAt ?? DateTime.now(),
+                                          StoredTime.wall(parcel?.updatedAt ?? DateTime.now()),
                                         ),
                                         style: AppStyle.interNormal(
                                           size: 14.sp,

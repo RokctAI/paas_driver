@@ -28,7 +28,9 @@
 //   * no cancel affordance is offered: who may cancel, and until when, is
 //     unsettled policy.
 
+import 'package:base_sdk/src/models/response/global_settings_response.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,6 +83,9 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await LocalStorage.init();
+    // A business in Musina: the server's UTC times read two hours later there.
+    await LocalStorage.setSettingsList(
+        [SettingsData(key: StoredTime.offsetsKey, value: '0:120')]);
   });
 
   group('list_payout_requests answers a BARE list', () {
@@ -109,7 +114,7 @@ void main() {
         _host(
           PayoutStatusTrail(
             request: PayoutRequestRecord.fromJson(_row()),
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
           ),
         ),
       );
@@ -133,7 +138,7 @@ void main() {
         _host(
           PayoutStatusTrail(
             request: PayoutRequestRecord.fromJson(_row()),
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
           ),
         ),
       );
@@ -142,7 +147,7 @@ void main() {
       final notice = tester
           .widget<Text>(find.byKey(const Key('payoutStatusTrailDebitNotice')))
           .data!;
-      expect(notice, contains('Today 17:20'));
+      expect(notice, contains('Today 19:20'));
       expect(notice.toLowerCase(), contains('already taken off your balance'));
     });
 
@@ -156,7 +161,7 @@ void main() {
               'amount': 10,
               'status': 'Requested',
             }),
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
           ),
         ),
       );
@@ -179,7 +184,7 @@ void main() {
         _host(
           PayoutHistoryList(
             loadedOnce: true,
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             requests: PayoutRequestRecord.listFrom([
               _row(id: 'a', amount: 3860, status: 'Requested'),
               _row(
@@ -197,7 +202,7 @@ void main() {
       final text = _allText(tester);
       expect(text, contains('3,860'));
       expect(text, contains('2,400'));
-      expect(text, contains('24 Aug 16:05'));
+      expect(text, contains('24 Aug 18:05'));
       expect(text, contains('Thrift Union •••• 2233'));
       // Never the whole account number.
       expect(text, isNot(contains('9911002233')));
@@ -211,7 +216,7 @@ void main() {
         _host(
           PayoutHistoryList(
             loadedOnce: true,
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             requests: PayoutRequestRecord.listFrom([
               _row(
                 id: 'c',
@@ -240,7 +245,7 @@ void main() {
         _host(
           PayoutHistoryList(
             loadedOnce: true,
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             requests: PayoutRequestRecord.listFrom([
               _row(id: 'd', amount: 2400, status: 'Paid'),
             ]),
@@ -257,7 +262,7 @@ void main() {
         _host(
           PayoutHistoryList(
             loadedOnce: true,
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             requests: PayoutRequestRecord.listFrom([
               _row(id: 'e', amount: 900, status: 'Cancelled'),
             ]),
@@ -274,7 +279,7 @@ void main() {
         _host(
           PayoutHistoryList(
             loadedOnce: true,
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             requests: PayoutRequestRecord.listFrom([_row()]),
           ),
         ),

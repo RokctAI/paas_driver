@@ -23,6 +23,7 @@
 // ProductData the same rows already carry. All the arithmetic stays here,
 // where it is testable.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -205,12 +206,22 @@ class DeliverymanPicker extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         if (isLoading && drivers.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+          // The drivers' chips as they will look.
+          SizedBox(
+            height: 38,
+            child: Skeleton(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: 4,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, i) => SkeletonBox(
+                  width: skeletonWidth(i, 84, 36),
+                  height: 38,
+                  radius: 19,
+                ),
+              ),
             ),
           )
         else if (drivers.isEmpty)
@@ -357,11 +368,7 @@ class LoadDraftReview extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: isSubmitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const ShimmerMark()
                   : Text(
                       AppHelpers.getTranslation(LoadKeys.issueToDriver),
                       style: AppStyle.interSemi(

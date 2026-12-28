@@ -40,6 +40,32 @@ class AuthRegistrationConfig {
   static bool collectsBirthDate = false;
 }
 
+/// Where an app keeps its Terms and Privacy policy when they are pages of
+/// its own website, so that there is one text (agent queue item 1099).
+///
+/// The register form's two links open corporate_sdk's pages. An app without
+/// that SDK had nothing behind them: a tap failed. Its home SDK names both
+/// openers here at start-up. Everything is off by default, and an app that
+/// sets nothing keeps corporate_sdk's pages.
+class AuthLegalTexts {
+  AuthLegalTexts._();
+
+  static void Function()? openTerms;
+  static void Function()? openPrivacy;
+
+  /// Which texts stand behind the links now, by name and day ("privacy
+  /// 2026-12-26, terms 2026-12-26"), or null when that can't be read. Asked
+  /// when the register form opens, sent with the account
+  /// ([RegistrationTerms.version]).
+  static Future<String?> Function()? versions;
+
+  static void reset() {
+    openTerms = null;
+    openPrivacy = null;
+    versions = null;
+  }
+}
+
 /// The register form's pending terms acceptance + birth date, read by
 /// AuthRepository when it builds the register_user payload.
 ///
@@ -58,6 +84,11 @@ class RegistrationTerms {
   /// Privacy Policy" — the inline line above the register button).
   static bool termsAccepted = false;
 
+  /// The dated texts behind the form's links ([AuthLegalTexts.versions]).
+  /// Null when the app names none or they couldn't be read: the server then
+  /// writes down its own version, as it always did.
+  static String? version;
+
   /// The date of birth entered on the register form, when
   /// [AuthRegistrationConfig.collectsBirthDate] asked for one.
   static DateTime? birthDate;
@@ -68,6 +99,7 @@ class RegistrationTerms {
   /// form records an acceptance.
   static Map<String, dynamic> signUpExtras() => {
         if (termsAccepted) 'terms_accepted': 1,
+        if (termsAccepted && version != null) 'terms_version': version,
         if (birthDate != null) 'birth_date': formatBirthDate(birthDate!),
       };
 

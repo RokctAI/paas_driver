@@ -119,47 +119,6 @@ class ResetPasswordNotifier extends StateNotifier<ResetPasswordState> {
     }
   }
 
-  Future<void> sendCode(BuildContext context) async {
-    final connected = await AppConnectivity.connectivity();
-    if (connected) {
-      state = state.copyWith(isLoading: true, isSuccess: false);
-      final response = await _authRepository.forgotPassword(
-        email: state.email.trim(),
-      );
-      response.when(
-        success: (data) async {
-          state = state.copyWith(
-            verifyId: data.data?.verifyId ?? '',
-            isLoading: false,
-            isSuccess: true,
-          );
-        },
-        failure: (failure, status) {
-          state = state.copyWith(
-            isLoading: false,
-            isEmailError: true,
-            isSuccess: false,
-          );
-          // Was: the bare HTTP status number on screen.
-          AuthErrorPresenter.show(
-            context,
-            type: 'auth_reset_code_send_failed',
-            failure: failure,
-            statusCode: status,
-          );
-          debugPrint('==> send otp failure: $failure');
-        },
-      );
-    } else {
-      if (context.mounted) {
-        AppHelpers.showCheckTopSnackBar(
-          context,
-          AppHelpers.getTranslation(TrKeys.checkYourNetworkConnection),
-        );
-      }
-    }
-  }
-
   Future<void> setResetPassword(BuildContext context) async {
     final connected = await AppConnectivity.connectivity();
     if (connected) {

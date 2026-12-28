@@ -33,6 +33,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:base_sdk/src/presentation/components/helper/shimmer.dart';
 import 'custom_toggle.dart';
 import 'maps_list.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class OrderItem extends StatelessWidget {
   final OrderDetailData order;
@@ -420,10 +421,8 @@ class OrderItem extends StatelessWidget {
                       const VerticalDivider(),
                       Text(
                         intl.DateFormat("hh:mm").format(
-                          DateTime.tryParse(
-                                order.updatedAt ?? DateTime.now().toString(),
-                              )?.toLocal() ??
-                              DateTime.now(),
+                          StoredTime.wallOf(order.updatedAt) ??
+                              StoredTime.wallNow(),
                         ),
                         style: AppStyle.interNormal(
                           size: 14.sp,

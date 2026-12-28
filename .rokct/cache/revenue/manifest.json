@@ -1,6 +1,6 @@
 {
   "name": "revenue_sdk",
-  "version": "1.15.0",
+  "version": "1.15.2",
   "_comment_version_1_15_0": "1.14.14 -> 1.15.0: withdraw, payout sent, no bank account, deposit reject and income filter sheets open through showAppSheet instead of AppHelpers.showCustomModalBottomSheet; their own card shell and handle are gone.",
   "boot_hooks": [
     {

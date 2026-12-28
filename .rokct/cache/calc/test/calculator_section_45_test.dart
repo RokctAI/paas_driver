@@ -30,12 +30,16 @@
 //   * pick mode, and ONLY pick mode, shows chip 840 — and it pops the
 //     display string, so a caller finally gets a number back.
 
+import 'package:base_sdk/src/guide/guide_progress.dart';
+import 'package:base_sdk/src/guide/guide_store.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
+import 'package:base_sdk/src/services/local_storage.dart';
 import 'package:calc_sdk/calc_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// A phone width folds (frame 45e); a tablet width grants the declared
 /// two planes (frame 45a).
@@ -77,7 +81,15 @@ Future<void> _tapKey(WidgetTester tester, String label) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => AppStyle.isDark = true);
+  setUp(() async {
+    AppStyle.isDark = true;
+    // The screen's first-time tip is not what is checked here, and it covers
+    // the pad until it is dismissed.
+    SharedPreferences.setMockInitialValues({});
+    await LocalStorage.init();
+    await const LocalStorageGuideStore()
+        .write(calcGuide.id, const GuideProgress(enabled: false));
+  });
 
   group('chip 839 - the pad keeps the shipped layout', () {
     test('the six shipped rows, in the shipped order', () {

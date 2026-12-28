@@ -269,6 +269,10 @@ class ShopsRepository implements ShopsRepositoryFacade {
     }
   }
 
+  /// A delivery time as the server keeps it, a text: "30", not "30.0".
+  static String _wholeOrDecimal(double value) =>
+      value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
+
   @override
   Future<ApiResult<void>> createShop({
     required double tax,
@@ -286,21 +290,27 @@ class ShopsRepository implements ShopsRepositoryFacade {
     String? logoImage,
     String? backgroundImage,
   }) async {
+    // The server's own words for a Shop (merchants doctype_specs.json): it
+    // refuses a shop without `shop_name` and reads nothing from other names.
+    final place = address?.location ?? const [];
+    final street = address?.address?.address ?? address?.title ?? '';
     final data = {
-      'tax': tax,
-      'documents': documents,
-      'delivery_to': deliveryTo,
-      'delivery_from': deliveryFrom,
-      'delivery_type': deliveryType,
+      'shop_name': name,
       'phone': phone,
-      'name': name,
-      'category': category,
       'description': description,
-      'start_price': startPrice,
-      'per_km': perKm,
-      if (address != null) 'address': address.toJson(),
+      'tax': tax,
+      'price': startPrice,
+      'price_per_km': perKm,
+      'delivery_time_type': deliveryType,
+      'delivery_time_from': _wholeOrDecimal(deliveryFrom),
+      'delivery_time_to': _wholeOrDecimal(deliveryTo),
+      'documents': documents,
+      if (category.isNotEmpty) 'category': category,
+      if (street.isNotEmpty) 'address': street,
+      if (place.length >= 2)
+        'location': {'latitude': place[0], 'longitude': place[1]},
       if (logoImage != null) 'logo': logoImage,
-      if (backgroundImage != null) 'background': backgroundImage,
+      if (backgroundImage != null) 'cover_photo': backgroundImage,
     };
     try {
       // Backend signature is create_shop(shop_data) — the fields ride inside

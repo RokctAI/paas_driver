@@ -16,6 +16,7 @@
 import 'package:base_sdk/src/models/data/repeat_data.dart';
 import 'package:base_sdk/src/models/models.dart';
 import 'package:base_sdk/src/models/data/addons_data.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class OrderActiveModel {
   OrderActiveModel({
@@ -139,8 +140,8 @@ class OrderActiveModel {
         deliveryTime: json["data"]["delivery_time"],
         totalDiscount: json["data"]["total_discount"],
         serviceFee: json["data"]["service_fee"],
-        createdAt: DateTime.tryParse(json["data"]["created_at"])?.toLocal(),
-        updatedAt: DateTime.tryParse(json["data"]["updated_at"])?.toLocal(),
+        createdAt: StoredTime.moment(json["data"]["created_at"]),
+        updatedAt: StoredTime.moment(json["data"]["updated_at"]),
         shop: json["data"]["shop"] != null
             ? ShopData.fromJson(json["data"]["shop"])
             : null,
@@ -196,8 +197,8 @@ class OrderActiveModel {
       deliveryDate: DateTime.tryParse(json["delivery_date"] ?? '')?.toLocal(),
       deliveryTime: json["delivery_time"],
       totalDiscount: json["total_discount"],
-      createdAt: DateTime.tryParse(json["created_at"])?.toLocal(),
-      updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+      createdAt: StoredTime.moment(json["created_at"]),
+      updatedAt: StoredTime.moment(json["updated_at"]),
       shop: json["shop"] != null ? ShopData.fromJson(json["shop"]) : null,
       repeat:
           json["repeat"] != null ? RepeatData.fromJson(json["repeat"]) : null,
@@ -305,8 +306,8 @@ class OrderActiveModel {
             "${deliveryDate?.year.toString().padLeft(4, '0')}-${deliveryDate?.month.toString().padLeft(2, '0')}-${deliveryDate?.day.toString().padLeft(2, '0')}",
         "delivery_time": deliveryTime,
         "total_discount": totalDiscount,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "shop": shop?.toJson(),
         "repeat": repeat?.toJson(),
         "user": user?.toJson(),
@@ -368,8 +369,8 @@ class Detail {
         bonusShop: (json["bonus_shop"].runtimeType == int)
             ? json["bonus_shop"] == 1
             : json["bonus_shop"],
-        createdAt: DateTime.tryParse(json["created_at"])?.toLocal(),
-        updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+        createdAt: StoredTime.moment(json["created_at"]),
+        updatedAt: StoredTime.moment(json["updated_at"]),
         addons: json['addons'] != null
             ? List<Addons>.from(
                 json["addons"].map((x) {
@@ -393,8 +394,8 @@ class Detail {
         "quantity": quantity,
         "bonus": bonus,
         "bonus_shop": bonusShop,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "stock": stock?.toJson(),
       };
 }

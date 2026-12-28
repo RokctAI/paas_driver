@@ -71,11 +71,12 @@ class AppUsageService {
   /// over — the same cheap SharedPreferences pattern `last_usage_recorded`
   /// already uses for the daily marker.
   static String isoWeekKey(DateTime date) {
-    final day = DateTime(date.year, date.month, date.day);
+    // In UTC, where no day is an hour short: summer time lost a week.
+    final day = DateTime.utc(date.year, date.month, date.day);
     // The ISO week's year/number are those of the week's Thursday.
     final thursday = day.add(Duration(days: 4 - day.weekday));
     final dayOfYear =
-        thursday.difference(DateTime(thursday.year, 1, 1)).inDays + 1;
+        thursday.difference(DateTime.utc(thursday.year, 1, 1)).inDays + 1;
     final week = ((dayOfYear - 1) ~/ 7) + 1;
     return '${thursday.year}-W$week';
   }

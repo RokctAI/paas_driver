@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,13 +44,26 @@ class ExtrasBody extends StatelessWidget {
           onRefresh: () =>
               event.fetchGroups(refreshController: refreshController),
           child: state.isLoading
-              ? Center(
-                  child: SizedBox(
-                    width: 30.r,
-                    height: 30.r,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 4.r,
-                      color: AppStyle.blackColor,
+              // The group cards as they will look: a name and the arrow.
+              ? ListView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: REdgeInsets.only(right: 16, top: 20, left: 16),
+                  itemCount: 6,
+                  itemBuilder: (context, i) => Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10.r),
+                      color: AppStyle.white,
+                    ),
+                    padding: REdgeInsets.all(18),
+                    margin: REdgeInsets.only(bottom: 8),
+                    child: Skeleton(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SkeletonText(width: skeletonWidth(i, 90, 60)),
+                          SkeletonBox(width: 22.r, height: 22.r, radius: 6),
+                        ],
+                      ),
                     ),
                   ),
                 )

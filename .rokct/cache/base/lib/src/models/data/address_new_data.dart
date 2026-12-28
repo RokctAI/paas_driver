@@ -14,6 +14,7 @@
 
 
 import 'package:base_sdk/src/models/data/address_information.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class AddressNewModel {
   String? id;
@@ -71,10 +72,10 @@ class AddressNewModel {
             : List.from(json["location"]!.map((x) => x)),
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : StoredTime.moment(json["updated_at"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -85,7 +86,7 @@ class AddressNewModel {
         "address": address?.toJson(),
         "location":
             location == null ? [] : List<dynamic>.from(location!.map((x) => x)),
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
       };
 }

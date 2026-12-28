@@ -20,6 +20,7 @@ import 'package:base_sdk/src/application/order/order_provider.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:base_sdk/src/presentation/theme/theme.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class OrderInfo extends StatelessWidget {
   const OrderInfo({super.key});
@@ -60,10 +61,10 @@ class OrderInfo extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    TimeService.dateFormatMDHm(
+                    TimeService.dateFormatMDHm(StoredTime.wall(
                       ref.read(orderProvider).orderData?.createdAt ??
                           DateTime.now(),
-                    ),
+                    )),
                     style: AppStyle.interNormal(
                       size: 14,
                       color: AppStyle.textGrey,
@@ -95,28 +96,29 @@ class OrderInfo extends StatelessWidget {
                     ),
                   ],
                 ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  16.verticalSpace,
-                  const Divider(color: AppStyle.textGrey),
-                  16.verticalSpace,
-                  Text(
-                    AppHelpers.getTranslation(TrKeys.tellThisCodeToDriver),
-                    style: AppStyle.interRegular(
-                      size: 14,
-                      color: AppStyle.textGrey,
+              if (ref.watch(orderProvider).orderData?.otp?.isNotEmpty ?? false)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    16.verticalSpace,
+                    const Divider(color: AppStyle.textGrey),
+                    16.verticalSpace,
+                    Text(
+                      AppHelpers.getTranslation(TrKeys.tellThisCodeToDriver),
+                      style: AppStyle.interRegular(
+                        size: 14,
+                        color: AppStyle.textGrey,
+                      ),
                     ),
-                  ),
-                  Text(
-                    "${ref.watch(orderProvider).orderData?.otp}",
-                    style: AppStyle.interNoSemi(
-                      size: 16,
-                      color: AppStyle.inkFor(Theme.of(context).brightness),
+                    Text(
+                      "${ref.watch(orderProvider).orderData?.otp}",
+                      style: AppStyle.interNoSemi(
+                        size: 16,
+                        color: AppStyle.inkFor(Theme.of(context).brightness),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
               16.verticalSpace,
               const Divider(color: AppStyle.textGrey),
             ],

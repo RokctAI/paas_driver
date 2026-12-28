@@ -91,6 +91,12 @@ steps:
         find.text(AppHelpers.getTranslation(AuthTrKeys.createAnAccount)),
       ].firstWhere((Finder f) => f.evaluate().isNotEmpty,
           orElse: () => find.text(AppHelpers.getTranslation(TrKeys.register)));
+      // An app that opens on "Continue with email" (Sticks) signs people up on
+      // a page of its own: there is no Register button to tap.
+      if (registerButton.evaluate().isEmpty &&
+          find.text(AppHelpers.getTranslation(AuthTrKeys.continueWithEmail)).evaluate().isNotEmpty) {
+        return;
+      }
       await tester.tap(registerButton.first, warnIfMissed: false);
   - key: auth_reset_password
     title: "Reset your password"
@@ -129,12 +135,15 @@ steps:
         find.text(AppHelpers.getTranslation(AuthTrKeys.continueWithEmail)),
       ].firstWhere((Finder f) => f.evaluate().isNotEmpty,
           orElse: () => find.text(AppHelpers.getTranslation(TrKeys.login)));
+      final bool emailCode =
+          find.text(AppHelpers.getTranslation(AuthTrKeys.continueWithEmail)).evaluate().isNotEmpty;
       await tester.tap(loginButton.first, warnIfMissed: false);
       await Future<void>.delayed(const Duration(seconds: 3));
-      await tester.tap(
-        find.text(AppHelpers.getTranslation(TrKeys.forgotPassword)).first,
-        warnIfMissed: false,
-      );
+      final Finder forgot =
+          find.text(AppHelpers.getTranslation(TrKeys.forgotPassword));
+      // Such an app signs people in with a code by email: no password to forget.
+      if (forgot.evaluate().isEmpty && emailCode) return;
+      await tester.tap(forgot.first, warnIfMissed: false);
   # Action-only step: closes whatever auth sheet is still open and settles
   # back on /login so demo_sign_in below starts from a clean login screen.
   # No still is captured here.

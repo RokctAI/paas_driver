@@ -26,7 +26,9 @@
 //     "all movements" screen has been approved;
 //   * a read that fails says ONE friendly line and never the cause.
 
+import 'package:base_sdk/src/models/response/global_settings_response.dart';
 import 'package:base_sdk/src/services/local_storage.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +71,9 @@ void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     await LocalStorage.init();
+    // A business in Musina: the server's UTC times read two hours later there.
+    await LocalStorage.setSettingsList(
+        [SettingsData(key: StoredTime.offsetsKey, value: '0:120')]);
   });
 
   group('the balance head (chip 971)', () {
@@ -155,7 +160,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           WalletMovementList(
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             movements: [
               // What settle_order really writes for one cash delivery.
               _movement(
@@ -187,7 +192,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           WalletMovementList(
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             movements: [
               _movement(
                 type: 'Payout',
@@ -204,7 +209,7 @@ void main() {
       expect(text, contains('−'));
       expect(text, isNot(contains('+')));
       // ...and it dates itself the older way.
-      expect(text, contains('28 Aug 11:40'));
+      expect(text, contains('28 Aug 13:40'));
     });
 
     testWidgets('the list folds to six rows and unfolds in place',
@@ -219,7 +224,7 @@ void main() {
         _host(
           WalletMovementList(
             movements: movements,
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             onShowAll: () => unfolded = true,
           ),
         ),
@@ -240,7 +245,7 @@ void main() {
           WalletMovementList(
             movements: movements,
             showAll: true,
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
           ),
         ),
       );
@@ -253,7 +258,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           WalletMovementList(
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             movements: List.generate(
               6,
               (i) => _movement(description: 'Row $i'),
@@ -291,7 +296,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           WalletMovementList(
-            now: DateTime(2026, 8, 31, 18),
+            now: DateTime.utc(2026, 8, 31, 18),
             movements: [_movement(type: 'COD Collection', amount: -470)],
           ),
         ),

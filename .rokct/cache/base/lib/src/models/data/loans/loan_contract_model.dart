@@ -13,6 +13,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
+import 'package:base_sdk/src/services/stored_time.dart';
+
 class LoanContractModel {
   final String id;
   final String title;
@@ -31,7 +33,7 @@ class LoanContractModel {
       id: json['id']?.toString() ?? '',
       title: json['title'] ?? 'Loan Contract',
       content: json['content'] ?? '',
-      createdAt: DateTime.tryParse(json['created_at'] ?? '') ?? DateTime.now(),
+      createdAt: StoredTime.moment(json['created_at']) ?? DateTime.now(),
     );
   }
 }

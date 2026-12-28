@@ -41,6 +41,7 @@ import 'package:orders_sdk/src/manager/application/orders/ready/ready_orders_pro
 import 'package:orders_sdk/src/manager/domain/interface/order_receipt.dart';
 import 'package:orders_sdk/src/manager/presentation/collect/collect_in_person_section.dart';
 import 'package:orders_sdk/src/manager/utils/seller_order_status.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class OrderDetailsModal extends ConsumerStatefulWidget {
   final OrderData order;
@@ -224,7 +225,7 @@ class _OrderDetailsModalState extends ConsumerState<OrderDetailsModal> {
                             ),
                           ),
                           Text(
-                            '${DateFormat('hh:mm, EE').format(DateTime.tryParse(state.order?.createdAt ?? '')?.toLocal() ?? DateTime.now())} — ${DateFormat('hh:mm, EE').format(DateTime.tryParse(state.order?.updatedAt ?? '')?.toLocal() ?? DateTime.now())}',
+                            '${DateFormat('hh:mm, EE').format(StoredTime.wallOf(state.order?.createdAt) ?? StoredTime.wallNow())} — ${DateFormat('hh:mm, EE').format(StoredTime.wallOf(state.order?.updatedAt) ?? StoredTime.wallNow())}',
                             style: AppStyle.interNormal(
                               size: 14.sp,
                               color: AppStyle.blackColor,

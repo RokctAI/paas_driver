@@ -14,6 +14,7 @@
 
 
 import 'package:base_sdk/src/models/models.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class NotificationResponse {
   List<NotificationModel>? data;
@@ -109,13 +110,13 @@ class NotificationModel {
         userId: json["user_id"],
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.tryParse(json["created_at"])?.toLocal(),
+            : StoredTime.moment(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.tryParse(json["updated_at"])?.toLocal(),
+            : StoredTime.moment(json["updated_at"]),
         readAt: json["read_at"] == null
             ? null
-            : DateTime.tryParse(json["read_at"])?.toUtc().toLocal(),
+            : StoredTime.moment(json["read_at"]),
         client: json["client"] == null ? null : Client.fromJson(json["client"]),
         orderData:
             json["order"] == null ? null : OrderData.fromJson(json["order"]),
@@ -129,9 +130,9 @@ class NotificationModel {
         "body": body,
         "data": data?.toJson(),
         "user_id": userId,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
-        "read_at": readAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
+        "read_at": readAt?.toUtc().toIso8601String(),
         "client": client?.toJson(),
         "order": orderData?.toJson(),
       };

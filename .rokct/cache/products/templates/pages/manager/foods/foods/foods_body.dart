@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,12 +157,28 @@ class _FoodsBodyState extends ConsumerState<FoodsBody> {
     final bool wide = (planes?.count ?? 1) > 1;
 
     if (productsState.isLoading && productsState.foods.isEmpty) {
-      return const Center(
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
+      // Products as they will look, never a spinner (Ray, 2026-12-22).
+      if (!wide) {
+        return ListView.separated(
+          physics: const NeverScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(top: 4, bottom: 132),
+          itemCount: 6,
+          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          itemBuilder: (context, i) => ProductCatalogTileSkeleton(index: i),
+        );
+      }
+      final int across = planes!.span + 1;
+      return GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: 4, bottom: 132),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: across,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          mainAxisExtent: 196,
         ),
+        itemCount: across * 3,
+        itemBuilder: (context, i) => ProductCatalogCardSkeleton(index: i),
       );
     }
     if (productsState.foods.isEmpty) {

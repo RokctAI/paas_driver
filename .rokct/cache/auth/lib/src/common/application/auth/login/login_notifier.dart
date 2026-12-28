@@ -42,6 +42,9 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:base_sdk/src/domain/interface/settings.dart';
 
 import 'package:auth_sdk/src/common/application/auth/login/login_state.dart';
+import 'package:auth_sdk/src/common/application/auth/login/two_factor_challenge.dart';
+import 'package:auth_sdk/src/common/domain/interface/two_factor_login.dart';
+import 'package:auth_sdk/src/common/presentation/pages/auth/login/two_factor_code_sheet.dart';
 import 'package:auth_sdk/src/common/domain/interface/auth_session_policy.dart';
 import 'package:auth_sdk/src/common/infrastructure/services/offline_auth_service.dart';
 import 'package:auth_sdk/src/common/services/auth_error_presenter.dart';
@@ -85,10 +88,6 @@ class LoginNotifier extends StateNotifier<LoginState> {
 
   void setShowPassword(bool show) {
     state = state.copyWith(showPassword: show);
-  }
-
-  void setKeepLogin(bool keep) {
-    state = state.copyWith(isKeepLogin: keep);
   }
 
   /// [userInitiated] is false for the page's own load-time probe: its
@@ -357,6 +356,12 @@ class LoginNotifier extends StateNotifier<LoginState> {
       if (!mounted) return;
       response.when(
         success: (data) async {
+          // A role that needs a two-factor code: the password was right,
+          // and the code finishes the sign-in (queue item 155).
+          if (data is TwoFactorLoginResponse) {
+            await _finishTwoFactor(context, data.challenge);
+            return;
+          }
           await _establishSession(context, data.data);
           // onAuthenticated navigates away, which disposes this autoDispose
           // notifier while the session is still being finalised; only
@@ -408,6 +413,57 @@ class LoginNotifier extends StateNotifier<LoginState> {
     } else {
       await _loginOffline(context);
     }
+  }
+
+  /// The second step of a sign-in that asked for a two-factor code: the
+  /// code sheet opens over the login, a wrong code asks again on the same
+  /// challenge, and the finished sign-in becomes the session like any
+  /// other. Closing the sheet leaves the person on the login, signed out.
+  Future<void> _finishTwoFactor(
+    BuildContext context,
+    TwoFactorChallenge challenge,
+  ) async {
+    final repository = _authRepository;
+    if (repository is! TwoFactorLogin) {
+      if (mounted) state = state.copyWith(isLoading: false, isLoginError: true);
+      if (context.mounted) {
+        AuthErrorPresenter.showTechnical(
+          context,
+          type: 'auth_two_factor_unsupported',
+          detail: 'the composed auth repository cannot send a two-factor code',
+        );
+      }
+      return;
+    }
+    final result = await completeTwoFactor(
+      challenge: challenge,
+      repository: repository as TwoFactorLogin,
+      ask: ({String? setupUri, String? error}) async => context.mounted
+          ? askTwoFactorCode(context, setupUri: setupUri, error: error)
+          : null,
+      wrongCodeText: twoFactorWrongCodeText(setupUri: challenge.setupUri),
+    );
+    if (result == null) {
+      if (mounted) state = state.copyWith(isLoading: false);
+      return;
+    }
+    if (!context.mounted) return;
+    await result.when(
+      success: (data) async {
+        await _establishSession(context, data.data);
+        if (!mounted) return;
+        state = state.copyWith(isLoading: false);
+      },
+      failure: (failure, status) async {
+        if (mounted) state = state.copyWith(isLoading: false, isLoginError: true);
+        AuthErrorPresenter.show(
+          context,
+          type: 'auth_two_factor_failed',
+          failure: failure,
+          statusCode: status,
+        );
+      },
+    );
   }
 
   /// The no-connection sign-in: a local account created via offline
@@ -548,9 +604,6 @@ class LoginNotifier extends StateNotifier<LoginState> {
               ? LoginTracking.enabled
               : LoginTracking.limited,
           loginBehavior: LoginBehavior.nativeWithFallback,
-        );
-        debugPrint(
-          '===> login with face token ${user.accessToken?.tokenString}',
         );
         debugPrint('===> login with face authenticationToken ${user.status}');
         final rawNonce = AppHelpers.generateNonce();

@@ -18,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:base_sdk/src/services/local_storage.dart';
+import 'package:base_sdk/src/services/secure_storage.dart';
 
 import 'package:auth_sdk/src/common/domain/interface/restore_credential_platform.dart';
 import 'package:auth_sdk/src/common/services/restore_credential_service.dart';
@@ -71,12 +72,28 @@ class FakeRestoreCredentialPlatform extends RestoreCredentialPlatform {
   Future<void> clearRestoreKey() async => clearCalls++;
 }
 
+/// In-memory [SecureStore]: LocalStorage.setToken also clears the refresh
+/// token in secure storage, and a test has no platform channel for it.
+class _MemorySecureStore implements SecureStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
 Future<void> main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await LocalStorage.init();
+    SecureStorage.store = _MemorySecureStore();
     RestoreCredentialPlatform.instance = const NoRestoreCredentialPlatform();
   });
 

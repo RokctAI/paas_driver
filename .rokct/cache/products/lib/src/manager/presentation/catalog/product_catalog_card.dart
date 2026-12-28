@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:flutter/material.dart';
 
 import 'package:base_sdk/src/presentation/components/helper/common_image.dart';
@@ -227,6 +228,77 @@ class ProductCatalogTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// A [ProductCatalogTile] while the catalog loads: the still card frame with
+/// the name, two description lines, the price and the picture shimmering.
+class ProductCatalogTileSkeleton extends StatelessWidget {
+  final int index;
+  const ProductCatalogTileSkeleton({super.key, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final Brightness b = Theme.of(context).brightness;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(b),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppStyle.subtleStrokeFor(b)),
+      ),
+      child: Skeleton(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SkeletonText(width: skeletonWidth(index, 100, 50), fontSize: 15),
+              const SizedBox(height: 4),
+              const SkeletonText(width: 190, fontSize: 12),
+              SkeletonText(width: skeletonWidth(index + 1, 90, 60), fontSize: 12),
+              const SizedBox(height: 8),
+              const SkeletonText(width: 60),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          const SkeletonBox(width: 72, height: 72),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A [ProductCatalogCard] while the catalog loads: picture, name, one
+/// description line, then the price and the stock count.
+class ProductCatalogCardSkeleton extends StatelessWidget {
+  final int index;
+  const ProductCatalogCardSkeleton({super.key, this.index = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final Brightness b = Theme.of(context).brightness;
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppStyle.cardFor(b),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppStyle.strokeFor(b)),
+      ),
+      child: Skeleton(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const SkeletonBox(height: 84, width: double.infinity),
+          const SizedBox(height: 8),
+          SkeletonText(width: skeletonWidth(index, 60, 40)),
+          const SizedBox(height: 2),
+          SkeletonText(width: skeletonWidth(index + 1, 70, 30), fontSize: 11),
+          const SizedBox(height: 8),
+          const Row(children: [
+            SkeletonText(width: 44, fontSize: 13),
+            Spacer(),
+            SkeletonText(width: 34, fontSize: 11),
+          ]),
+        ]),
       ),
     );
   }

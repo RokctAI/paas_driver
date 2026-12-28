@@ -31,6 +31,8 @@
 /// `UnitData.fromJson`, which indexes it as a map.
 library;
 
+import 'package:base_sdk/src/services/stored_time.dart';
+
 /// The shop that issued a load — `{id, title}`, the shape the clients
 /// already read everywhere else.
 class LoadShop {
@@ -225,8 +227,8 @@ class LoadData {
           ? LoadDeliveryman.fromJson(driver.cast<String, dynamic>())
           : null,
       loadStatus: json['load_status']?.toString() ?? '',
-      createdAt: _date(json['created_at']),
-      closedAt: _date(json['closed_at']),
+      createdAt: StoredTime.moment(json['created_at']),
+      closedAt: StoredTime.moment(json['closed_at']),
       lines: <LoadLine>[
         for (final line in (json['lines'] as List?) ?? const [])
           if (line is Map) LoadLine.fromJson(line.cast<String, dynamic>()),
@@ -272,9 +274,3 @@ num _num(Object? value) {
   return num.tryParse(value?.toString() ?? '') ?? 0;
 }
 
-DateTime? _date(Object? value) {
-  if (value is DateTime) return value;
-  final String text = value?.toString() ?? '';
-  if (text.isEmpty) return null;
-  return DateTime.tryParse(text);
-}

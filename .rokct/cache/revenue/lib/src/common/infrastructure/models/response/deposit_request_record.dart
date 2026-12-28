@@ -13,6 +13,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /// A `Wallet Deposit Request`'s status as the wire spells it.
+import 'package:base_sdk/src/services/stored_time.dart';
+
 enum DepositRequestStatus {
   draft,
   pending,
@@ -99,10 +101,7 @@ class DepositRequestRecord {
     return num.tryParse(value.toString());
   }
 
-  static DateTime? _parseDate(dynamic value) {
-    if (value == null) return null;
-    return DateTime.tryParse(value.toString().trim().replaceFirst(' ', 'T'));
-  }
+  static DateTime? _parseDate(dynamic value) => StoredTime.moment(value);
 
   /// The request row's name — a Frappe hash, never shown as a reference.
   final String id;

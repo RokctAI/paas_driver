@@ -179,8 +179,8 @@ class PhoneVerify extends ConsumerWidget {
                     child: CustomButton(
                       background: !state.email.trim().isNotEmpty
                           ? AppStyle.textGrey
-                          : AppStyle.inkFor(Theme.of(context).brightness),
-                      textColor: (Theme.of(context).brightness == Brightness.dark ? AppStyle.black : AppStyle.white),
+                          : AppStyle.inkFor(brightness),
+                      textColor: (brightness == Brightness.dark ? AppStyle.black : AppStyle.white),
                       isLoading: state.isLoading,
                       title: AppHelpers.getTranslation(TrKeys.next),
                       onPressed: () {

@@ -1,3 +1,23 @@
+## 1.38.6
+
+- fix: when an order, a parcel or a cash-in was made, and a driver's last visit, read on the business's own clock, two hours early before; "today" and "yesterday" are the business's days. Needs base_sdk 1.141.0, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.38.5
+
+- The driver's Parcel history page works while it loads: its loading cards had no height to draw in, so the page broke for that moment and sometimes stayed broken. Found by opening the app before a release (agent queue item 571). Built by Claude Duet.
+
+## 1.38.4
+
+- Old screens that nothing opened are gone: a delivery information page that read an address the server no longer has, the old story card, and the old cancel and log out questions the shared profile replaced. No screen a person can open changes (queue item 376). Built by Claude Duet.
+
+## 1.38.3
+
+- The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.38.2
+
+- Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.38.1
 
 - Driver home, delivery, parcel and order detail sheets call `showAppSheet` instead of `AppHelpers.showAlertDialog` (deleted in base_sdk 1.125.0).

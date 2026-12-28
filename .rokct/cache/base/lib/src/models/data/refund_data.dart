@@ -14,6 +14,7 @@
 
 
 import 'package:base_sdk/src/models/data/shop_data.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class RefundOrdersModel {
   RefundOrdersModel({this.data});
@@ -60,8 +61,8 @@ class RefundModel {
         status: json["status"],
         cause: json["cause"],
         answer: json["answer"],
-        createdAt: DateTime.tryParse(json["created_at"])?.toLocal(),
-        updatedAt: DateTime.tryParse(json["updated_at"])?.toLocal(),
+        createdAt: StoredTime.moment(json["created_at"]),
+        updatedAt: StoredTime.moment(json["updated_at"]),
         order: json["order"] != null ? Order.fromJson(json["order"]) : null,
       );
 
@@ -70,8 +71,8 @@ class RefundModel {
         "status": status,
         "cause": cause,
         "answer": answer,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toUtc().toIso8601String(),
+        "updated_at": updatedAt?.toUtc().toIso8601String(),
         "order": order!.toJson(),
       };
 }

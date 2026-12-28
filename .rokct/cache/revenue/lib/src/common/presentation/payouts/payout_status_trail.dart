@@ -21,6 +21,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 
 import 'package:revenue_sdk/src/common/infrastructure/models/response/payout_request_record.dart';
 import 'package:revenue_sdk/src/common/presentation/wallet/wallet_grammar.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// Chip 987 — the payout status trail (frame 49k).
 ///
@@ -110,13 +111,14 @@ class PayoutStatusTrail extends StatelessWidget {
 
   /// "Today 17:20 · already taken off your balance".
   String _requestedLine() {
-    final at = request.requestedAt;
+    final requested = request.requestedAt;
     final notice =
         AppHelpers.getTranslation('already_taken_off_your_balance');
-    if (at == null) return notice;
+    if (requested == null) return notice;
+    final at = StoredTime.wall(requested);
     final clock = DateFormat('HH:mm').format(at);
     final String day;
-    switch (classifyDay(at, now ?? DateTime.now())) {
+    switch (classifyDay(at, StoredTime.wall(now ?? DateTime.now()))) {
       case MovementDay.today:
         day = AppHelpers.getTranslation('today');
         break;

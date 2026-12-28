@@ -14,6 +14,10 @@
 
 // GenericProfilePage's sign-out confirmation, in a DARK host.
 //
+// Since base_sdk 1.125.0 (#1850) the confirmation is an app sheet
+// (showAppSheet around LogoutDialogBody), no longer an AlertDialog; the
+// history below is kept because the rule it led to still holds there.
+//
 // _confirmLogout raises a plain Material AlertDialog — no explicit
 // backgroundColor — so in a dark app it renders on the theme's dark dialog
 // surface (#2B2930 under ThemeData(brightness: Brightness.dark)). Its Cancel
@@ -134,22 +138,23 @@ void main() {
     await tester.tap(find.byIcon(Remix.logout_circle_r_line));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget,
+    expect(find.byType(LogoutDialogBody), findsOneWidget,
         reason: 'the sign-out confirmation did not open');
 
     // The Cancel button is the transparent-background one; Yes is on
     // AppStyle.primary.
     final cancel = tester
         .widgetList<CustomButton>(find.descendant(
-          of: find.byType(AlertDialog),
+          of: find.byType(LogoutDialogBody),
           matching: find.byType(CustomButton),
         ))
         .firstWhere((b) => b.background == AppStyle.transparent);
 
-    // The surface actually painted behind it — read, not assumed.
+    // The surface actually painted behind it (the sheet's paper, the
+    // nearest painted Material above the body) — read, not assumed.
     final surface = tester
-        .widgetList<Material>(find.descendant(
-          of: find.byType(AlertDialog),
+        .widgetList<Material>(find.ancestor(
+          of: find.byType(LogoutDialogBody),
           matching: find.byType(Material),
         ))
         .map((m) => m.color)
@@ -170,9 +175,9 @@ void main() {
       greaterThanOrEqualTo(_kTextContrastFloor),
       reason: '$what paints ${_hex(ink)} on the dialog surface '
           '${_hex(surface)} — ${ratio.toStringAsFixed(2)}:1, below the '
-          '$_kTextContrastFloor:1 floor. AlertDialog takes its background '
-          "from the host's ThemeData, so this ink must be a mode-resolving "
-          'AppStyle token (textPrimary), never the pinned AppStyle.black.',
+          '$_kTextContrastFloor:1 floor. The sheet takes its paper from the '
+          "host's theme, so this ink must be a mode-resolving AppStyle "
+          'token, never the pinned AppStyle.black.',
     );
   }
 

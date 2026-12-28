@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:remixicon/remixicon.dart';
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 
 import 'package:weather_sdk/src/common/application/weather/weather_state.dart';
@@ -113,14 +114,7 @@ class _WeatherWidgetState extends ConsumerState<WeatherWidget> {
             SnackBar(
               content: Row(
                 children: [
-                  SizedBox(
-                    width: 16.sp,
-                    height: 16.sp,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppStyle.cardDark,
-                    ),
-                  ),
+                  ShimmerMark(color: AppStyle.cardDark),
                   SizedBox(width: 8.sp),
                   Text(
                     'Retrying...',
@@ -378,11 +372,25 @@ class _WeatherWidgetState extends ConsumerState<WeatherWidget> {
       data: (weatherState) => isLarge
           ? _buildLargeScreen(weatherState)
           : _buildSmallScreen(weatherState),
-      loading: () => SizedBox(
-        width: 24.sp,
-        height: 24.sp,
-        child: CircularProgressIndicator(
-            strokeWidth: 2, color: AppStyle.textPrimary),
+      // The icon (and, on a large screen, its word and the town) as they
+      // will look, never a spinner (Ray, 2026-12-22).
+      loading: () => Skeleton(
+        child: isLarge
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SkeletonBox.circle(size: 40.sp),
+                      const SkeletonText(width: 44, fontSize: 10),
+                    ],
+                  ),
+                  SizedBox(width: 8.sp),
+                  const SkeletonText(width: 64, fontSize: 12),
+                ],
+              )
+            : SkeletonBox.circle(size: 32.sp),
       ),
       error: (error, stack) => _buildRetry(
         isLarge ? 'Failed to fetch weather - Tap to retry' : 'Weather offline',

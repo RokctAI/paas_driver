@@ -180,6 +180,9 @@ void main() {
         icon: Remix.line_chart_line,
         onTap: () {},
       )));
+      // A flip of the mode reaches the row through MaterialApp's animated
+      // theme, so the colour is read once that has finished.
+      await tester.pumpAndSettle();
       final title = tester.widget<Text>(find.text('Income'));
       return [title.style!.color!];
     }
@@ -313,11 +316,11 @@ void main() {
     test('the working-hours pill strokes with the resolving stroke token', () {
       expect(
         code(),
-        contains('color: AppStyle.strokeDark'),
+        contains('color: AppStyle.strokeFor(Theme.of(context).brightness)'),
         reason: 'MerchantWorkingHoursSection lost its mode-resolving '
             'hairline. AppStyle.borderColor (#E6E6E6) is 15.25:1 on the dark '
-            'page and 1.06:1 on the light one; strokeDark is the token '
-            'GenericProfilePage strokes its own cards with.',
+            'page and 1.06:1 on the light one; strokeFor(brightness) is the '
+            'token GenericProfilePage strokes its own cards with.',
       );
       expect(code(), isNot(contains('AppStyle.borderColor')));
     });

@@ -34,6 +34,11 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:delivery_sdk/src/driver/application/poi/poi_provider.dart';
 import 'package:delivery_sdk/src/driver/infrastructure/models/data/driver_poi.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
+
+/// The last sale's time as the server wrote it, on the business's clock.
+String _visited(String moment) =>
+    StoredTime.wallOf(moment)?.toString().split('.').first ?? moment;
 
 class PoiSheet extends ConsumerStatefulWidget {
   const PoiSheet({super.key, required this.point});
@@ -166,7 +171,7 @@ class _PoiSheetState extends ConsumerState<PoiSheet> {
               4.verticalSpace,
               Text(
                 '${AppHelpers.getTranslation('last_visit')} '
-                '${sales.lastVisit}',
+                '${_visited(sales.lastVisit!)}',
                 key: const Key('poiSheetLastVisit'),
                 style: AppStyle.interRegular(
                   size: 12,

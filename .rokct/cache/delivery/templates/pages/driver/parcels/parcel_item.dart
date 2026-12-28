@@ -23,6 +23,7 @@ import 'package:base_sdk/src/services/tr_keys.dart';
 import 'package:${package}/presentation/pages/parcel/parcel_order.dart';
 import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 class ParcelItem extends StatelessWidget {
   final ParcelOrder? parcel;
@@ -96,7 +97,7 @@ class ParcelItem extends StatelessWidget {
                     6.verticalSpace,
                     Text(
                       intl.DateFormat("MMM dd, HH:mm")
-                          .format(parcel?.createdAt ?? DateTime.now()),
+                          .format(StoredTime.wall(parcel?.createdAt ?? DateTime.now())),
                       style: AppStyle.interRegular(
                         size: 12,
                       ),

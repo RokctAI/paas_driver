@@ -14,6 +14,7 @@
 
 import 'dart:async';
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -736,81 +737,100 @@ class _BillingPageState extends ConsumerState<BillingPage>
   }
 
   /// Chips 278/279: "Cart" + quantity-sum chip + Clear All.
+  ///
+  /// One line while everything fits. When it doesn't (sales waiting to sync,
+  /// a longer language, a narrow plane) the actions move to a second line, so
+  /// Clear All never leaves the screen.
   Widget _cartHeader(
     BuildContext context,
     PosCartState state, {
     bool addItems = true,
   }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Row(
-        children: [
-          Text(
-            AppHelpers.getTranslation(TrKeys.cart),
-            style: AppStyle.interSemi(size: 22),
+    final actions = <Widget>[
+      if (addItems)
+        KeyedSubtree(
+          key: const Key('posAddItemsLane'),
+          child: _laneChip(
+            icon: Remix.search_line,
+            label: AppHelpers.getTranslation(TrKeys.addItems),
+            onTap: () => _openAddItemsSheet(context),
           ),
-          10.horizontalSpace,
-          if (state.lines.isNotEmpty)
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                color: AppStyle.blue.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(100.r),
+        ),
+      if ((_pendingSyncCount ?? 0) > 0)
+        // Pending-sync indicator: offline-first sales recorded on the
+        // till still queued for the backend (they drain through the
+        // SyncEngine when the backend is reachable).
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          decoration: BoxDecoration(
+            color: AppStyle.primary.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(100.r),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Remix.refresh_line, size: 14.r, color: AppStyle.primary),
+              4.horizontalSpace,
+              Text(
+                '$_pendingSyncCount ${AppHelpers.getTranslation(TrKeys.pendingSync)}',
+                style: AppStyle.interSemi(
+                  size: 12,
+                  color: AppStyle.primary,
+                ),
               ),
-              child: Text(
-                _trimQty(state.itemCount),
-                style: AppStyle.interSemi(size: 13, color: AppStyle.blue),
+            ],
+          ),
+        ),
+      if (state.lines.isNotEmpty)
+        GestureDetector(
+          // Clear All resets the WHOLE cart state; the total is a
+          // derived getter so it reads 0 immediately (the Spazafy
+          // stale-total bug is impossible by construction).
+          onTap: () => ref.read(posCartProvider.notifier).clearAll(),
+          child: Text(
+            AppHelpers.getTranslation(TrKeys.clearAll),
+            style: AppStyle.interSemi(size: 15, color: AppStyle.red),
+          ),
+        ),
+    ];
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 10.w,
+        runSpacing: 8.h,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppHelpers.getTranslation(TrKeys.cart),
+                style: AppStyle.interSemi(size: 22),
               ),
-            ),
-          const Spacer(),
-          if (addItems) ...[
-            KeyedSubtree(
-              key: const Key('posAddItemsLane'),
-              child: _laneChip(
-                icon: Remix.search_line,
-                label: AppHelpers.getTranslation(TrKeys.addItems),
-                onTap: () => _openAddItemsSheet(context),
-              ),
-            ),
-            10.horizontalSpace,
-          ],
-          if ((_pendingSyncCount ?? 0) > 0) ...[
-            // Pending-sync indicator: offline-first sales recorded on the
-            // till still queued for the backend (they drain through the
-            // SyncEngine when the backend is reachable).
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                color: AppStyle.primary.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(100.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Remix.refresh_line, size: 14.r, color: AppStyle.primary),
-                  4.horizontalSpace,
-                  Text(
-                    '$_pendingSyncCount ${AppHelpers.getTranslation(TrKeys.pendingSync)}',
-                    style: AppStyle.interSemi(
-                      size: 12,
-                      color: AppStyle.primary,
-                    ),
+              if (state.lines.isNotEmpty) ...[
+                10.horizontalSpace,
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: AppStyle.blue.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(100.r),
                   ),
-                ],
-              ),
-            ),
-            10.horizontalSpace,
-          ],
-          if (state.lines.isNotEmpty)
-            GestureDetector(
-              // Clear All resets the WHOLE cart state; the total is a
-              // derived getter so it reads 0 immediately (the Spazafy
-              // stale-total bug is impossible by construction).
-              onTap: () => ref.read(posCartProvider.notifier).clearAll(),
-              child: Text(
-                AppHelpers.getTranslation(TrKeys.clearAll),
-                style: AppStyle.interSemi(size: 15, color: AppStyle.red),
-              ),
+                  child: Text(
+                    _trimQty(state.itemCount),
+                    style: AppStyle.interSemi(size: 13, color: AppStyle.blue),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (actions.isNotEmpty)
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10.w,
+              runSpacing: 8.h,
+              children: actions,
             ),
         ],
       ),
@@ -1225,9 +1245,24 @@ class _AddItemsSearchState extends ConsumerState<_AddItemsSearch> {
             if (state.categories.isNotEmpty) 12.verticalSpace,
           ],
           if (state.isSearching)
-            Padding(
-              padding: EdgeInsets.all(24.r),
-              child: const CircularProgressIndicator.adaptive(),
+            // Product rows as they will look: picture, name, price, plus.
+            Flexible(
+              fit: asPane ? FlexFit.tight : FlexFit.loose,
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: Skeleton(
+                  child: Column(children: [
+                    for (var i = 0; i < 4; i++)
+                      SkeletonListTile(
+                        leadingSize: 44.r,
+                        titleWidth: skeletonWidth(i, 110, 60),
+                        subtitleWidth: 56,
+                        trailingWidth: 20,
+                        padding: EdgeInsets.fromLTRB(8.w, 6.r, 8.w, 14.r),
+                      ),
+                  ]),
+                ),
+              ),
             )
           else
             Flexible(

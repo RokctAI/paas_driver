@@ -1,6 +1,6 @@
 {
   "name": "corporate_sdk",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "installs": [
     {
       "from": "templates/routes/corporate_route_pages.dart",

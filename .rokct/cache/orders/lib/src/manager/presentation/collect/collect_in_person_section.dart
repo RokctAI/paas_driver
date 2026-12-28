@@ -26,6 +26,7 @@ import 'package:orders_sdk/src/manager/presentation/board/order_clock.dart';
 import 'collect_confirm_sheet.dart';
 import 'collect_in_person_panel.dart';
 import 'collect_keys.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// The whole of "the customer turned up for a delivery order", as one
 /// block the order detail mounts under its price block (design strip
@@ -132,13 +133,11 @@ class _CollectInPersonSectionState
   /// order's own updated_at, the same source the board's clock reads.
   String? get _assignedLabel {
     if (!_driverAssigned) return null;
-    final updated = _order.updatedAt == null
-        ? null
-        : DateTime.tryParse(_order.updatedAt!);
+    final updated = StoredTime.moment(_order.updatedAt);
     final assigned = AppHelpers.getTranslation(CollectKeys.assigned);
     if (updated == null) return assigned;
     final now = (widget.clock ?? DateTime.now)();
-    final elapsed = now.difference(updated.toLocal());
+    final elapsed = now.difference(updated);
     if (elapsed.isNegative) return assigned;
     return '$assigned · ${AppHelpers.getTranslation(CollectKeys.pickedUp)} '
         '${OrderClock.elapsed(elapsed)}';

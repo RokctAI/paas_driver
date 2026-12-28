@@ -36,6 +36,7 @@ import 'package:orders_sdk/src/manager/infrastructure/models/data/load_data.dart
 
 import 'load_keys.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// The two statuses a load can be in, in the order the list shows them.
 const List<String> kShopLoadStatuses = <String>[
@@ -279,7 +280,7 @@ class LoadCard extends StatelessWidget {
       parts.insert(
         0,
         '${AppHelpers.getTranslation(load.isClosed ? LoadKeys.closedOn : LoadKeys.issuedOn)} '
-        '${DateFormat('d MMM · HH:mm').format(stamp)}',
+        '${DateFormat('d MMM · HH:mm').format(StoredTime.wall(stamp))}',
       );
     }
     return parts.join(' · ');

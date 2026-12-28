@@ -1,3 +1,8 @@
+## 1.2.2
+
+- fix(tests): the package resolves on its own again, so its tests run: `freezed` follows base_sdk's 3.x
+  (`^2.5.7` could not share a build with base_sdk's freezed_annotation 3). No behaviour change.
+
 ## 1.2.1
 
 - chore(compliance): compliance-ignore comments with reasons for the sdk_validator --compliance findings; no behaviour change.

@@ -1,3 +1,58 @@
+## 1.38.0
+
+- fix(auth): while somebody's authenticator is being set up, the two-factor code sheet says that an older entry for the account no longer counts, above the boxes and again after a wrong code (Ray 2026-12-28: "Pin not working keep saying try the newest one"). After a reset the old entry stays in the authenticator app, looks right, and "Try the newest one" sent the person back to it. `twoFactorWrongCodeText` picks the line, also for an app with its own sign-in client. Built by Claude Duet.
+
+## 1.37.0
+
+- fix(auth): the Terms and Privacy policy links on the register form open an app's own website when its home SDK says so (`AuthLegalTexts.openTerms`, `openPrivacy`; agent queue item 1099). In an app without corporate_sdk, such as Sticks, a tap on them failed. An app with neither shows the two names as plain words.
+- feat(auth): `AuthLegalTexts.versions` names the dated texts behind those links ("privacy 2026-12-26, terms 2026-12-26"). Register sends them as `terms_version`, so the server writes down which text somebody accepted. An app that sets nothing sends what it always sent. Built by Claude Duet.
+
+## 1.36.0
+
+- feat(auth): the emailed-code step of a sign-up helps when the code is late (queue item 552; Ray 2026-12-23: "Yes, build all three"). After a minute it says "Not there yet? It can take a few minutes. Look in spam too."; after a new code, "Either code works" (core #2128); and "Use another email" goes back to Register. Phone sign-ups and the other uses of the sheet are unchanged.
+
+## 1.35.0
+
+- fix(auth): an app with its own sign-in client opens the two-factor code sheet over the login page that is on the screen (`LoginPageOnScreen.askCode`), also after Log out, when that page shows "Welcome back". The Sticks app kept the context of its own login page, which "Welcome back" replaces, so nobody who logged out got a place to type the code. An app that signs in through auth_sdk's own login was never affected: it asks from the sheet the person is typing in. Built by Claude Duet.
+
+## 1.33.0
+
+- feat(auth): a sign-up that stopped halfway can go on (queue item 342). `SignUpCarryOn.carryOnSignUp` signs the person in with the email and password they typed in Register; `RegisterNotifier` then skips the code sheet when their email was proven before (`CarriedOnSignUp`). An app's own `AuthRepositoryFacade` decides when to use it. Built by Claude Duet.
+
+## 1.32.0
+
+- fix(auth): signing up is by email in every app (queue item 476). The server can't send text messages, so a sign-up with only a phone number ended in an account nobody could open. The register sheet's phone switch and field are gone, with the steps behind them (`registerWithFirebase`, `registerWithPhone`, the offline phone sign-up). The "or" line shows only where Google can sign in. `AuthEntryConfig.signUpType` sets how the sign-in and reset sheets start. Signing in with a phone number and a password stays, and a phone number can still be typed beside the email. Built by Claude Duet.
+
+## 1.31.0
+
+- feat(auth): "Forgot password?" by email works, with the website's steps and words (queue item 455): type the email, get a 6-digit code, type it with a new password, sign in. An app that signs in with email opened a reset sheet with no box to type the email in. It says the same whether or not the email has an account. The reset signs nobody in and ends every other sign-in, and two-factor is still asked. The email typed at sign-in is carried over and back. "Forgot password?" follows the phone or email switch on the login sheet. Resetting with a phone number is unchanged. Built by Claude Duet.
+- An app with its own `AuthRepositoryFacade` implements `EmailPasswordReset` (Sticks does, agent_sdk).
+
+## 1.30.2
+
+- fix(auth tour): the guided tour's register and reset password steps stay on the page in an app that signs people in with a code by email (Sticks). They looked for buttons that such an app doesn't have and failed, which the test that opens every app before a release shows (agent queue item 571). The app itself is unchanged.
+
+## 1.30.1
+
+- The switched off "Keep me logged in" box is gone from the sign-in sheet's code. It was never shown (queue item 376).
+
+## 1.30.0
+
+- fix(auth): signing up with an email that already has an account says so. The server sends that refusal inside a normal answer, so the app used to go on and ask for a code that was never emailed. The same for a phone number.
+- feat(auth): `AuthRepository(gateway:)` lets an app sign people up at another address, and `AuthEntryConfig.offlineSignUp` (on by default) lets an app whose next step takes payment keep nothing on the phone when there is no connection. Both for the Sticks app's Google Play sign-up (queue item 267). Other apps are unchanged. Built by Claude Duet.
+
+## 1.29.0
+
+- feat(auth): the two-factor code at sign-in, for every app (queue item 155). For a user whose role needs a code, the password step answers with a challenge; the login now opens `TwoFactorCodeSheet` (also exported as `askTwoFactorCode`, for an app with its own sign-in client), and the code from the authenticator app finishes the sign-in through `api.user.verify_login_otp`. A wrong code asks again; an expired challenge ends the sign-in. On the first sign-in the sheet offers the authenticator set-up link (opened, or copied where no app takes it). Before this only the Sticks app could answer the challenge. New tr_keys `auth_two_factor_*` (English, Afrikaans).
+
+## 1.28.1
+
+- fix(auth): the phone verify, reset password and confirmation sheets read the theme's brightness once in build and pass that one value to their buttons, as `auth_sheet_theme_mode_guard_test` asks; #184 had added second and third reads inline. Same colours in both modes. (queue item 173)
+
+## 1.28.0
+
+- feat(auth): each app chooses which way its sign-in starts, phone or email: `AuthEntryConfig.signUpType`, set by the home SDK through `// @auth-entry-config` (Ray 2026-12-19: "let apps decide which login is default. For sticks let email login the default"). The login, register and reset password sheets start on it. An app that sets nothing keeps the build's `SIGN_UP_TYPE` (phone when unset), as today. The sheet's own phone/email switch is unchanged.
+
 ## 1.27.0
 
 - feat: every auth sheet (login, register, phone verify, confirmation, reset password, pending OTP) opens through base_sdk's shared app sheet (showAppSheet) instead of showCustomModalBottomSheet / showModalBottomSheet (Ray, 29 Nov: no old-style modals). Needs base_sdk 1.118.2.

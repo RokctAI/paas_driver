@@ -1,3 +1,11 @@
+## 1.15.2
+
+- fix: when a payout, a deposit or a wallet movement was asked for, approved or paid reads on the business's own clock, two hours early before. Needs base_sdk 1.141.0, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.15.1
+
+- Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.15.0
 
 - Withdraw, Payout sent, No bank account, Deposit reject and the driver income filter open in the shared sheet (`showAppSheet`): app paper, 24 top corners, the shared handle. Their own card shell and handle are gone.

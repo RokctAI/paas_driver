@@ -33,11 +33,9 @@ import 'package:auth_sdk/src/common/presentation/pages/auth/reset/reset_password
 import 'package:base_sdk/src/constants/app_constants.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:auth_sdk/src/common/application/auth/auth.dart';
+import 'package:auth_sdk/src/common/services/entry_config.dart';
 import 'package:auth_sdk/src/common/services/platform_support.dart';
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
-
-/// The "Keep me logged in" checkbox is not offered: no code reads it.
-const bool _showKeepLoggedIn = false;
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.initialLogin});
@@ -54,7 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final GlobalKey<FormState> key = GlobalKey<FormState>();
 
   // Add local SignUpType variable to track the current state
-  SignUpType currentSignUpType = AppConstants.signUpType;
+  SignUpType currentSignUpType = AuthEntryConfig.startSignUpType;  // the app's choice, else the build's
 
   /// The kept login, unless it is a phone number and this form's field takes
   /// only an email (it would only show "not a valid email").
@@ -307,48 +305,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         30.verticalSpace,
                         Row(
-                          mainAxisAlignment: _showKeepLoggedIn
-                              ? MainAxisAlignment.spaceBetween
-                              : MainAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            // "Keep me logged in" is hidden: nothing reads
-                            // the choice (a session is always kept), so the
-                            // checkbox only pretended to do something.
-                            if (_showKeepLoggedIn)
-                              Row(
-                                children: [
-                                  SizedBox(
-                                    height: 20.h,
-                                    width: 20.w,
-                                    child: Checkbox(
-                                      side: BorderSide(
-                                        color: AppStyle.secondaryInkFor(Theme.of(context).brightness),
-                                        width: 2.r,
-                                      ),
-                                      activeColor: AppStyle.inkFor(Theme.of(context).brightness),
-                                      checkColor: AppStyle.blackColor,
-                                      value: state.isKeepLogin,
-                                      onChanged: (value) =>
-                                          event.setKeepLogin(value!),
-                                    ),
-                                  ),
-                                  8.horizontalSpace,
-                                  Text(
-                                    AppHelpers.getTranslation(TrKeys.keepLogged),
-                                    style: AppStyle.interNormal(
-                                      size: 12.sp,
-                                      color: AppStyle.inkFor(Theme.of(context).brightness),
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ForgotTextButton(
                               title: AppHelpers.getTranslation(
                                 TrKeys.forgotPassword,
                               ),
                               onPressed: () {
+                                final typed = ref.read(loginProvider).email.trim();
                                 Navigator.pop(context);
-                                showAppSheet(context, (_) => const ResetPasswordPage(), scroll: false);
+                                showAppSheet(context, (_) => ResetPasswordPage(
+                                    signUpType: currentSignUpType,
+                                    initialEmail: typed.contains('@') ? typed : '',
+                                    onSignIn: (context, email) => showAppSheet(
+                                        context, (_) => LoginScreen(initialLogin: email), scroll: false),
+                                  ), scroll: false);
                               },
                             ),
                           ],

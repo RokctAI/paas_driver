@@ -28,6 +28,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'package:base_sdk/src/presentation/components/app_sheet.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:base_sdk/src/services/tr_keys.dart';
@@ -37,6 +38,7 @@ import 'package:remixicon/remixicon.dart';
 
 import 'load_keys.dart';
 import 'loads_list.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// The detail surface for one load. The same widget serves the plane pane
 /// and the phone sheet.
@@ -137,14 +139,14 @@ class _LoadDetailState extends ConsumerState<LoadDetail> {
     if (created != null) {
       parts.add(
         '${AppHelpers.getTranslation(LoadKeys.issuedOn)} '
-        '${DateFormat('d MMM yyyy · HH:mm').format(created)}',
+        '${DateFormat('d MMM yyyy · HH:mm').format(StoredTime.wall(created))}',
       );
     }
     final DateTime? closed = _load.closedAt;
     if (closed != null) {
       parts.add(
         '${AppHelpers.getTranslation(LoadKeys.closedOn)} '
-        '${DateFormat('d MMM yyyy · HH:mm').format(closed)}',
+        '${DateFormat('d MMM yyyy · HH:mm').format(StoredTime.wall(closed))}',
       );
     }
     parts.add(
@@ -347,11 +349,7 @@ class _CloseAction extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: busy
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const ShimmerMark()
                 : Text(
                     AppHelpers.getTranslation(LoadKeys.closeLoad),
                     style: AppStyle.interSemi(

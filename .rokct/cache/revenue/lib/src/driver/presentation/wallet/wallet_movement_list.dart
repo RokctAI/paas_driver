@@ -21,6 +21,7 @@ import 'package:base_sdk/src/services/app_helpers.dart';
 
 import 'package:revenue_sdk/src/common/infrastructure/models/response/wallet_movement.dart';
 import 'package:revenue_sdk/src/common/presentation/wallet/wallet_grammar.dart';
+import 'package:base_sdk/src/services/stored_time.dart';
 
 /// Chip 972 — the movement list of the driver wallet plane (frame 49f).
 ///
@@ -179,10 +180,11 @@ class WalletMovementList extends StatelessWidget {
 
   /// "Today 16:42" / "Yesterday 09:12" / "28 Aug 11:40" — frame 49f's own
   /// three forms.
-  String _when(DateTime? at) {
-    if (at == null) return '';
+  String _when(DateTime? moment) {
+    if (moment == null) return '';
+    final at = StoredTime.wall(moment);
     final clock = DateFormat('HH:mm').format(at);
-    switch (classifyDay(at, now ?? DateTime.now())) {
+    switch (classifyDay(at, StoredTime.wall(now ?? DateTime.now()))) {
       case MovementDay.today:
         return '${AppHelpers.getTranslation('today')} $clock';
       case MovementDay.yesterday:

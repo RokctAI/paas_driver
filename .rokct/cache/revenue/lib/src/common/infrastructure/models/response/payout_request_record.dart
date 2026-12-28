@@ -20,6 +20,8 @@
 /// time (`payout.py:349-368`), not a pointer at the driver's saved account —
 /// so what a history row shows is literally what the payer read, even if the
 /// driver has since removed that account.
+import 'package:base_sdk/src/services/stored_time.dart';
+
 class PayoutRequestRecord {
   const PayoutRequestRecord({
     required this.id,
@@ -76,10 +78,7 @@ class PayoutRequestRecord {
     return (text == null || text.isEmpty) ? null : text;
   }
 
-  static DateTime? _parseDate(dynamic value) {
-    if (value == null) return null;
-    return DateTime.tryParse(value.toString().trim().replaceFirst(' ', 'T'));
-  }
+  static DateTime? _parseDate(dynamic value) => StoredTime.moment(value);
 
   /// The request row's name. There is no naming series on the doctype, so
   /// this is a Frappe hash — never shown to the driver as a reference.

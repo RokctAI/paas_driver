@@ -16,6 +16,8 @@
 // no network calls at all — it is pure composition config;
 // the check fires solely because the file's path contains "services")
 
+import 'package:base_sdk/src/constants/app_constants.dart';
+import 'package:base_sdk/src/services/enums.dart';
 import 'package:flutter/widgets.dart';
 
 /// Composition-declared entry-surface capabilities — the login twin of
@@ -86,6 +88,13 @@ class AuthEntryConfig {
   /// accounts are made elsewhere (Sticks: on the web) turns it off.
   static bool showsRegister = true;
 
+  /// Whether Register may finish on the phone alone when the server cannot be
+  /// reached (a local account that syncs later). ON by default. An app whose
+  /// sign-up needs the server at once (Sticks: the next step takes payment
+  /// for the account) turns it off: Register then says there is no
+  /// connection, keeps nothing on the phone and can be pressed again.
+  static bool offlineSignUp = true;
+
   /// The whole login page, drawn by the home SDK (Ray, 2026-11-27: each app
   /// gets its own login, not a recoloured template). Wins over [layout].
   /// The builder gets [AuthEntryActions]: the very same Login / Register /
@@ -94,6 +103,20 @@ class AuthEntryConfig {
   /// Skip (Ray's login rules, 2026-11-27). Set from the home SDK's di_hook,
   /// like [heroBuilder].
   static AuthEntryPageBuilder? pageBuilder;
+
+  /// Which way the login and reset sheets start: phone or email (Ray,
+  /// 2026-12-19: "Since app decide what it wants in auth, let apps decide
+  /// which login is default. For sticks let email login the default").
+  /// The person can still switch with the sheet's own phone/email button.
+  /// Signing up is by email only, whatever this says (queue item 476).
+  /// Null keeps the build's SIGN_UP_TYPE ([AppConstants.signUpType], phone
+  /// when unset), so an app whose home SDK declares nothing is unchanged.
+  /// Set through the same `// @auth-entry-config` integration as [layout].
+  static SignUpType? signUpType;
+
+  /// The way the login and reset sheets start: the app's [signUpType],
+  /// else the build's.
+  static SignUpType get startSignUpType => signUpType ?? AppConstants.signUpType;
 
   /// Puts every field back to its default. Tests only.
   @visibleForTesting
@@ -110,6 +133,7 @@ class AuthEntryConfig {
     loginLabelTrKey = null;
     socialSignIns = const [];
     pageBuilder = null;
+    signUpType = null;
   }
 }
 

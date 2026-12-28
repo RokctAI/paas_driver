@@ -34,19 +34,9 @@ import 'package:auth_sdk/src/translations/auth_en_translations.dart';
 
 void main() {
   group('kAuthEnTranslations', () {
-    test('carries the reset-password sheet copy', () {
-      expect(
-        kAuthEnTranslations[TrKeys.resetPasswordText],
-        'Enter the email address for your account and we will send you a '
-        'link to reset your password.',
-      );
-    });
-
     test(
-        'carries a variant per sign-up type, each promising what the '
-        'backend sends', () {
-      // A phone sign-up resets by code to a number; "both" may get either.
-      // The email/link copy above a phone field promised the wrong thing.
+        'the phone field and the email or phone field each promise what is '
+        'sent: a code', () {
       expect(
         kAuthEnTranslations[TrKeys.resetPasswordPhoneText],
         'Enter the phone number for your account and we will send you a '
@@ -55,7 +45,7 @@ void main() {
       expect(
         kAuthEnTranslations[TrKeys.resetPasswordEitherText],
         'Enter the email address or phone number for your account and we '
-        'will send you a link or a code to reset your password.',
+        'will send you a code to reset your password.',
       );
       expect(kAuthEnTranslations[TrKeys.resetPasswordPhoneText],
           isNot(contains('email')));
@@ -84,7 +74,6 @@ void main() {
           .map((f) => f.readAsStringSync())
           .join('\n');
       const constantsByKey = <String, String>{
-        'reset_password_text': 'resetPasswordText',
         'reset_password_phone_text': 'resetPasswordPhoneText',
         'reset_password_either_text': 'resetPasswordEitherText',
         // AuthTrKeys (auth_tr_keys.dart): "AuthTrKeys.x" contains "TrKeys.x".
@@ -96,6 +85,41 @@ void main() {
         'auth_or': 'or',
         'auth_create_an_account': 'createAnAccount',
         'auth_continue_accepts_terms': 'statementTerms',
+        // The two-factor code sheet (two_factor_code_sheet.dart).
+        'auth_two_factor_tag': 'twoFactorTag',
+        'auth_two_factor_title': 'twoFactorTitle',
+        'auth_two_factor_sub': 'twoFactorSub',
+        'auth_two_factor_first_sub': 'twoFactorFirstSub',
+        'auth_two_factor_add_app': 'twoFactorAddApp',
+        'auth_two_factor_copied': 'twoFactorCopied',
+        'auth_two_factor_sign_in': 'twoFactorSignIn',
+        'auth_two_factor_wrong_code': 'twoFactorWrongCode',
+        'auth_two_factor_wrong_first_code': 'twoFactorWrongFirstCode',
+        // The emailed code of a sign-up (register_confirmation_page.dart).
+        'auth_code_sent_to': 'codeSentTo',
+        'auth_code_late': 'codeLate',
+        'auth_code_sent_again': 'codeSentAgain',
+        // "Forgot password?" by email (email_reset_sheet.dart).
+        'auth_reset_title': 'resetTitle',
+        'auth_reset_sub': 'resetSub',
+        'auth_reset_send': 'resetSend',
+        'auth_reset_back': 'resetBack',
+        'auth_reset_code_title': 'resetCodeTitle',
+        'auth_reset_code_sub': 'resetCodeSub',
+        'auth_reset_code_label': 'resetCodeLabel',
+        'auth_reset_new_password': 'resetNewPassword',
+        'auth_reset_new_password_hint': 'resetNewPasswordHint',
+        'auth_reset_save': 'resetSave',
+        'auth_reset_send_again': 'resetSendAgain',
+        'auth_reset_other_email': 'resetOtherEmail',
+        'auth_reset_sent_again': 'resetSentAgain',
+        'auth_reset_done_title': 'resetDoneTitle',
+        'auth_reset_done_sub': 'resetDoneSub',
+        'auth_reset_problem_email': 'resetProblemEmail',
+        'auth_reset_problem_code': 'resetProblemCode',
+        'auth_reset_problem_short': 'resetProblemShort',
+        'auth_reset_problem_wait': 'resetProblemWait',
+        'auth_reset_problem_later': 'resetProblemLater',
       };
       for (final key in kAuthEnTranslations.keys) {
         final constant = constantsByKey[key];
@@ -109,8 +133,8 @@ void main() {
     test('resolves through BundledTranslations once registered', () {
       BundledTranslations.register('en', kAuthEnTranslations);
       expect(
-        BundledTranslations.lookup('en', TrKeys.resetPasswordText),
-        kAuthEnTranslations[TrKeys.resetPasswordText],
+        BundledTranslations.lookup('en', TrKeys.resetPasswordPhoneText),
+        kAuthEnTranslations[TrKeys.resetPasswordPhoneText],
       );
       // fallbackLanguages() lists English once even though `en` now has a
       // bundled map: the picker must not grow a second "English" row.

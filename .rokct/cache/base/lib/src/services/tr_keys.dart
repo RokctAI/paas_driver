@@ -12,7 +12,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 class TrKeys {
   TrKeys._();
 
@@ -1147,6 +1146,11 @@ class TrKeys {
   static const String updateReady = 'update_ready';
   static const String install = 'install';
   static const String downloadFailed = 'download_failed_try_again';
+  static const String updateDownloadStopped = 'update_download_stopped';
+  static const String updateTryAgain = 'update_try_again';
+  static const String updateNoticeTitle = 'update_notice_title';
+  static const String updateNoticeBody = 'update_notice_body';
+  static const String appUpdates = 'app_updates';
   static const String onlineHelper = 'online.helper';
   static const String onlyGradeRLessonsSoFar = 'only_grade_r_lessons_so_far';
   static const String openSettings = 'open_settings';
@@ -1399,6 +1403,8 @@ class TrKeys {
   static const String holdToDeleteAccount = 'hold_to_delete_account';
   static const String deletingYourAccount = 'deleting_your_account';
   static const String keepMyAccount = 'keep_my_account';
+  static const String deleteAccountPasswordToConfirm = 'delete_account_password_to_confirm';
+  static const String couldNotDeleteAccountCheckPassword = 'could_not_delete_account_check_password';
   static const String deleteGoneSignIn = 'delete_gone_sign_in';
   static const String deleteGoneSignInSub = 'delete_gone_sign_in_sub';
   static const String deleteGoneDriverWork = 'delete_gone_driver_work';
@@ -1407,4 +1413,15 @@ class TrKeys {
   static const String deleteGoneManagerWorkSub = 'delete_gone_manager_work_sub';
   static const String deleteGoneLearnerWork = 'delete_gone_learner_work';
   static const String deleteGoneLearnerWorkSub = 'delete_gone_learner_work_sub';
+
+  // "How is it going?" check-in card (presentation/components/check_in_card.dart), moved from the Sticks app 2026-12-20.
+  static const String checkInHowIsItGoing = 'check_in_how_is_it_going';
+  static const String checkInLine = 'check_in_line';
+  static const String checkInGood = 'check_in_good';
+  static const String checkInFine = 'check_in_fine';
+  static const String checkInBad = 'check_in_bad';
+  static const String checkInThanks = 'check_in_thanks';
+
+  // The connection dot (presentation/components/connection_dot/), moved from the Sticks app 2026-12-20 (queue item 162).
+  static const String connectionXWaitingToSend = 'connection_x_waiting_to_send';
 }

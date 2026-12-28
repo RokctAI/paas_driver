@@ -310,50 +310,6 @@ class RegisterConfirmationNotifier
     }
   }
 
-  Future<void> confirmCodeResetPassword(
-    BuildContext context,
-    String email,
-  ) async {
-    final connected = await AppConnectivity.connectivity();
-    if (connected) {
-      state = state.copyWith(isLoading: true, isResetPasswordSuccess: false);
-      final response = await _authRepository.forgotPasswordConfirm(
-        verifyCode: state.confirmCode.trim(),
-        email: email,
-      );
-      response.when(
-        success: (data) async {
-          await LocalStorage.setToken(data.token);
-          await storeSessionProfile(data.user, _userRepositoryFacade);
-          await completeSessionStart(_userRepositoryFacade);
-          state = state.copyWith(
-            isLoading: false,
-            isResetPasswordSuccess: true,
-          );
-        },
-        failure: (failure, status) {
-          state = state.copyWith(isLoading: false, isCodeError: true);
-          // Was: the bare HTTP status number on screen.
-          AuthErrorPresenter.show(
-            context,
-            type: 'auth_reset_code_verify_failed',
-            failure: failure,
-            statusCode: status,
-            friendly: AppHelpers.getTranslation(trCouldNotVerifyCode),
-          );
-          debugPrint('==> confirm reset code failure: $failure');
-        },
-      );
-    } else {
-      if (context.mounted) {
-        AppHelpers.showCheckTopSnackBar(
-          context,
-          AppHelpers.getTranslation(TrKeys.checkYourNetworkConnection),
-        );
-      }
-    }
-  }
-
   Future<void> confirmCodeResetPasswordWithPhone(
     BuildContext context,
     String phone,
@@ -506,7 +462,6 @@ class RegisterConfirmationNotifier
   Future<void> resendConfirmation(
     BuildContext context,
     String email, {
-    bool isResetPassword = false,
     bool isDeferredOtp = false,
   }) async {
     final connected = await AppConnectivity.connectivity();
@@ -514,9 +469,7 @@ class RegisterConfirmationNotifier
       state = state.copyWith(isResending: true);
       final repo = _authRepository;
       late ApiResult response;
-      if (isResetPassword) {
-        response = await repo.forgotPassword(email: email.trim());
-      } else if (isDeferredOtp && repo is DeferredOtpEmailResend) {
+      if (isDeferredOtp && repo is DeferredOtpEmailResend) {
         // Deferred-OTP accounts already exist on the backend, so the
         // pre-registration sigUp send would be rejected ("already exists");
         // the resend endpoint is the one that serves existing accounts.

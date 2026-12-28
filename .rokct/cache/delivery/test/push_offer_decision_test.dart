@@ -35,6 +35,8 @@ import 'package:percent_indicator/percent_indicator.dart';
 Widget _host(Widget child) => ScreenUtilInit(
       designSize: const Size(390, 900),
       builder: (context, _) => MaterialApp(
+        // The widgets follow the theme they are drawn in.
+        theme: ThemeData.dark(),
         home: Scaffold(body: child),
       ),
     );

@@ -14,6 +14,7 @@
 
 import 'dart:async';
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -2161,9 +2162,22 @@ class _CustomerPickerSheetState extends State<_CustomerPickerSheet> {
           ),
           12.verticalSpace,
           if (_searching)
-            Padding(
-              padding: EdgeInsets.all(24.r),
-              child: const CircularProgressIndicator.adaptive(),
+            // Customer rows as they will look: initials, name, phone.
+            Flexible(
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: Skeleton(
+                  child: Column(children: [
+                    for (var i = 0; i < 4; i++)
+                      SkeletonListTile(
+                        leadingSize: 40.r,
+                        circleLeading: true,
+                        titleWidth: skeletonWidth(i, 110, 60),
+                        padding: EdgeInsets.fromLTRB(8.w, 8.r, 8.w, 16.r),
+                      ),
+                  ]),
+                ),
+              ),
             )
           else
             Flexible(

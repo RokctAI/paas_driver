@@ -12,6 +12,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -994,7 +995,23 @@ class _PresetPickerSheetState extends State<_PresetPickerSheet> {
           if (_catalog == null)
             _note(AppHelpers.getTranslation(TrKeys.noData))
           else if (_searching)
-            const Center(child: CircularProgressIndicator.adaptive())
+            // Result rows as they will look: a name and its price.
+            for (var i = 0; i < 4; i++)
+              Container(
+                margin: EdgeInsets.only(bottom: 8.r),
+                padding: EdgeInsets.all(12.r),
+                decoration: BoxDecoration(
+                  color: AppStyle.cardAltFor(Theme.of(context).brightness),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Skeleton(
+                  child: Row(children: [
+                    SkeletonText(width: skeletonWidth(i, 110, 60)),
+                    const Spacer(),
+                    const SkeletonText(width: 48, fontSize: 13),
+                  ]),
+                ),
+              )
           else if (_results.isEmpty && _searched)
             _note(AppHelpers.getTranslation(TrKeys.noData))
           else

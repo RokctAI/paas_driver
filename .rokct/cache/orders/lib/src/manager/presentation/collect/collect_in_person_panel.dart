@@ -21,6 +21,7 @@ import 'package:base_sdk/src/presentation/theme/app_style.dart';
 import 'package:base_sdk/src/services/app_helpers.dart';
 import 'package:orders_sdk/src/manager/infrastructure/models/models.dart';
 import 'package:orders_sdk/src/manager/presentation/board/board_status.dart';
+import 'package:base_sdk/src/presentation/components/loading/skeleton.dart';
 
 import 'collect_keys.dart';
 
@@ -334,11 +335,7 @@ class CollectActionLane extends StatelessWidget {
           ),
         ),
         child: busy
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+            ? const ShimmerMark()
             : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
