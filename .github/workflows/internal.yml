@@ -1,0 +1,122 @@
+name: A business's own build, not public
+
+# The branch of one business's app (Ray 2027-01-01: "might just be manually creating branch"). It holds only what is
+# this business's: brand.env (its address, how people sign up, its name) and this file. Every fix goes into main, and
+# main is brought in before each build. The app goes to a private place, never to this public repository's releases.
+
+on:
+  push:
+    branches: ['build_*', 'rokct/project-thread-byrbpn']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: internal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: '3.38.5'
+          cache: true
+      - name: Settings, with this business's own on top
+        env:
+          GH_TOKEN: ${{ secrets.MONOREPO_PAT }}
+          KEY_JKS: ${{ secrets.KEY_JKS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          ALIAS_PASSWORD: ${{ secrets.ALIAS_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p .env
+          kept() { gh api "repos/RokctAI/Occultation/contents/.env/$1" -H "Accept: application/vnd.github.v3.raw"; }
+          kept production.env | sed '/##########END_FLUTTER##########/,$d; s/\r$//' > "$RUNNER_TEMP/all"
+          python3 - "$RUNNER_TEMP/all" brand.env .env/production.env <<'PY'
+          import re, sys
+          def lines(path):
+              return [l.rstrip("\n") for l in open(path, encoding="utf-8") if re.match(r"[A-Za-z_0-9]+=", l)]
+          own = lines(sys.argv[2])
+          names = {l.split("=")[0] for l in own}
+          rest = [l for l in lines(sys.argv[1]) if l.split("=")[0] not in names]
+          open(sys.argv[3], "w", encoding="utf-8").write("\n".join(rest + own) + "\n")
+          print("settings:", len(rest), "shared,", len(own), "of this business")
+          PY
+          rm "$RUNNER_TEMP/all"
+          kept google-services.json > android/app/google-services.json
+          echo "$KEY_JKS" | base64 --decode > android/app/key.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=key.jks\n' "$KEY_PASSWORD" "$ALIAS_PASSWORD" > android/key.properties
+      - name: The business answers at its address
+        run: |
+          set -euo pipefail
+          SITE="$(sed -n 's/^BASE_URL=//p' brand.env)"
+          code="$(curl -s -o "$RUNNER_TEMP/answer" -w '%{http_code}' -m 30 -H 'content-type: application/json' \
+            -d "{\"cmd\":\"api.remote_config.get_remote_config\",\"payload\":{\"app_type\":\"Manager\"}}" \
+            "$SITE/api/v1/method/rokct.platform.api")"
+          echo "answered $code"
+          [ "$code" = 200 ]
+      - name: Put the app together
+        env:
+          MONOREPO_PAT: ${{ secrets.MONOREPO_PAT }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          ROKCT_BRAND="$(sed -n 's/^BRAND=//p' brand.env)"
+          export ROKCT_BRAND
+          [ -f .rokct/skills/.rok/flutter/scripts/compose.py ] || python3 .rokct/initiate.py
+          python3 .rokct/skills/.rok/flutter/scripts/compose.py
+      - name: Its app id
+        run: |
+          set -euo pipefail
+          ID="$(sed -n "s/^$(sed -n 's/^APP=//p' brand.env)_ANDROID_PACKAGE_NAME=//p" .env/production.env | tail -1)"
+          [ -n "$ID" ]
+          grep -q "\"package_name\": \"$ID\"" android/app/google-services.json
+          G=android/app/build.gradle
+          OLD="$(sed -nE "s/^[[:space:]]*namespace[[:space:]]*[=(]?[[:space:]]*['\"]([A-Za-z0-9_.]+)['\"].*/\1/p" "$G" | head -1)"
+          K=android/app/src/main/kotlin
+          if [ "$OLD" != "$ID" ]; then
+            mkdir -p "$K/${ID//.//}"
+            mv "$K/${OLD//.//}"/* "$K/${ID//.//}"/
+            find "$K/${ID//.//}" -name '*.kt' -exec sed -i "s/^package $OLD/package $ID/" {} +
+          fi
+          sed -i -E "s/applicationId [\"'][^\"']*[\"']/applicationId \"$ID\"/; s/namespace [\"'][^\"']*[\"']/namespace \"$ID\"/" "$G"
+      - name: Build it
+        run: |
+          set -euo pipefail
+          flutter pub get > "$RUNNER_TEMP/log" 2>&1 || { tail -50 "$RUNNER_TEMP/log"; exit 1; }
+          dart run build_runner build --force-jit --delete-conflicting-outputs > "$RUNNER_TEMP/log" 2>&1 \
+            || dart run build_runner build --delete-conflicting-outputs > "$RUNNER_TEMP/log" 2>&1 || { tail -80 "$RUNNER_TEMP/log"; exit 1; }
+          VERSION="$(jq -r .version version.json)"
+          # No RELEASES_REPO: this build must never offer the public app as its update.
+          flutter build apk --release --target-platform android-arm64 --build-name="$VERSION" \
+            --build-number="$(( $(date -u +%s) / 60 ))" --dart-define-from-file=.env/production.env
+      - name: Put it in the private place
+        env:
+          GH_TOKEN: ${{ secrets.MONOREPO_PAT }}
+        run: |
+          set -euo pipefail
+          APP="$(sed -n 's/^APP=//p' brand.env | tr '[:upper:]' '[:lower:]')"
+          FOR="$(sed -n 's/^FOR=//p' brand.env)"
+          OUT="$RUNNER_TEMP/$FOR-$APP.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$OUT"
+          ls -l "$OUT" | awk '{print $5}'
+          [ "$(gh api repos/RokctAI/agent --jq .private)" = true ]
+          TAG="internal-$FOR-$APP"
+          gh release delete "$TAG" -R RokctAI/agent --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" "$OUT" -R RokctAI/agent --prerelease --title "$FOR: $APP, for our own use" \
+            --notes "Built from ${GITHUB_REPOSITORY#*/} ${GITHUB_SHA:0:8}. Not for the public."
